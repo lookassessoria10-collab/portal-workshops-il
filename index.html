@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portal de Workshops IL Distribuidora</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --black: #111111;
+        --paper: #f2eee8;
+        --gold: #c9a365;
+        --line: #ded8cf;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        color: var(--black);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      .wrap {
+        width: min(1100px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+      .nav {
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .tag {
+        color: #6b5a42;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      main {
+        display: grid;
+        min-height: calc(100vh - 76px);
+        align-items: center;
+        padding: 48px 0;
+      }
+      .panel {
+        display: grid;
+        gap: 24px;
+        max-width: 760px;
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(40px, 8vw, 76px);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+      }
+      p {
+        margin: 0;
+        max-width: 680px;
+        color: #3a342d;
+        font-size: 18px;
+        line-height: 1.65;
+      }
+      .box {
+        border: 1px solid var(--line);
+        border-left: 6px solid var(--gold);
+        background: #fff;
+        padding: 22px;
+      }
+      code {
+        border-radius: 4px;
+        background: #eee8de;
+        padding: 2px 6px;
+        font-size: 0.95em;
+      }
+      ul {
+        margin: 12px 0 0;
+        padding-left: 20px;
+        line-height: 1.7;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="brand">IL DISTRIBUIDORA</div>
+        <div class="tag">Portal de Workshops</div>
+      </div>
+    </header>
+    <main>
+      <section class="wrap panel">
+        <div class="eyebrow">Aplicação Node.js</div>
+        <h1>O projeto foi enviado, mas precisa rodar como app Node.</h1>
+        <p>
+          Se você está vendo esta tela, a pasta foi aberta como hospedagem estática do Apache. O portal real usa Next.js,
+          login, Supabase, uploads e rotas dinâmicas, então precisa ser iniciado pelo recurso <strong>Setup Node.js App</strong>
+          do cPanel.
+        </p>
+        <div class="box">
+          <strong>Configuração esperada na HostGator:</strong>
+          <ul>
+            <li>Application URL: <code>https://clientes.lookassessoria.com.br/il/portalworkshops</code></li>
+            <li>Startup: <code>npm start</code></li>
+            <li>Build: <code>npm install</code> e depois <code>npm run build</code></li>
+            <li>Base path: <code>NEXT_PUBLIC_BASE_PATH=/il/portalworkshops</code></li>
+          </ul>
+        </div>
+        <p>
+          Depois que a aplicação Node estiver ativa, teste a rota <code>/api/health</code>. Ela deve responder com
+          <code>{"ok":true}</code>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

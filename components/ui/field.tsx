@@ -1,0 +1,59 @@
+import { cn } from "@/lib/utils";
+import { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+
+export function Field({
+  label,
+  error,
+  help,
+  children
+}: {
+  label: string;
+  error?: string;
+  help?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="grid gap-2 text-sm font-semibold text-il-black">
+      <span>{label}</span>
+      {children}
+      {help && <span className="text-xs font-normal text-neutral-600">{help}</span>}
+      {error && <span className="text-xs font-semibold text-il-black">{error}</span>}
+    </label>
+  );
+}
+
+export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      {...props}
+      className={cn(
+        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none",
+        props.className
+      )}
+    />
+  );
+}
+
+export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      {...props}
+      className={cn(
+        "focus-ring min-h-28 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none",
+        props.className
+      )}
+    />
+  );
+}
+
+export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      {...props}
+      className={cn(
+        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none",
+        props.className
+      )}
+    />
+  );
+}
