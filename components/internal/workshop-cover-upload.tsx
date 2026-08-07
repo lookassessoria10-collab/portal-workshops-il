@@ -4,17 +4,28 @@ import { ImagePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-const maxBytes = 10 * 1024 * 1024;
+const maxOriginalBytes = 25 * 1024 * 1024;
+const maxUploadBytes = 4 * 1024 * 1024;
+const expectedWidth = 1080;
+const expectedHeight = 1350;
+const fallbackMessage = "Use uma imagem vertical em 1080 x 1350 px, JPG, PNG ou WebP.";
 
 export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null }) {
   const [preview, setPreview] = useState<string | null>(currentUrl ?? null);
-  const [message, setMessage] = useState("Use uma imagem vertical em 1080 x 1350 px, JPG, PNG ou WebP.");
+  const [message, setMessage] = useState(fallbackMessage);
 
   useEffect(() => {
     return () => {
-      if (preview) URL.revokeObjectURL(preview);
+      if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
     };
   }, [preview]);
+
+  function replacePreview(url: string | null) {
+    setPreview((current) => {
+      if (current?.startsWith("blob:")) URL.revokeObjectURL(current);
+      return url;
+    });
+  }
 
   return (
     <div className="grid gap-3 rounded-md border border-il-line bg-white p-4">
@@ -42,15 +53,14 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          onChange={(event) => {
+          onChange={async (event) => {
             const input = event.currentTarget;
             const file = input.files?.[0];
             input.setCustomValidity("");
-            if (preview) URL.revokeObjectURL(preview);
-            setPreview(null);
+            replacePreview(null);
 
             if (!file) {
-              setMessage("Use uma imagem vertical em 1080 x 1350 px, JPG, PNG ou WebP.");
+              setMessage(fallbackMessage);
               return;
             }
 
@@ -62,8 +72,8 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
               return;
             }
 
-            if (file.size > maxBytes) {
-              const error = "A imagem deve ter no maximo 10 MB.";
+            if (file.size > maxOriginalBytes) {
+              const error = "A imagem original deve ter no maximo 25 MB.";
               setMessage(error);
               input.setCustomValidity(error);
               input.reportValidity();
@@ -72,17 +82,45 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
 
             const url = URL.createObjectURL(file);
             const image = new Image();
-            image.onload = () => {
-              if (image.width === 1080 && image.height === 1350) {
-                setMessage("Imagem pronta para upload: 1080 x 1350 px.");
+            image.onload = async () => {
+              try {
+                if (image.width !== expectedWidth || image.height !== expectedHeight) {
+                  const error = `A imagem selecionada tem ${image.width} x ${image.height} px. Ajuste para 1080 x 1350 px antes de publicar.`;
+                  setMessage(error);
+                  input.setCustomValidity(error);
+                  input.reportValidity();
+                  replacePreview(url);
+                  return;
+                }
+
+                const optimizedFile = await optimizeCoverFile(file, image);
+                if (optimizedFile.size > maxUploadBytes) {
+                  const error = "A imagem ficou pesada mesmo depois da otimizacao. Exporte em JPG 1080 x 1350 e tente novamente.";
+                  setMessage(error);
+                  input.setCustomValidity(error);
+                  input.reportValidity();
+                  URL.revokeObjectURL(url);
+                  return;
+                }
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(optimizedFile);
+                input.files = dataTransfer.files;
+
+                const optimizedPreview = URL.createObjectURL(optimizedFile);
+                URL.revokeObjectURL(url);
+                replacePreview(optimizedPreview);
+                setMessage(
+                  `Imagem pronta para upload: 1080 x 1350 px, otimizada para ${(optimizedFile.size / 1024 / 1024).toFixed(1)} MB.`
+                );
                 input.setCustomValidity("");
-              } else {
-                const error = `A imagem selecionada tem ${image.width} x ${image.height} px. Ajuste para 1080 x 1350 px antes de publicar.`;
+              } catch {
+                const error = "Nao foi possivel otimizar essa imagem. Tente exportar em JPG 1080 x 1350 px.";
                 setMessage(error);
                 input.setCustomValidity(error);
                 input.reportValidity();
+                URL.revokeObjectURL(url);
               }
-              setPreview(url);
             };
             image.onerror = () => {
               const error = "Nao foi possivel ler essa imagem. Tente outro arquivo JPG, PNG ou WebP.";
@@ -97,4 +135,50 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
       </label>
     </div>
   );
+}
+
+async function optimizeCoverFile(file: File, image: HTMLImageElement) {
+  const canvas = document.createElement("canvas");
+  canvas.width = expectedWidth;
+  canvas.height = expectedHeight;
+
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas indisponivel.");
+
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, expectedWidth, expectedHeight);
+
+  const qualities = [0.9, 0.82, 0.74, 0.66, 0.58];
+  let bestBlob: Blob | null = null;
+
+  for (const quality of qualities) {
+    const blob = await canvasToJpegBlob(canvas, quality);
+    bestBlob = blob;
+    if (blob.size <= maxUploadBytes) break;
+  }
+
+  if (!bestBlob) throw new Error("Imagem invalida.");
+  return new File([bestBlob], toJpegName(file.name), {
+    type: "image/jpeg",
+    lastModified: Date.now()
+  });
+}
+
+function canvasToJpegBlob(canvas: HTMLCanvasElement, quality: number) {
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("Nao foi possivel gerar a imagem."));
+      },
+      "image/jpeg",
+      quality
+    );
+  });
+}
+
+function toJpegName(name: string) {
+  const baseName = name.replace(/\.[^.]+$/, "");
+  return `${baseName || "workshop-cover"}.jpg`;
 }
