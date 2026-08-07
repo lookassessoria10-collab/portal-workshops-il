@@ -3,6 +3,9 @@
 import { ImagePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 
+const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const maxBytes = 10 * 1024 * 1024;
+
 export function WorkshopCoverUpload() {
   const [preview, setPreview] = useState<string | null>(null);
   const [message, setMessage] = useState("Use uma imagem vertical em 1080 x 1350 px, JPG, PNG ou WebP.");
@@ -30,7 +33,9 @@ export function WorkshopCoverUpload() {
         </span>
         <span>
           <span className="block">Selecionar arquivo 1080x1350</span>
-          <span className="mt-1 block text-xs font-normal text-neutral-600">Essa imagem será usada nos cards verticais do portal.</span>
+          <span className="mt-1 block text-xs font-normal text-neutral-600">
+            Essa imagem sera usada nos cards verticais do portal.
+          </span>
         </span>
         <input
           name="coverFile"
@@ -38,21 +43,52 @@ export function WorkshopCoverUpload() {
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
           onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
+            const input = event.currentTarget;
+            const file = input.files?.[0];
+            input.setCustomValidity("");
             if (preview) URL.revokeObjectURL(preview);
+            setPreview(null);
+
+            if (!file) {
+              setMessage("Use uma imagem vertical em 1080 x 1350 px, JPG, PNG ou WebP.");
+              return;
+            }
+
+            if (!allowedTypes.has(file.type)) {
+              const error = "Envie a capa em JPG, PNG ou WebP.";
+              setMessage(error);
+              input.setCustomValidity(error);
+              input.reportValidity();
+              return;
+            }
+
+            if (file.size > maxBytes) {
+              const error = "A imagem deve ter no maximo 10 MB.";
+              setMessage(error);
+              input.setCustomValidity(error);
+              input.reportValidity();
+              return;
+            }
+
             const url = URL.createObjectURL(file);
             const image = new Image();
             image.onload = () => {
-              setMessage(
-                image.width === 1080 && image.height === 1350
-                  ? "Imagem pronta para upload: 1080 x 1350 px."
-                  : `A imagem selecionada tem ${image.width} x ${image.height} px. Ajuste para 1080 x 1350 px antes de publicar.`
-              );
+              if (image.width === 1080 && image.height === 1350) {
+                setMessage("Imagem pronta para upload: 1080 x 1350 px.");
+                input.setCustomValidity("");
+              } else {
+                const error = `A imagem selecionada tem ${image.width} x ${image.height} px. Ajuste para 1080 x 1350 px antes de publicar.`;
+                setMessage(error);
+                input.setCustomValidity(error);
+                input.reportValidity();
+              }
               setPreview(url);
             };
             image.onerror = () => {
-              setMessage("Não foi possível ler essa imagem. Tente outro arquivo JPG, PNG ou WebP.");
+              const error = "Nao foi possivel ler essa imagem. Tente outro arquivo JPG, PNG ou WebP.";
+              setMessage(error);
+              input.setCustomValidity(error);
+              input.reportValidity();
               URL.revokeObjectURL(url);
             };
             image.src = url;

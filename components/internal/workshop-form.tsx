@@ -18,8 +18,14 @@ export function WorkshopForm({
         <Field label="Título">
           <Input name="title" required />
         </Field>
-        <Field label="Identificador da URL">
-          <Input name="slug" required placeholder="workshop-exemplo" />
+        <Field label="Identificador da URL" help="Use apenas letras minusculas, numeros e hifens. Exemplo: preenchimento-labial-feira">
+          <Input
+            name="slug"
+            required
+            pattern="[a-z0-9-]+"
+            placeholder="workshop-exemplo"
+            title="Use apenas letras minusculas, numeros e hifens."
+          />
         </Field>
       </div>
       <Field label="Descrição curta">

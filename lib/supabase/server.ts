@@ -4,17 +4,20 @@ import { createClient } from "@supabase/supabase-js";
 
 function getSupabaseConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anon) {
-    throw new Error("Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+  const publishable =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !publishable) {
+    throw new Error(
+      "Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
+    );
   }
-  return { url, anon };
+  return { url, publishable };
 }
 
 export async function createSupabaseServerClient() {
-  const { url, anon } = getSupabaseConfig();
+  const { url, publishable } = getSupabaseConfig();
   const cookieStore = await cookies();
-  return createServerClient(url, anon, {
+  return createServerClient(url, publishable, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
