@@ -22,6 +22,7 @@ export async function getAdminWorkshops() {
   const { data, error } = await supabase
     .from("workshops")
     .select("id,title,slug,status,startsAt,capacity,registrationLimit,unit:units(name,city)")
+    .neq("status", "archived")
     .order("startsAt", { ascending: false });
   if (error) throw error;
   return data ?? [];

@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxBytes = 10 * 1024 * 1024;
 
-export function WorkshopCoverUpload() {
-  const [preview, setPreview] = useState<string | null>(null);
+export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null }) {
+  const [preview, setPreview] = useState<string | null>(currentUrl ?? null);
   const [message, setMessage] = useState("Use uma imagem vertical em 1080 x 1350 px, JPG, PNG ou WebP.");
 
   useEffect(() => {
@@ -32,9 +32,9 @@ export function WorkshopCoverUpload() {
           )}
         </span>
         <span>
-          <span className="block">Selecionar arquivo 1080x1350</span>
+          <span className="block">{currentUrl ? "Trocar arquivo 1080x1350" : "Selecionar arquivo 1080x1350"}</span>
           <span className="mt-1 block text-xs font-normal text-neutral-600">
-            Essa imagem sera usada nos cards verticais do portal.
+            Essa imagem sera usada nos cards verticais do portal. Ao editar, deixe sem arquivo para manter a imagem atual.
           </span>
         </span>
         <input

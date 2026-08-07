@@ -133,8 +133,164 @@ export async function saveWorkshopAction(formData: FormData) {
   redirect(`/painel/workshops/${workshopId}`);
 }
 
+export async function updateWorkshopAction(formData: FormData) {
+  await requireProfile("manageWorkshops");
+  const workshopId = String(formData.get("id") ?? "");
+  if (!workshopId) redirect("/painel/workshops?erro=Workshop nao encontrado.");
+
+  const parsedResult = workshopSchema.safeParse({
+    title: formData.get("title"),
+    slug: formData.get("slug"),
+    shortDescription: formData.get("shortDescription"),
+    fullDescription: formData.get("fullDescription"),
+    categoryId: formData.get("categoryId"),
+    format: formData.get("format"),
+    unitId: formData.get("unitId"),
+    venueId: formData.get("venueId"),
+    coverUrl: formData.get("coverUrl"),
+    startsAt: formData.get("startsAt"),
+    endsAt: formData.get("endsAt"),
+    registrationOpensAt: formData.get("registrationOpensAt"),
+    registrationClosesAt: formData.get("registrationClosesAt"),
+    capacity: formData.get("capacity"),
+    registrationLimit: formData.get("registrationLimit"),
+    waitlistEnabled: formData.get("waitlistEnabled") === "on",
+    publicCapacityEnabled: formData.get("publicCapacityEnabled") === "on",
+    featured: formData.get("featured") === "on",
+    status: formData.get("status") || "draft"
+  });
+
+  if (!parsedResult.success) {
+    redirectWorkshopEditError(
+      workshopId,
+      "Revise os campos obrigatorios. O identificador da URL deve usar apenas letras minusculas, numeros e hifens."
+    );
+  }
+
+  const parsed = parsedResult.data;
+  const supabase = createSupabaseAdminClient();
+
+  try {
+    const { data: current, error: currentError } = await supabase
+      .from("workshops")
+      .select("id,coverUrl,coverStoragePath,publishedAt")
+      .eq("id", workshopId)
+      .single();
+    if (currentError) throw currentError;
+
+    const coverUpload = await uploadWorkshopCover({
+      file: formData.get("coverFile"),
+      slug: parsed.slug,
+      title: parsed.title
+    });
+    const removeCover = formData.get("removeCover") === "on";
+
+    let coverPatch: Record<string, string | number | null> = {
+      coverUrl: parsed.coverUrl || current.coverUrl || null
+    };
+
+    if (coverUpload) {
+      await deleteStoredCover(current.coverStoragePath);
+      coverPatch = {
+        coverUrl: coverUpload.publicUrl,
+        coverStoragePath: coverUpload.path,
+        coverWidth: coverUpload.width,
+        coverHeight: coverUpload.height,
+        coverAlt: `Imagem de divulgacao do workshop ${parsed.title}`
+      };
+    } else if (removeCover) {
+      await deleteStoredCover(current.coverStoragePath);
+      coverPatch = {
+        coverUrl: null,
+        coverStoragePath: null,
+        coverWidth: null,
+        coverHeight: null,
+        coverAlt: null
+      };
+    } else if (parsed.coverUrl && parsed.coverUrl !== current.coverUrl && current.coverStoragePath) {
+      await deleteStoredCover(current.coverStoragePath);
+      coverPatch = {
+        coverUrl: parsed.coverUrl,
+        coverStoragePath: null,
+        coverWidth: null,
+        coverHeight: null,
+        coverAlt: null
+      };
+    }
+
+    const { error } = await supabase
+      .from("workshops")
+      .update({
+        ...parsed,
+        categoryId: parsed.categoryId || null,
+        unitId: parsed.unitId || null,
+        venueId: parsed.venueId || null,
+        ...coverPatch,
+        publishedAt: parsed.status === "published" ? current.publishedAt ?? new Date().toISOString() : null,
+        updatedAt: new Date().toISOString()
+      })
+      .eq("id", workshopId);
+    if (error) throw error;
+  } catch (error) {
+    console.error("[updateWorkshopAction] failed", error);
+    redirectWorkshopEditError(workshopId, getWorkshopErrorMessage(error));
+  }
+
+  revalidatePath("/painel/workshops");
+  revalidatePath(`/painel/workshops/${workshopId}`);
+  revalidatePath("/");
+  redirect(`/painel/workshops/${workshopId}`);
+}
+
+export async function deleteWorkshopAction(formData: FormData) {
+  await requireProfile("manageWorkshops");
+  const workshopId = String(formData.get("id") ?? "");
+  if (!workshopId) redirect("/painel/workshops?erro=Workshop nao encontrado.");
+
+  const supabase = createSupabaseAdminClient();
+  const { data: workshop, error: workshopError } = await supabase
+    .from("workshops")
+    .select("id,coverStoragePath")
+    .eq("id", workshopId)
+    .single();
+  if (workshopError || !workshop) redirect("/painel/workshops?erro=Workshop nao encontrado.");
+
+  const { count, error: countError } = await supabase
+    .from("registrations")
+    .select("id", { count: "exact", head: true })
+    .eq("workshopId", workshopId);
+  if (countError) redirect(`/painel/workshops?erro=${encodeURIComponent(countError.message)}`);
+
+  if ((count ?? 0) > 0) {
+    const { error } = await supabase
+      .from("workshops")
+      .update({
+        status: "archived",
+        archivedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      })
+      .eq("id", workshopId);
+    if (error) redirect(`/painel/workshops?erro=${encodeURIComponent(error.message)}`);
+    revalidatePath("/painel/workshops");
+    revalidatePath("/");
+    redirect("/painel/workshops?aviso=Workshop arquivado porque ja possui inscricoes.");
+  }
+
+  await deleteStoredCover(workshop.coverStoragePath);
+  const { error } = await supabase.from("workshops").delete().eq("id", workshopId);
+  if (error) redirect(`/painel/workshops?erro=${encodeURIComponent(error.message)}`);
+
+  revalidatePath("/painel/workshops");
+  revalidatePath("/");
+  redirect("/painel/workshops?aviso=Workshop excluido.");
+}
+
 function redirectWorkshopError(message: string): never {
   redirect(`/painel/workshops/novo?erro=${encodeURIComponent(message)}`);
+}
+
+function redirectWorkshopEditError(workshopId: string, message: string): never {
+  redirect(`/painel/workshops/${workshopId}/editar?erro=${encodeURIComponent(message)}`);
 }
 
 function getWorkshopErrorMessage(error: unknown) {
@@ -145,6 +301,13 @@ function getWorkshopErrorMessage(error: unknown) {
     return error.message;
   }
   return "Nao foi possivel salvar o workshop. Revise os dados e tente novamente.";
+}
+
+async function deleteStoredCover(storagePath?: string | null) {
+  if (!storagePath) return;
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.storage.from("workshop-covers").remove([storagePath]);
+  if (error) console.warn("[deleteStoredCover] failed", error);
 }
 
 async function uploadWorkshopCover({
