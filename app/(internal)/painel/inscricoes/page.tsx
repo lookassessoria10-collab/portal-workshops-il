@@ -18,7 +18,7 @@ export default async function RegistrationsPage({
     getAdminWorkshops()
   ]);
   const selectedWorkshop = workshops.find((workshop) => workshop.id === selectedWorkshopId);
-  const registrationLabel = registrations.length === 1 ? "inscricao" : "inscricoes";
+  const registrationLabel = registrations.length === 1 ? "inscrição" : "inscrições";
   return (
     <InternalShell profile={profile}>
       <div className="mb-6">

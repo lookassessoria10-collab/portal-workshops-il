@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BarChart3, CalendarDays, LogOut, Settings, UsersRound } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
@@ -6,11 +7,25 @@ import type { Profile } from "@/lib/supabase/types";
 export function InternalShell({ children, profile }: { children: React.ReactNode; profile: Profile }) {
   return (
     <div className="min-h-screen bg-il-paper">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-il-graphite bg-il-black text-white lg:block">
-        <Link href="/painel" className="block px-7 py-9 text-2xl font-black uppercase tracking-tight">
-          IL Distribuidora
+      <aside className="fixed inset-y-0 left-0 hidden w-64 overflow-hidden border-r border-il-graphite bg-il-black text-white lg:block">
+        <Image
+          src="/il-logo-white.png"
+          alt=""
+          width={454}
+          height={566}
+          className="pointer-events-none absolute -right-16 top-28 h-52 w-auto opacity-[0.035]"
+        />
+        <Link href="/painel" className="relative block px-7 py-8">
+          <Image
+            src="/il-logo-white.png"
+            alt="IL Distribuidora"
+            width={454}
+            height={566}
+            priority
+            className="h-20 w-auto"
+          />
         </Link>
-        <nav className="grid gap-2 text-base font-semibold">
+        <nav className="relative grid gap-2 text-base font-semibold">
           <Nav href="/painel" icon={<BarChart3 />} label="Painel" />
           <Nav href="/painel/workshops" icon={<CalendarDays />} label="Workshops" />
           <Nav href="/painel/inscricoes" icon={<UsersRound />} label="Inscrições" />
@@ -26,7 +41,16 @@ export function InternalShell({ children, profile }: { children: React.ReactNode
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 border-b border-il-line bg-white">
           <div className="flex min-h-16 items-center justify-between px-4 lg:px-8">
-            <div className="lg:hidden font-black">IL Distribuidora</div>
+            <Link href="/painel" className="flex items-center gap-3 font-black lg:hidden">
+              <Image
+                src="/il-logo-black.png"
+                alt="IL Distribuidora"
+                width={454}
+                height={566}
+                className="h-9 w-auto"
+              />
+              <span>IL Distribuidora</span>
+            </Link>
             <div className="ml-auto flex items-center gap-3 text-sm">
               <span className="hidden sm:block">
                 {profile.fullName} · {profile.role}

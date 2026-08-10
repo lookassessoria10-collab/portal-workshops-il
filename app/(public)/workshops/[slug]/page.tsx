@@ -49,11 +49,19 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
       <main className="container-page py-10">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <article className="grid gap-8">
-            <div className="relative aspect-[16/8] overflow-hidden rounded-lg bg-il-black">
+            <div className="mx-auto w-full max-w-[540px] overflow-hidden rounded-lg bg-il-black">
               {workshop.coverUrl ? (
-                <Image src={workshop.coverUrl} alt={workshop.coverAlt ?? ""} fill priority className="object-cover" />
+                <Image
+                  src={workshop.coverUrl}
+                  alt={workshop.coverAlt ?? ""}
+                  width={1080}
+                  height={1350}
+                  priority
+                  className="h-auto w-full object-contain"
+                  sizes="(max-width: 768px) 100vw, 540px"
+                />
               ) : (
-                <div className="grid h-full place-items-center text-7xl font-black text-white">IL</div>
+                <div className="grid aspect-[4/5] place-items-center text-7xl font-black text-white">IL</div>
               )}
             </div>
             <header>

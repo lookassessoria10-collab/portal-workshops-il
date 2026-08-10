@@ -45,7 +45,7 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
         <span>
           <span className="block">{currentUrl ? "Trocar arquivo 1080x1350" : "Selecionar arquivo 1080x1350"}</span>
           <span className="mt-1 block text-xs font-normal text-neutral-600">
-            Essa imagem sera usada nos cards verticais do portal. Ao editar, deixe sem arquivo para manter a imagem atual.
+            Essa imagem será usada nos cards verticais do portal. Ao editar, deixe sem arquivo para manter a imagem atual.
           </span>
         </span>
         <input
@@ -73,7 +73,7 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
             }
 
             if (file.size > maxOriginalBytes) {
-              const error = "A imagem original deve ter no maximo 25 MB.";
+              const error = "A imagem original deve ter no máximo 25 MB.";
               setMessage(error);
               input.setCustomValidity(error);
               input.reportValidity();
@@ -95,7 +95,7 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
 
                 const optimizedFile = await optimizeCoverFile(file, image);
                 if (optimizedFile.size > maxUploadBytes) {
-                  const error = "A imagem ficou pesada mesmo depois da otimizacao. Exporte em JPG 1080 x 1350 e tente novamente.";
+                  const error = "A imagem ficou pesada mesmo depois da otimização. Exporte em JPG 1080 x 1350 e tente novamente.";
                   setMessage(error);
                   input.setCustomValidity(error);
                   input.reportValidity();
@@ -115,7 +115,7 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
                 );
                 input.setCustomValidity("");
               } catch {
-                const error = "Nao foi possivel otimizar essa imagem. Tente exportar em JPG 1080 x 1350 px.";
+                const error = "Não foi possível otimizar essa imagem. Tente exportar em JPG 1080 x 1350 px.";
                 setMessage(error);
                 input.setCustomValidity(error);
                 input.reportValidity();
@@ -123,7 +123,7 @@ export function WorkshopCoverUpload({ currentUrl }: { currentUrl?: string | null
               }
             };
             image.onerror = () => {
-              const error = "Nao foi possivel ler essa imagem. Tente outro arquivo JPG, PNG ou WebP.";
+              const error = "Não foi possível ler essa imagem. Tente outro arquivo JPG, PNG ou WebP.";
               setMessage(error);
               input.setCustomValidity(error);
               input.reportValidity();
@@ -143,7 +143,7 @@ async function optimizeCoverFile(file: File, image: HTMLImageElement) {
   canvas.height = expectedHeight;
 
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Canvas indisponivel.");
+  if (!context) throw new Error("Canvas indisponível.");
 
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
@@ -158,7 +158,7 @@ async function optimizeCoverFile(file: File, image: HTMLImageElement) {
     if (blob.size <= maxUploadBytes) break;
   }
 
-  if (!bestBlob) throw new Error("Imagem invalida.");
+  if (!bestBlob) throw new Error("Imagem inválida.");
   return new File([bestBlob], toJpegName(file.name), {
     type: "image/jpeg",
     lastModified: Date.now()
@@ -170,7 +170,7 @@ function canvasToJpegBlob(canvas: HTMLCanvasElement, quality: number) {
     canvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
-        else reject(new Error("Nao foi possivel gerar a imagem."));
+        else reject(new Error("Não foi possível gerar a imagem."));
       },
       "image/jpeg",
       quality

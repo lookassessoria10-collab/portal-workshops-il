@@ -22,7 +22,7 @@ export default async function EditWorkshopPage({
     getAuxiliaryData()
   ]);
 
-  if (error || !workshop) redirect("/painel/workshops?erro=Workshop nao encontrado.");
+  if (error || !workshop) redirect("/painel/workshops?erro=Workshop não encontrado.");
 
   const editableWorkshop = {
     ...workshop,

@@ -44,24 +44,24 @@ export function WorkshopForm({
     <form action={action} encType="multipart/form-data" className="surface grid gap-5 rounded-lg p-6">
       {workshop?.id && <input type="hidden" name="id" value={workshop.id} />}
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Titulo">
+        <Field label="Título">
           <Input name="title" required defaultValue={workshop?.title ?? ""} />
         </Field>
-        <Field label="Identificador da URL" help="Use apenas letras minusculas, numeros e hifens. Exemplo: preenchimento-labial-feira">
+        <Field label="Identificador da URL" help="Use apenas letras minúsculas, números e hifens. Exemplo: preenchimento-labial-feira">
           <Input
             name="slug"
             required
             pattern="[a-z0-9-]+"
             placeholder="workshop-exemplo"
-            title="Use apenas letras minusculas, numeros e hifens."
+            title="Use apenas letras minúsculas, números e hifens."
             defaultValue={workshop?.slug ?? ""}
           />
         </Field>
       </div>
-      <Field label="Descricao curta">
+      <Field label="Descrição curta">
         <Input name="shortDescription" required defaultValue={workshop?.shortDescription ?? ""} />
       </Field>
-      <Field label="Descricao completa">
+      <Field label="Descrição completa">
         <Textarea name="fullDescription" defaultValue={workshop?.fullDescription ?? ""} />
       </Field>
       <div className="grid gap-4 md:grid-cols-3">
@@ -81,7 +81,7 @@ export function WorkshopForm({
             <option value="online">Online</option>
           </Select>
         </Field>
-        <Field label="Situacao">
+        <Field label="Situação">
           <Select name="status" defaultValue={workshop?.status ?? "draft"}>
             <option value="draft">Rascunho</option>
             <option value="scheduled">Programado</option>
@@ -118,22 +118,22 @@ export function WorkshopForm({
           Remover imagem atual ao salvar
         </label>
       )}
-      <Field label="URL publica alternativa da imagem">
+      <Field label="URL pública alternativa da imagem">
         <Input
           name="coverUrl"
           type="url"
-          placeholder="Use apenas se a imagem ja estiver hospedada"
+          placeholder="Use apenas se a imagem já estiver hospedada"
           defaultValue={workshop?.coverUrl ?? ""}
         />
       </Field>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Inicio">
+        <Field label="Início">
           <Input name="startsAt" type="datetime-local" required defaultValue={toDateTimeLocal(workshop?.startsAt)} />
         </Field>
-        <Field label="Termino">
+        <Field label="Término">
           <Input name="endsAt" type="datetime-local" required defaultValue={toDateTimeLocal(workshop?.endsAt)} />
         </Field>
-        <Field label="Abertura das inscricoes">
+        <Field label="Abertura das inscrições">
           <Input
             name="registrationOpensAt"
             type="datetime-local"
@@ -141,7 +141,7 @@ export function WorkshopForm({
             defaultValue={toDateTimeLocal(workshop?.registrationOpensAt)}
           />
         </Field>
-        <Field label="Encerramento das inscricoes">
+        <Field label="Encerramento das inscrições">
           <Input
             name="registrationClosesAt"
             type="datetime-local"
@@ -152,7 +152,7 @@ export function WorkshopForm({
         <Field label="Capacidade">
           <Input name="capacity" type="number" min={1} defaultValue={workshop?.capacity ?? 30} required />
         </Field>
-        <Field label="Limite de inscricoes">
+        <Field label="Limite de inscrições">
           <Input name="registrationLimit" type="number" min={1} defaultValue={workshop?.registrationLimit ?? 45} required />
         </Field>
       </div>
@@ -164,10 +164,10 @@ export function WorkshopForm({
           <input type="checkbox" name="publicCapacityEnabled" defaultChecked={workshop?.publicCapacityEnabled ?? false} /> Exibir quantidade de vagas publicamente
         </label>
         <label className="flex gap-3">
-          <input type="checkbox" name="featured" defaultChecked={workshop?.featured ?? false} /> Destaque na pagina inicial
+          <input type="checkbox" name="featured" defaultChecked={workshop?.featured ?? false} /> Destaque na página inicial
         </label>
       </div>
-      <Button type="submit">{isEditing ? "Salvar alteracoes" : "Salvar workshop"}</Button>
+      <Button type="submit">{isEditing ? "Salvar alterações" : "Salvar workshop"}</Button>
     </form>
   );
 }

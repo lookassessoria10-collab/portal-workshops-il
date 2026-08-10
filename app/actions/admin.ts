@@ -59,7 +59,7 @@ export async function saveWorkshopAction(formData: FormData) {
 
   if (!parsedResult.success) {
     redirectWorkshopError(
-      "Revise os campos obrigatorios. O identificador da URL deve usar apenas letras minusculas, numeros e hifens."
+      "Revise os campos obrigatórios. O identificador da URL deve usar apenas letras minúsculas, números e hifens."
     );
   }
 
@@ -85,7 +85,7 @@ export async function saveWorkshopAction(formData: FormData) {
         coverStoragePath: coverUpload?.path ?? null,
         coverWidth: coverUpload?.width ?? null,
         coverHeight: coverUpload?.height ?? null,
-        coverAlt: coverUpload ? `Imagem de divulgacao do workshop ${parsed.title}` : null,
+        coverAlt: coverUpload ? `Imagem de divulgação do workshop ${parsed.title}` : null,
         createdBy: profile.id,
         publishedAt: parsed.status === "published" ? new Date().toISOString() : null
       })
@@ -98,14 +98,14 @@ export async function saveWorkshopAction(formData: FormData) {
       ["fullName", "shortText", "Nome completo", true],
       ["whatsapp", "phone", "WhatsApp com DDD", true],
       ["email", "email", "E-mail", false],
-      ["profession", "shortText", "Profissao", true],
+      ["profession", "shortText", "Profissão", true],
       ["specialty", "shortText", "Especialidade", false],
-      ["companyName", "shortText", "Clinica ou empresa", false],
+      ["companyName", "shortText", "Clínica ou empresa", false],
       ["relatedUnit", "shortText", "Unidade de relacionamento", false],
       ["consultantName", "shortText", "Consultor(a) IL", false],
       ["instagramProfile", "shortText", "Instagram profissional", false],
       ["professionalCouncil", "shortText", "Conselho profissional", false],
-      ["councilNumber", "shortText", "Numero do conselho", false],
+      ["councilNumber", "shortText", "Número do conselho", false],
       ["city", "shortText", "Cidade", true],
       ["state", "shortText", "Estado", true]
     ].map(([fieldKey, fieldType, label, isRequired], index) => ({
@@ -136,7 +136,7 @@ export async function saveWorkshopAction(formData: FormData) {
 export async function updateWorkshopAction(formData: FormData) {
   await requireProfile("manageWorkshops");
   const workshopId = String(formData.get("id") ?? "");
-  if (!workshopId) redirect("/painel/workshops?erro=Workshop nao encontrado.");
+  if (!workshopId) redirect("/painel/workshops?erro=Workshop não encontrado.");
 
   const parsedResult = workshopSchema.safeParse({
     title: formData.get("title"),
@@ -163,7 +163,7 @@ export async function updateWorkshopAction(formData: FormData) {
   if (!parsedResult.success) {
     redirectWorkshopEditError(
       workshopId,
-      "Revise os campos obrigatorios. O identificador da URL deve usar apenas letras minusculas, numeros e hifens."
+      "Revise os campos obrigatórios. O identificador da URL deve usar apenas letras minúsculas, números e hifens."
     );
   }
 
@@ -196,7 +196,7 @@ export async function updateWorkshopAction(formData: FormData) {
         coverStoragePath: coverUpload.path,
         coverWidth: coverUpload.width,
         coverHeight: coverUpload.height,
-        coverAlt: `Imagem de divulgacao do workshop ${parsed.title}`
+        coverAlt: `Imagem de divulgação do workshop ${parsed.title}`
       };
     } else if (removeCover) {
       await deleteStoredCover(current.coverStoragePath);
@@ -245,7 +245,7 @@ export async function updateWorkshopAction(formData: FormData) {
 export async function deleteWorkshopAction(formData: FormData) {
   await requireProfile("manageWorkshops");
   const workshopId = String(formData.get("id") ?? "");
-  if (!workshopId) redirect("/painel/workshops?erro=Workshop nao encontrado.");
+  if (!workshopId) redirect("/painel/workshops?erro=Workshop não encontrado.");
 
   const supabase = createSupabaseAdminClient();
   const { data: workshop, error: workshopError } = await supabase
@@ -253,7 +253,7 @@ export async function deleteWorkshopAction(formData: FormData) {
     .select("id,coverStoragePath")
     .eq("id", workshopId)
     .single();
-  if (workshopError || !workshop) redirect("/painel/workshops?erro=Workshop nao encontrado.");
+  if (workshopError || !workshop) redirect("/painel/workshops?erro=Workshop não encontrado.");
 
   const { count, error: countError } = await supabase
     .from("registrations")
@@ -273,7 +273,7 @@ export async function deleteWorkshopAction(formData: FormData) {
     if (error) redirect(`/painel/workshops?erro=${encodeURIComponent(error.message)}`);
     revalidatePath("/painel/workshops");
     revalidatePath("/");
-    redirect("/painel/workshops?aviso=Workshop arquivado porque ja possui inscricoes.");
+    redirect("/painel/workshops?aviso=Workshop arquivado porque já possui inscrições.");
   }
 
   await deleteStoredCover(workshop.coverStoragePath);
@@ -282,7 +282,7 @@ export async function deleteWorkshopAction(formData: FormData) {
 
   revalidatePath("/painel/workshops");
   revalidatePath("/");
-  redirect("/painel/workshops?aviso=Workshop excluido.");
+  redirect("/painel/workshops?aviso=Workshop excluído.");
 }
 
 function redirectWorkshopError(message: string): never {
@@ -296,11 +296,11 @@ function redirectWorkshopEditError(workshopId: string, message: string): never {
 function getWorkshopErrorMessage(error: unknown) {
   if (error instanceof Error) {
     if (error.message.includes("duplicate key")) {
-      return "Ja existe um workshop com esse identificador de URL. Troque o identificador e tente novamente.";
+      return "Já existe um workshop com esse identificador de URL. Troque o identificador e tente novamente.";
     }
     return error.message;
   }
-  return "Nao foi possivel salvar o workshop. Revise os dados e tente novamente.";
+  return "Não foi possível salvar o workshop. Revise os dados e tente novamente.";
 }
 
 async function deleteStoredCover(storagePath?: string | null) {
@@ -321,12 +321,12 @@ async function uploadWorkshopCover({
 }) {
   if (!(file instanceof File) || file.size === 0) return null;
   if (!coverMimeTypes.has(file.type)) throw new Error("Envie a capa em JPG, PNG ou WebP.");
-  if (file.size > coverMaxBytes) throw new Error("A imagem deve ter no maximo 10 MB.");
+  if (file.size > coverMaxBytes) throw new Error("A imagem deve ter no máximo 10 MB.");
 
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
   const dimensions = readImageDimensions(buffer, file.type);
-  if (!dimensions) throw new Error("Nao foi possivel validar as dimensoes da imagem.");
+  if (!dimensions) throw new Error("Não foi possível validar as dimensões da imagem.");
   if (dimensions.width !== 1080 || dimensions.height !== 1350) {
     throw new Error(`A imagem do workshop precisa ter 1080 x 1350 px. A enviada tem ${dimensions.width} x ${dimensions.height} px.`);
   }
@@ -340,7 +340,7 @@ async function uploadWorkshopCover({
   });
   if (error) throw error;
   const { data } = supabase.storage.from("workshop-covers").getPublicUrl(path);
-  return { ...dimensions, path, publicUrl: data.publicUrl, alt: `Imagem de divulgacao do workshop ${title}` };
+  return { ...dimensions, path, publicUrl: data.publicUrl, alt: `Imagem de divulgação do workshop ${title}` };
 }
 
 function readImageDimensions(buffer: Buffer, mimeType: string) {
@@ -411,9 +411,9 @@ export async function updateRegistrationStatusAction(formData: FormData) {
     .select("id,status,workshopId,workshop:workshops(capacity)")
     .eq("id", registrationId)
     .single();
-  if (!registration) throw new Error("Inscricao nao encontrada.");
+  if (!registration) throw new Error("Inscrição não encontrada.");
   if (!canTransitionRegistrationStatus(registration.status, newStatus as never)) {
-    throw new Error("Mudanca de situacao nao permitida.");
+    throw new Error("Mudança de situação não permitida.");
   }
 
   if (newStatus === "confirmed") {
@@ -425,7 +425,7 @@ export async function updateRegistrationStatusAction(formData: FormData) {
       .is("archivedAt", null);
     const linkedWorkshop = registration.workshop as { capacity: number } | { capacity: number }[] | null;
     const capacity = Array.isArray(linkedWorkshop) ? linkedWorkshop[0]?.capacity : linkedWorkshop?.capacity;
-    if (!capacity) throw new Error("Capacidade do workshop nao encontrada.");
+    if (!capacity) throw new Error("Capacidade do workshop não encontrada.");
     if (!canConfirmWithinCapacity({ confirmedCount: count ?? 0, capacity, override })) {
       throw new Error("A capacidade de confirmados foi atingida.");
     }
@@ -456,7 +456,7 @@ export async function openWhatsappAction(formData: FormData) {
     .select("id,protocol,fullName,normalizedWhatsapp,workshop:workshops(title,startsAt,venue:venues(name,address))")
     .eq("id", registrationId)
     .single();
-  if (!data) throw new Error("Inscricao nao encontrada.");
+  if (!data) throw new Error("Inscrição não encontrada.");
   const workshop = Array.isArray(data.workshop) ? data.workshop[0] : data.workshop;
   const venue = Array.isArray(workshop?.venue) ? workshop.venue[0] : workshop?.venue;
   const message = defaultConfirmationMessage({

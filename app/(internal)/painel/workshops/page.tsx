@@ -36,7 +36,7 @@ export default async function AdminWorkshopsPage({
         <table className="w-full text-left text-sm">
           <thead className="bg-il-black text-white">
             <tr>
-              {["Titulo", "Data", "Situacao", "Unidade", "Acoes"].map((header) => (
+              {["Título", "Data", "Situação", "Unidade", "Ações"].map((header) => (
                 <th key={header} className="px-4 py-3">
                   {header}
                 </th>
@@ -60,7 +60,7 @@ export default async function AdminWorkshopsPage({
                       Editar
                     </Link>
                     <Link className="font-bold text-il-black underline decoration-il-accent decoration-2 underline-offset-4" href={`/painel/inscricoes?workshopId=${workshop.id}`}>
-                      Inscricoes
+                      Inscrições
                     </Link>
                     <WorkshopDeleteButton workshopId={workshop.id} />
                   </div>

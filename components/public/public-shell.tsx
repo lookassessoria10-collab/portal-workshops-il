@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
@@ -5,8 +6,16 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-il-cream text-il-black">
       <header className="sticky top-0 z-30 border-b border-il-line bg-white/95 backdrop-blur no-print">
         <div className="container-page flex min-h-[70px] items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-black uppercase tracking-tight sm:text-2xl">
-            IL Distribuidora
+          <Link href="/" className="flex items-center gap-3">
+            <Image
+              src="/il-logo-black.png"
+              alt="IL Distribuidora"
+              width={454}
+              height={566}
+              priority
+              className="h-11 w-auto"
+            />
+            <span className="text-xl font-black uppercase tracking-tight sm:text-2xl">IL Distribuidora</span>
           </Link>
           <nav className="hidden items-center gap-12 text-base font-semibold md:flex">
             <Link href="/#workshops" className="border-b-4 border-il-gold py-6 text-il-goldDark">Workshops</Link>
@@ -19,8 +28,15 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <footer className="mt-16 border-t border-il-line bg-il-black text-white">
         <div className="container-page grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <div className="mb-3 flex items-center gap-3 font-black">
-              IL Distribuidora
+            <div className="mb-4 flex items-center gap-4">
+              <Image
+                src="/il-logo-white.png"
+                alt="IL Distribuidora"
+                width={454}
+                height={566}
+                className="h-20 w-auto"
+              />
+              <strong className="text-lg uppercase tracking-wide">IL Distribuidora</strong>
             </div>
             <p className="max-w-xl text-sm text-neutral-300">
               Portal oficial para divulgação, inscrições e acompanhamento de workshops. A vaga é
