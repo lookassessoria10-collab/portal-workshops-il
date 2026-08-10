@@ -101,11 +101,7 @@ export async function saveWorkshopAction(formData: FormData) {
       ["profession", "shortText", "Profissão", true],
       ["specialty", "shortText", "Especialidade", false],
       ["companyName", "shortText", "Clínica ou empresa", false],
-      ["relatedUnit", "shortText", "Unidade de relacionamento", false],
-      ["consultantName", "shortText", "Consultor(a) IL", false],
       ["instagramProfile", "shortText", "Instagram profissional", false],
-      ["professionalCouncil", "shortText", "Conselho profissional", false],
-      ["councilNumber", "shortText", "Número do conselho", false],
       ["city", "shortText", "Cidade", true],
       ["state", "shortText", "Estado", true]
     ].map(([fieldKey, fieldType, label, isRequired], index) => ({

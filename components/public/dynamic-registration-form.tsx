@@ -52,20 +52,8 @@ export function DynamicRegistrationForm({
         <Field label="Clínica ou empresa">
           <Input name="companyName" />
         </Field>
-        <Field label="Unidade de relacionamento">
-          <Input name="relatedUnit" placeholder="Salvador, Aracaju, Feira..." />
-        </Field>
-        <Field label="Consultor(a) IL">
-          <Input name="consultantName" />
-        </Field>
         <Field label="Instagram profissional">
           <Input name="instagramProfile" placeholder="@perfil" />
-        </Field>
-        <Field label="Conselho profissional">
-          <Input name="professionalCouncil" placeholder="CRM, CRO, CRBM..." />
-        </Field>
-        <Field label="Número do conselho">
-          <Input name="councilNumber" />
         </Field>
         <Field label="Cidade" error={state.fieldErrors?.city?.[0]}>
           <Input name="city" required />

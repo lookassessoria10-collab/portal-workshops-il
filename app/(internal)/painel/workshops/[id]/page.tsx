@@ -8,6 +8,8 @@ import { LinkButton } from "@/components/ui/button";
 import { requireProfile } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
+const hiddenRegistrationFieldKeys = new Set(["relatedUnit", "consultantName", "professionalCouncil", "councilNumber"]);
+
 export default async function AdminWorkshopDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const profile = await requireProfile("manageWorkshops");
   const { id } = await params;
@@ -25,7 +27,7 @@ export default async function AdminWorkshopDetailPage({ params }: { params: Prom
 
   if (error || !workshop) notFound();
 
-  const fieldList = fields ?? [];
+  const fieldList = (fields ?? []).filter((field: any) => !hiddenRegistrationFieldKeys.has(field.fieldKey));
   const requiredCount = fieldList.filter((field: any) => field.isRequired).length;
   const unit = Array.isArray(workshop.unit) ? workshop.unit[0] : workshop.unit;
   const venue = Array.isArray(workshop.venue) ? workshop.venue[0] : workshop.venue;
