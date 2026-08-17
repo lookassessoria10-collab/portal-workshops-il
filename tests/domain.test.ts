@@ -7,6 +7,10 @@ import {
   publicRegistrationSchema,
   shouldWaitlist
 } from "../lib/domain/registration";
+import {
+  registrationCrmColumns,
+  registrationStatusOptions
+} from "../lib/domain/registration-status";
 import { isRegistrationOpen, isRegistrationUpcoming, publicSituation } from "../lib/domain/workshop";
 import { buildWhatsappUrl, renderMessageTemplate } from "../lib/domain/whatsapp";
 
@@ -58,6 +62,11 @@ describe("regras de inscrição", () => {
   it("preserva histórico por permitir transições operacionais esperadas", () => {
     expect(canTransitionRegistrationStatus("new", "confirmed")).toBe(true);
     expect(canTransitionRegistrationStatus("present", "confirmed")).toBe(false);
+  });
+
+  it("organiza todas as situações nas colunas do CRM", () => {
+    const statusesInColumns = registrationCrmColumns.flatMap((column) => column.statuses);
+    expect(new Set(statusesInColumns)).toEqual(new Set(registrationStatusOptions.map((option) => option.value)));
   });
 });
 

@@ -22,7 +22,7 @@ export default async function AdminWorkshopDetailPage({ params }: { params: Prom
       .eq("id", id)
       .single(),
     supabase.from("formFields").select("*").eq("workshopId", id).order("displayOrder"),
-    supabase.from("registrations").select("id", { count: "exact", head: true }).eq("workshopId", id)
+    supabase.from("registrations").select("id", { count: "exact", head: true }).eq("workshopId", id).is("archivedAt", null)
   ]);
 
   if (error || !workshop) notFound();

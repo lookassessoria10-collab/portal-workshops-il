@@ -429,20 +429,58 @@ export async function updateRegistrationStatusAction(formData: FormData) {
     }
   }
 
-  await supabase.from("registrations").update({
+  const { error: updateError } = await supabase.from("registrations").update({
     status: newStatus,
     checkedInAt: newStatus === "present" ? new Date().toISOString() : null,
     updatedAt: new Date().toISOString()
   }).eq("id", registrationId);
+  if (updateError) throw updateError;
 
-  await supabase.from("registrationStatusHistory").insert({
+  const { error: historyError } = await supabase.from("registrationStatusHistory").insert({
     registrationId,
     previousStatus: registration.status,
     newStatus,
     note: note || null,
     changedBy: profile.id
   });
+  if (historyError) throw historyError;
   revalidatePath("/painel");
+  revalidatePath("/painel/inscricoes");
+}
+
+export async function deleteRegistrationAction(formData: FormData) {
+  const profile = await requireProfile("manageRegistrations");
+  const registrationId = z.string().uuid().parse(String(formData.get("registrationId") ?? ""));
+  const supabase = createSupabaseAdminClient();
+
+  const { data: registration, error: registrationError } = await supabase
+    .from("registrations")
+    .select("id,status,workshopId")
+    .eq("id", registrationId)
+    .is("archivedAt", null)
+    .single();
+  if (registrationError || !registration) throw new Error("Inscrição não encontrada.");
+
+  const archivedAt = new Date().toISOString();
+  const { error: archiveError } = await supabase
+    .from("registrations")
+    .update({ archivedAt, updatedAt: archivedAt })
+    .eq("id", registrationId);
+  if (archiveError) throw archiveError;
+
+  const { error: historyError } = await supabase.from("registrationStatusHistory").insert({
+    registrationId,
+    previousStatus: registration.status,
+    newStatus: registration.status,
+    note: "Inscrição removida do CRM.",
+    changedBy: profile.id
+  });
+  if (historyError) console.warn("[deleteRegistrationAction] history failed", historyError);
+
+  revalidatePath("/painel");
+  revalidatePath("/painel/inscricoes");
+  revalidatePath("/painel/workshops");
+  revalidatePath(`/painel/workshops/${registration.workshopId}`);
 }
 
 export async function openWhatsappAction(formData: FormData) {

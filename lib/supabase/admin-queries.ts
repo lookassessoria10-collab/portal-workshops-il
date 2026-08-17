@@ -6,9 +6,9 @@ export async function getDashboardData() {
   const now = new Date().toISOString();
   const [workshops, newRegistrations, confirmed, waitlisted] = await Promise.all([
     supabase.from("workshops").select("id,title,startsAt,status,capacity").gte("startsAt", now).order("startsAt").limit(6),
-    supabase.from("registrations").select("id", { count: "exact", head: true }).in("status", ["new", "awaitingContact"]),
-    supabase.from("registrations").select("id", { count: "exact", head: true }).eq("status", "confirmed"),
-    supabase.from("registrations").select("id", { count: "exact", head: true }).eq("status", "waitlisted")
+    supabase.from("registrations").select("id", { count: "exact", head: true }).in("status", ["new", "awaitingContact"]).is("archivedAt", null),
+    supabase.from("registrations").select("id", { count: "exact", head: true }).eq("status", "confirmed").is("archivedAt", null),
+    supabase.from("registrations").select("id", { count: "exact", head: true }).eq("status", "waitlisted").is("archivedAt", null)
   ]);
   return {
     workshops: workshops.data ?? [],
@@ -34,14 +34,22 @@ export async function getAdminWorkshops() {
   }));
 }
 
-export async function getAdminRegistrationList(workshopId?: string) {
+export async function getAdminRegistrationList(workshopId?: string, searchTerm?: string) {
   const supabase = createSupabaseAdminClient();
   let query = supabase
     .from("registrations")
     .select("id,protocol,fullName,whatsapp,email,profession,city,status,source,lastContactAt,checkedInAt,createdAt,workshop:workshops(id,title)")
+    .is("archivedAt", null)
     .order("createdAt", { ascending: false })
-    .limit(100);
+    .limit(1000);
   if (workshopId) query = query.eq("workshopId", workshopId);
+  const normalizedSearch = searchTerm?.trim().replace(/[%_]/g, "") ?? "";
+  if (normalizedSearch) {
+    const phoneDigits = normalizedSearch.replace(/\D/g, "");
+    query = phoneDigits.length >= 3
+      ? query.ilike("normalizedWhatsapp", `%${phoneDigits}%`)
+      : query.ilike("fullName", `%${normalizedSearch}%`);
+  }
   const { data, error } = await query;
   if (error) throw error;
   return data ?? [];

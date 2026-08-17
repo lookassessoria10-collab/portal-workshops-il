@@ -1,9 +1,10 @@
 import { InternalShell } from "@/components/internal/internal-shell";
-import { RegistrationsTable } from "@/components/internal/registrations-table";
+import { RegistrationsBoard } from "@/components/internal/registrations-board";
 import { Button, LinkButton } from "@/components/ui/button";
-import { Field, Select } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
 import { requireProfile } from "@/lib/auth";
 import { getAdminRegistrationList, getAdminWorkshops } from "@/lib/supabase/admin-queries";
+import { Search, X } from "lucide-react";
 
 export default async function RegistrationsPage({
   searchParams
@@ -13,8 +14,9 @@ export default async function RegistrationsPage({
   const profile = await requireProfile("manageRegistrations");
   const params = await searchParams;
   const selectedWorkshopId = params.workshopId?.trim() || "";
+  const searchTerm = params.q?.trim() || "";
   const [registrations, workshops] = await Promise.all([
-    getAdminRegistrationList(selectedWorkshopId),
+    getAdminRegistrationList(selectedWorkshopId, searchTerm),
     getAdminWorkshops()
   ]);
   const selectedWorkshop = workshops.find((workshop) => workshop.id === selectedWorkshopId);
@@ -23,10 +25,10 @@ export default async function RegistrationsPage({
     <InternalShell profile={profile}>
       <div className="mb-6">
         <h1 className="text-3xl font-black">Inscrições</h1>
-        <p className="mt-2 text-neutral-600">Pesquise, abra WhatsApp, registre contato e altere situações.</p>
+        <p className="mt-2 text-neutral-600">Acompanhe cada contato, mova etapas e mantenha o atendimento organizado.</p>
       </div>
       <div className="surface mb-6 rounded-lg p-4">
-        <form method="get" className="grid gap-3 md:grid-cols-[1fr_auto_auto] md:items-end">
+        <form method="get" className="grid gap-3 lg:grid-cols-[minmax(14rem,0.9fr)_minmax(18rem,1.1fr)_auto_auto] lg:items-end">
           <Field label="Filtrar por workshop">
             <Select name="workshopId" defaultValue={selectedWorkshopId}>
               <option value="">Todos os workshops</option>
@@ -37,10 +39,25 @@ export default async function RegistrationsPage({
               ))}
             </Select>
           </Field>
-          <Button type="submit">Filtrar</Button>
-          {selectedWorkshopId ? (
+          <Field label="Buscar contato">
+            <div className="relative">
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+              <Input
+                name="q"
+                defaultValue={searchTerm}
+                placeholder="Nome ou número do WhatsApp"
+                className="pl-10"
+              />
+            </div>
+          </Field>
+          <Button type="submit">
+            <Search className="h-4 w-4" />
+            Buscar
+          </Button>
+          {selectedWorkshopId || searchTerm ? (
             <LinkButton href="/painel/inscricoes" variant="secondary">
-              Limpar filtro
+              <X className="h-4 w-4" />
+              Limpar
             </LinkButton>
           ) : null}
         </form>
@@ -48,9 +65,10 @@ export default async function RegistrationsPage({
           {selectedWorkshop
             ? `${registrations.length} ${registrationLabel} em ${selectedWorkshop.title}.`
             : `${registrations.length} ${registrationLabel} encontradas nos workshops.`}
+          {searchTerm ? ` Busca: “${searchTerm}”.` : ""}
         </p>
       </div>
-      <RegistrationsTable registrations={registrations} />
+      <RegistrationsBoard registrations={registrations} />
     </InternalShell>
   );
 }

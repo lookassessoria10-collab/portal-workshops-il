@@ -1,17 +1,7 @@
 import { z } from "zod";
 
-export type RegistrationStatus =
-  | "new"
-  | "awaitingContact"
-  | "contacted"
-  | "awaitingResponse"
-  | "confirmed"
-  | "waitlisted"
-  | "cancelledByParticipant"
-  | "cancelledByTeam"
-  | "present"
-  | "absent"
-  | "invalid";
+export { canTransitionRegistrationStatus } from "@/lib/domain/registration-status";
+export type { RegistrationStatus } from "@/lib/domain/registration-status";
 
 export type FieldType =
   | "shortText"
@@ -67,15 +57,6 @@ export function makeProtocol(now = new Date(), randomPart = Math.random().toStri
     String(now.getUTCDate()).padStart(2, "0")
   ].join("");
   return `IL-${datePart}-${randomPart.toUpperCase()}`;
-}
-
-export function canTransitionRegistrationStatus(from: RegistrationStatus, to: RegistrationStatus) {
-  if (from === to) return true;
-  if (["cancelledByParticipant", "cancelledByTeam", "invalid"].includes(from)) {
-    return to === "new";
-  }
-  if (from === "present") return to === "absent";
-  return true;
 }
 
 export function canConfirmWithinCapacity(args: {
