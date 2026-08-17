@@ -7,7 +7,7 @@ import {
   publicRegistrationSchema,
   shouldWaitlist
 } from "../lib/domain/registration";
-import { isRegistrationOpen, publicSituation } from "../lib/domain/workshop";
+import { isRegistrationOpen, isRegistrationUpcoming, publicSituation } from "../lib/domain/workshop";
 import { buildWhatsappUrl, renderMessageTemplate } from "../lib/domain/whatsapp";
 
 describe("regras de inscrição", () => {
@@ -86,11 +86,22 @@ describe("regras de workshop", () => {
     ).toBe(false);
   });
 
+  it("identifica inscrições que ainda serão abertas", () => {
+    expect(
+      isRegistrationUpcoming({
+        status: "published",
+        registrationOpensAt: "2026-08-10T12:00:00-03:00",
+        now
+      })
+    ).toBe(true);
+  });
+
   it("calcula situação pública de últimas vagas e encerrado", () => {
     expect(
       publicSituation({
         status: "published",
         isOpen: true,
+        isUpcoming: false,
         confirmedCount: 28,
         capacity: 30,
         receivedCount: 30,
@@ -99,6 +110,38 @@ describe("regras de workshop", () => {
         waitlistEnabled: true
       })
     ).toBe("Últimas vagas");
+  });
+
+  it("exibe vagas em breve antes da abertura", () => {
+    expect(
+      publicSituation({
+        status: "published",
+        isOpen: false,
+        isUpcoming: true,
+        confirmedCount: 0,
+        capacity: 30,
+        receivedCount: 0,
+        registrationLimit: 45,
+        lastSpotsThreshold: 5,
+        waitlistEnabled: true
+      })
+    ).toBe("Vagas em breve");
+  });
+
+  it("encerra vagas ao atingir o limite total de inscrições", () => {
+    expect(
+      publicSituation({
+        status: "published",
+        isOpen: true,
+        isUpcoming: false,
+        confirmedCount: 20,
+        capacity: 30,
+        receivedCount: 45,
+        registrationLimit: 45,
+        lastSpotsThreshold: 5,
+        waitlistEnabled: true
+      })
+    ).toBe("Vagas encerradas");
   });
 });
 

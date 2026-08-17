@@ -36,7 +36,7 @@ export default async function AdminWorkshopsPage({
         <table className="w-full text-left text-sm">
           <thead className="bg-il-black text-white">
             <tr>
-              {["Título", "Data", "Situação", "Unidade", "Ações"].map((header) => (
+              {["Título", "Data", "Situação", "Unidade", "Inscritos", "Ações"].map((header) => (
                 <th key={header} className="px-4 py-3">
                   {header}
                 </th>
@@ -53,7 +53,10 @@ export default async function AdminWorkshopsPage({
                 </td>
                 <td className="px-4 py-3">{new Date(workshop.startsAt).toLocaleString("pt-BR")}</td>
                 <td className="px-4 py-3">{workshop.status}</td>
-                <td className="px-4 py-3">{workshop.unit?.name ?? "Sem unidade"}</td>
+                <td className="px-4 py-3">{workshop.unitName ?? workshop.unit?.name ?? "Sem unidade"}</td>
+                <td className="px-4 py-3 font-bold tabular-nums">
+                  {workshop.receivedCount} / {workshop.registrationLimit ?? "Sem limite"}
+                </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <Link className="font-bold text-il-black underline decoration-il-accent decoration-2 underline-offset-4" href={`/painel/workshops/${workshop.id}/editar`}>
@@ -69,7 +72,7 @@ export default async function AdminWorkshopsPage({
             ))}
             {workshops.length === 0 && (
               <tr>
-                <td className="px-4 py-6 text-center text-neutral-600" colSpan={5}>
+                <td className="px-4 py-6 text-center text-neutral-600" colSpan={6}>
                   Nenhum workshop cadastrado.
                 </td>
               </tr>

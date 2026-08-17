@@ -16,6 +16,8 @@ export type PublicWorkshop = {
   shortDescription: string;
   fullDescription: string | null;
   format: "presential" | "online";
+  unitName: string | null;
+  locationName: string | null;
   coverUrl: string | null;
   coverStoragePath?: string | null;
   coverWidth?: number | null;
@@ -27,6 +29,8 @@ export type PublicWorkshop = {
   registrationClosesAt: string | null;
   capacity: number;
   registrationLimit: number | null;
+  receivedCount: number;
+  confirmedCount: number;
   lastSpotsThreshold: number | null;
   waitlistEnabled: boolean;
   publicCapacityEnabled: boolean;

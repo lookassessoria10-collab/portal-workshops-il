@@ -1,9 +1,11 @@
+import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isRegistrationOpen } from "@/lib/domain/workshop";
+import { hasReachedRegistrationLimit, isRegistrationOpen } from "@/lib/domain/workshop";
+import { getWorkshopRegistrationCounts } from "@/lib/supabase/registration-counts";
 import type { PublicWorkshop } from "@/lib/supabase/types";
 
 const publicWorkshopSelect = `
-  id,title,slug,shortDescription,fullDescription,format,coverUrl,coverStoragePath,coverWidth,coverHeight,coverAlt,startsAt,endsAt,
+  id,title,slug,shortDescription,fullDescription,format,unitName,locationName,coverUrl,coverStoragePath,coverWidth,coverHeight,coverAlt,startsAt,endsAt,
   registrationOpensAt,registrationClosesAt,capacity,registrationLimit,lastSpotsThreshold,
   waitlistEnabled,publicCapacityEnabled,certificateEnabled,featured,status,scheduleContent,
   targetAudience,prerequisites,participantInstructions,
@@ -34,7 +36,7 @@ export async function getPublicWorkshops(filters?: {
 
   const { data, error } = await query;
   if (error) throw error;
-  let workshops = (data ?? []) as unknown as PublicWorkshop[];
+  let workshops = await attachRegistrationCounts((data ?? []) as unknown as PublicWorkshop[]);
 
   const search = filters?.search?.trim().toLowerCase();
   const city = filters?.city?.trim().toLowerCase();
@@ -49,6 +51,8 @@ export async function getPublicWorkshops(filters?: {
         workshop.fullDescription,
         workshop.category?.name,
         workshop.category?.slug,
+        workshop.unitName,
+        workshop.locationName,
         workshop.unit?.city,
         workshop.unit?.name,
         workshop.venue?.name,
@@ -61,8 +65,21 @@ export async function getPublicWorkshops(filters?: {
     });
   }
 
-  if (city) workshops = workshops.filter((workshop) => workshop.unit?.city?.toLowerCase().includes(city) || workshop.venue?.city?.toLowerCase().includes(city));
-  if (unit) workshops = workshops.filter((workshop) => workshop.unit?.name?.toLowerCase().includes(unit));
+  if (city) {
+    workshops = workshops.filter(
+      (workshop) =>
+        workshop.unitName?.toLowerCase().includes(city) ||
+        workshop.locationName?.toLowerCase().includes(city) ||
+        workshop.unit?.city?.toLowerCase().includes(city) ||
+        workshop.venue?.city?.toLowerCase().includes(city)
+    );
+  }
+  if (unit) {
+    workshops = workshops.filter(
+      (workshop) =>
+        workshop.unitName?.toLowerCase().includes(unit) || workshop.unit?.name?.toLowerCase().includes(unit)
+    );
+  }
   if (category) workshops = workshops.filter((workshop) => workshop.category?.slug?.toLowerCase() === category || workshop.category?.name?.toLowerCase().includes(category));
   if (filters?.format) workshops = workshops.filter((workshop) => workshop.format === filters.format);
   if (filters?.month) {
@@ -73,19 +90,24 @@ export async function getPublicWorkshops(filters?: {
     });
   }
   if (filters?.openOnly) {
-    workshops = workshops.filter((workshop) =>
-      isRegistrationOpen({
+    workshops = workshops.filter(
+      (workshop) =>
+        isRegistrationOpen({
         status: workshop.status as never,
         registrationOpensAt: workshop.registrationOpensAt,
         registrationClosesAt: workshop.registrationClosesAt
-      })
+        }) &&
+        !hasReachedRegistrationLimit({
+          receivedCount: workshop.receivedCount,
+          registrationLimit: workshop.registrationLimit
+        })
     );
   }
 
   return workshops;
 }
 
-export async function getPublicWorkshopBySlug(slug: string) {
+export const getPublicWorkshopBySlug = cache(async function getPublicWorkshopBySlug(slug: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("workshops")
@@ -94,7 +116,16 @@ export async function getPublicWorkshopBySlug(slug: string) {
     .in("status", ["published", "registrationClosed", "soldOut", "completed", "cancelled"])
     .single();
   if (error) return null;
-  return data as unknown as PublicWorkshop;
+  const [workshop] = await attachRegistrationCounts([data as unknown as PublicWorkshop]);
+  return workshop ?? null;
+});
+
+async function attachRegistrationCounts(workshops: PublicWorkshop[]) {
+  const counts = await getWorkshopRegistrationCounts(workshops.map((workshop) => workshop.id));
+  return workshops.map((workshop) => ({
+    ...workshop,
+    ...(counts.get(workshop.id) ?? { receivedCount: 0, confirmedCount: 0 })
+  }));
 }
 
 export async function getPublicFilterOptions() {

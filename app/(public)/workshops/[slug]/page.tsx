@@ -8,7 +8,12 @@ import { PublicShell } from "@/components/public/public-shell";
 import { StatusBadge } from "@/components/public/status-badge";
 import { LinkButton } from "@/components/ui/button";
 import { getPublicWorkshopBySlug } from "@/lib/supabase/queries";
-import { isRegistrationOpen, publicSituation } from "@/lib/domain/workshop";
+import {
+  hasReachedRegistrationLimit,
+  isRegistrationOpen,
+  isRegistrationUpcoming,
+  publicSituation
+} from "@/lib/domain/workshop";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -31,11 +36,22 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
     registrationOpensAt: workshop.registrationOpensAt,
     registrationClosesAt: workshop.registrationClosesAt
   });
+  const upcoming = isRegistrationUpcoming({
+    status: workshop.status as never,
+    registrationOpensAt: workshop.registrationOpensAt
+  });
+  const registrationAvailable =
+    open &&
+    !hasReachedRegistrationLimit({
+      receivedCount: workshop.receivedCount,
+      registrationLimit: workshop.registrationLimit
+    });
   const situation = publicSituation({
     status: workshop.status as never,
     isOpen: open,
-    confirmedCount: 0,
-    receivedCount: 0,
+    isUpcoming: upcoming,
+    confirmedCount: workshop.confirmedCount,
+    receivedCount: workshop.receivedCount,
     capacity: workshop.capacity,
     registrationLimit: workshop.registrationLimit,
     lastSpotsThreshold: workshop.lastSpotsThreshold,
@@ -102,17 +118,28 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
               <StatusBadge label={situation} />
               <InfoIcon icon={<CalendarDays />} label="Data" value={format(new Date(workshop.startsAt), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} />
               <InfoIcon icon={<Clock />} label="Horário" value={`${format(new Date(workshop.startsAt), "HH:mm")} às ${format(new Date(workshop.endsAt), "HH:mm")} (${duration.hours ?? 0}h${duration.minutes ? ` ${duration.minutes}min` : ""})`} />
-              <InfoIcon icon={<MapPin />} label="Local" value={[workshop.venue?.name, workshop.unit?.city, workshop.unit?.state].filter(Boolean).join(" - ")} />
+              <InfoIcon
+                icon={<MapPin />}
+                label="Local"
+                value={[
+                  workshop.locationName ?? workshop.venue?.name,
+                  workshop.unitName ?? workshop.unit?.name
+                ]
+                  .filter(Boolean)
+                  .join(" - ")}
+              />
               {workshop.venue?.mapsUrl && (
                 <a className="font-bold text-il-black underline decoration-il-gold decoration-2 underline-offset-4" href={workshop.venue.mapsUrl} target="_blank" rel="noreferrer">
                   Abrir mapa
                 </a>
               )}
               {workshop.publicCapacityEnabled && <p className="text-sm text-neutral-600">Capacidade: {workshop.capacity} participantes confirmados.</p>}
-              {open ? (
+              {registrationAvailable ? (
                 <LinkButton href={`/workshops/${workshop.slug}/inscricao`}>Fazer inscrição</LinkButton>
               ) : (
-                <p className="rounded-md bg-il-cream p-4 text-sm font-semibold">As inscrições não estão abertas para este workshop.</p>
+                <p className="rounded-md bg-il-cream p-4 text-sm font-semibold">
+                  {upcoming ? "Vagas em breve. As inscrições ainda não foram abertas." : "Vagas encerradas para este workshop."}
+                </p>
               )}
               <a href={share} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-il-line bg-white font-bold">
                 <Share2 className="h-4 w-4" />
@@ -124,7 +151,7 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
             </div>
           </aside>
         </div>
-        {open && (
+        {registrationAvailable && (
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-il-line bg-white p-3 shadow-panel md:hidden no-print">
             <LinkButton href={`/workshops/${workshop.slug}/inscricao`} className="w-full">
               Fazer inscrição

@@ -11,8 +11,8 @@ type WorkshopFormData = {
   fullDescription: string | null;
   categoryId: string | null;
   format: "presential" | "online";
-  unitId: string | null;
-  venueId: string | null;
+  unitName: string | null;
+  locationName: string | null;
   coverUrl: string | null;
   startsAt: string;
   endsAt: string;
@@ -23,18 +23,14 @@ type WorkshopFormData = {
   waitlistEnabled: boolean;
   publicCapacityEnabled: boolean;
   featured: boolean;
-  status: "draft" | "scheduled" | "published";
+  status: "draft" | "scheduled" | "published" | "registrationClosed";
 };
 
 export function WorkshopForm({
   categories,
-  units,
-  venues,
   workshop
 }: {
   categories: Array<{ id: string; name: string }>;
-  units: Array<{ id: string; name: string; city: string }>;
-  venues: Array<{ id: string; name: string; city: string }>;
   workshop?: WorkshopFormData | null;
 }) {
   const isEditing = Boolean(workshop);
@@ -86,29 +82,26 @@ export function WorkshopForm({
             <option value="draft">Rascunho</option>
             <option value="scheduled">Programado</option>
             <option value="published">Publicado</option>
+            {workshop?.status === "registrationClosed" && <option value="registrationClosed">Inscrições encerradas</option>}
           </Select>
         </Field>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Unidade">
-          <Select name="unitId" defaultValue={workshop?.unitId ?? ""}>
-            <option value="">Selecione</option>
-            {units.map((unit) => (
-              <option key={unit.id} value={unit.id}>
-                {unit.name} - {unit.city}
-              </option>
-            ))}
-          </Select>
+        <Field label="Unidade" help="Digite a unidade responsável pelo workshop.">
+          <Input
+            name="unitName"
+            placeholder="Ex.: IL Salvador"
+            defaultValue={workshop?.unitName ?? ""}
+            required
+          />
         </Field>
-        <Field label="Local">
-          <Select name="venueId" defaultValue={workshop?.venueId ?? ""}>
-            <option value="">Selecione</option>
-            {venues.map((venue) => (
-              <option key={venue.id} value={venue.id}>
-                {venue.name} - {venue.city}
-              </option>
-            ))}
-          </Select>
+        <Field label="Local" help="Informe o espaço, endereço ou referência do encontro.">
+          <Input
+            name="locationName"
+            placeholder="Ex.: Hotel Example, Salvador - BA"
+            defaultValue={workshop?.locationName ?? ""}
+            required
+          />
         </Field>
       </div>
       <WorkshopCoverUpload currentUrl={workshop?.coverUrl ?? null} />
@@ -149,16 +142,19 @@ export function WorkshopForm({
             defaultValue={toDateTimeLocal(workshop?.registrationClosesAt)}
           />
         </Field>
-        <Field label="Capacidade">
+        <Field label="Capacidade de participantes confirmados">
           <Input name="capacity" type="number" min={1} defaultValue={workshop?.capacity ?? 30} required />
         </Field>
-        <Field label="Limite de inscrições">
+        <Field
+          label="Limite total de inscrições"
+          help="Ao atingir esse total, o portal encerra automaticamente novas inscrições."
+        >
           <Input name="registrationLimit" type="number" min={1} defaultValue={workshop?.registrationLimit ?? 45} required />
         </Field>
       </div>
       <div className="grid gap-3 rounded-md bg-il-paper p-4 text-sm">
         <label className="flex gap-3">
-          <input type="checkbox" name="waitlistEnabled" defaultChecked={workshop?.waitlistEnabled ?? true} /> Lista de espera ativada
+          <input type="checkbox" name="waitlistEnabled" defaultChecked={workshop?.waitlistEnabled ?? true} /> Usar lista de espera quando a capacidade de confirmados lotar
         </label>
         <label className="flex gap-3">
           <input type="checkbox" name="publicCapacityEnabled" defaultChecked={workshop?.publicCapacityEnabled ?? false} /> Exibir quantidade de vagas publicamente

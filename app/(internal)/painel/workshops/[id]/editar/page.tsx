@@ -26,7 +26,9 @@ export default async function EditWorkshopPage({
 
   const editableWorkshop = {
     ...workshop,
-    status: ["draft", "scheduled", "published"].includes(workshop.status) ? workshop.status : "draft"
+    status: ["draft", "scheduled", "published", "registrationClosed"].includes(workshop.status)
+      ? workshop.status
+      : "draft"
   };
 
   return (
@@ -47,8 +49,6 @@ export default async function EditWorkshopPage({
       )}
       <WorkshopForm
         categories={auxiliaryData.categories}
-        units={auxiliaryData.units}
-        venues={auxiliaryData.venues}
         workshop={editableWorkshop}
       />
     </InternalShell>

@@ -22,7 +22,7 @@ export default async function NewWorkshopPage({
           {params.erro}
         </div>
       )}
-      <WorkshopForm categories={data.categories} units={data.units} venues={data.venues} />
+      <WorkshopForm categories={data.categories} />
     </InternalShell>
   );
 }

@@ -15,8 +15,8 @@ const workshopSchema = z.object({
   fullDescription: z.string().optional(),
   categoryId: z.string().uuid().optional().or(z.literal("")),
   format: z.enum(["presential", "online"]),
-  unitId: z.string().uuid().optional().or(z.literal("")),
-  venueId: z.string().uuid().optional().or(z.literal("")),
+  unitName: z.string().trim().min(2),
+  locationName: z.string().trim().min(2),
   coverUrl: z.string().url().optional().or(z.literal("")),
   startsAt: z.string().min(1),
   endsAt: z.string().min(1),
@@ -27,7 +27,7 @@ const workshopSchema = z.object({
   waitlistEnabled: z.boolean().default(true),
   publicCapacityEnabled: z.boolean().default(false),
   featured: z.boolean().default(false),
-  status: z.enum(["draft", "scheduled", "published"])
+  status: z.enum(["draft", "scheduled", "published", "registrationClosed"])
 });
 
 const coverMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -42,8 +42,8 @@ export async function saveWorkshopAction(formData: FormData) {
     fullDescription: formData.get("fullDescription"),
     categoryId: formData.get("categoryId"),
     format: formData.get("format"),
-    unitId: formData.get("unitId"),
-    venueId: formData.get("venueId"),
+    unitName: formData.get("unitName"),
+    locationName: formData.get("locationName"),
     coverUrl: formData.get("coverUrl"),
     startsAt: formData.get("startsAt"),
     endsAt: formData.get("endsAt"),
@@ -79,15 +79,15 @@ export async function saveWorkshopAction(formData: FormData) {
       .insert({
         ...parsed,
         categoryId: parsed.categoryId || null,
-        unitId: parsed.unitId || null,
-        venueId: parsed.venueId || null,
+        unitId: null,
+        venueId: null,
         coverUrl: (coverUpload?.publicUrl ?? parsed.coverUrl) || null,
         coverStoragePath: coverUpload?.path ?? null,
         coverWidth: coverUpload?.width ?? null,
         coverHeight: coverUpload?.height ?? null,
         coverAlt: coverUpload ? `Imagem de divulgação do workshop ${parsed.title}` : null,
         createdBy: profile.id,
-        publishedAt: parsed.status === "published" ? new Date().toISOString() : null
+        publishedAt: ["published", "registrationClosed"].includes(parsed.status) ? new Date().toISOString() : null
       })
       .select("id")
       .single();
@@ -141,8 +141,8 @@ export async function updateWorkshopAction(formData: FormData) {
     fullDescription: formData.get("fullDescription"),
     categoryId: formData.get("categoryId"),
     format: formData.get("format"),
-    unitId: formData.get("unitId"),
-    venueId: formData.get("venueId"),
+    unitName: formData.get("unitName"),
+    locationName: formData.get("locationName"),
     coverUrl: formData.get("coverUrl"),
     startsAt: formData.get("startsAt"),
     endsAt: formData.get("endsAt"),
@@ -219,10 +219,12 @@ export async function updateWorkshopAction(formData: FormData) {
       .update({
         ...parsed,
         categoryId: parsed.categoryId || null,
-        unitId: parsed.unitId || null,
-        venueId: parsed.venueId || null,
+        unitId: null,
+        venueId: null,
         ...coverPatch,
-        publishedAt: parsed.status === "published" ? current.publishedAt ?? new Date().toISOString() : null,
+        publishedAt: ["published", "registrationClosed"].includes(parsed.status)
+          ? current.publishedAt ?? new Date().toISOString()
+          : null,
         updatedAt: new Date().toISOString()
       })
       .eq("id", workshopId);
@@ -449,7 +451,7 @@ export async function openWhatsappAction(formData: FormData) {
   const supabase = createSupabaseAdminClient();
   const { data } = await supabase
     .from("registrations")
-    .select("id,protocol,fullName,normalizedWhatsapp,workshop:workshops(title,startsAt,venue:venues(name,address))")
+    .select("id,protocol,fullName,normalizedWhatsapp,workshop:workshops(title,startsAt,locationName,venue:venues(name,address))")
     .eq("id", registrationId)
     .single();
   if (!data) throw new Error("Inscrição não encontrada.");
@@ -459,7 +461,7 @@ export async function openWhatsappAction(formData: FormData) {
     fullName: data.fullName,
     workshopTitle: workshop.title,
     startsAt: workshop.startsAt,
-    venueName: venue?.name,
+    venueName: workshop.locationName ?? venue?.name,
     address: venue?.address,
     protocol: data.protocol,
     collaboratorName: profile.fullName

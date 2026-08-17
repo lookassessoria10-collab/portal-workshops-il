@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/public/public-shell";
 import { DynamicRegistrationForm } from "@/components/public/dynamic-registration-form";
 import { getPublicWorkshopBySlug, getWorkshopFormFields } from "@/lib/supabase/queries";
-import { isRegistrationOpen } from "@/lib/domain/workshop";
+import { hasReachedRegistrationLimit, isRegistrationOpen, isRegistrationUpcoming } from "@/lib/domain/workshop";
 
 export const metadata = {
   title: "Fazer inscrição",
@@ -19,7 +19,17 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
     registrationOpensAt: workshop.registrationOpensAt,
     registrationClosesAt: workshop.registrationClosesAt
   });
-  const fields = await getWorkshopFormFields(workshop.id);
+  const upcoming = isRegistrationUpcoming({
+    status: workshop.status as never,
+    registrationOpensAt: workshop.registrationOpensAt
+  });
+  const registrationAvailable =
+    open &&
+    !hasReachedRegistrationLimit({
+      receivedCount: workshop.receivedCount,
+      registrationLimit: workshop.registrationLimit
+    });
+  const fields = registrationAvailable ? await getWorkshopFormFields(workshop.id) : [];
 
   return (
     <PublicShell>
@@ -31,10 +41,12 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
           <h1 className="mt-4 text-3xl font-black">Fazer inscrição</h1>
           <p className="mt-2 text-neutral-600">{workshop.title}</p>
           <div className="mt-6">
-            {open ? (
+            {registrationAvailable ? (
               <DynamicRegistrationForm workshopId={workshop.id} fields={fields as never} />
             ) : (
-              <div className="rounded-md bg-il-cream p-5 font-semibold">As inscrições não estão abertas para este workshop.</div>
+              <div className="rounded-md bg-il-cream p-5 font-semibold">
+                {upcoming ? "Vagas em breve. As inscrições ainda não foram abertas." : "Vagas encerradas para este workshop."}
+              </div>
             )}
           </div>
         </section>

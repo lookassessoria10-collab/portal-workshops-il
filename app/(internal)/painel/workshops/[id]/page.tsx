@@ -31,7 +31,14 @@ export default async function AdminWorkshopDetailPage({ params }: { params: Prom
   const requiredCount = fieldList.filter((field: any) => field.isRequired).length;
   const unit = Array.isArray(workshop.unit) ? workshop.unit[0] : workshop.unit;
   const venue = Array.isArray(workshop.venue) ? workshop.venue[0] : workshop.venue;
-  const location = [venue?.name, unit?.city, unit?.state].filter(Boolean).join(" - ") || "Local não informado";
+  const location = [
+    workshop.locationName ?? venue?.name,
+    workshop.unitName ?? unit?.name,
+    workshop.locationName || workshop.unitName ? null : unit?.city,
+    workshop.locationName || workshop.unitName ? null : unit?.state
+  ]
+    .filter(Boolean)
+    .join(" - ") || "Local não informado";
 
   return (
     <InternalShell profile={profile}>

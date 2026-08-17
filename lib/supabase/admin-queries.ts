@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { getWorkshopRegistrationCounts } from "@/lib/supabase/registration-counts";
 
 export async function getDashboardData() {
   const supabase = createSupabaseAdminClient();
@@ -21,11 +22,16 @@ export async function getAdminWorkshops() {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from("workshops")
-    .select("id,title,slug,status,startsAt,capacity,registrationLimit,unit:units(name,city)")
+    .select("id,title,slug,status,startsAt,capacity,registrationLimit,unitName,locationName,unit:units(name,city)")
     .neq("status", "archived")
     .order("startsAt", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  const workshops = data ?? [];
+  const counts = await getWorkshopRegistrationCounts(workshops.map((workshop) => workshop.id));
+  return workshops.map((workshop) => ({
+    ...workshop,
+    ...(counts.get(workshop.id) ?? { receivedCount: 0, confirmedCount: 0 })
+  }));
 }
 
 export async function getAdminRegistrationList(workshopId?: string) {
@@ -43,14 +49,8 @@ export async function getAdminRegistrationList(workshopId?: string) {
 
 export async function getAuxiliaryData() {
   const supabase = createSupabaseAdminClient();
-  const [categories, units, venues] = await Promise.all([
-    supabase.from("categories").select("id,name").eq("isActive", true).order("name"),
-    supabase.from("units").select("id,name,city").eq("isActive", true).order("name"),
-    supabase.from("venues").select("id,name,city").eq("isActive", true).order("name")
-  ]);
+  const categories = await supabase.from("categories").select("id,name").eq("isActive", true).order("name");
   return {
-    categories: categories.data ?? [],
-    units: units.data ?? [],
-    venues: venues.data ?? []
+    categories: categories.data ?? []
   };
 }

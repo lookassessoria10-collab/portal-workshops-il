@@ -1,7 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { publicRegistrationSchema, makeProtocol, normalizeEmail, normalizeWhatsapp, shouldWaitlist } from "@/lib/domain/registration";
+import { publicRegistrationSchema, makeProtocol, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
 import { isRegistrationOpen } from "@/lib/domain/workshop";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -54,7 +55,7 @@ export async function submitPublicRegistration(
 
   const { data: workshop, error: workshopError } = await supabase
     .from("workshops")
-    .select("id,title,status,registrationOpensAt,registrationClosesAt,registrationLimit,waitlistEnabled")
+    .select("id,title,slug,status,capacity,registrationOpensAt,registrationClosesAt,registrationLimit,waitlistEnabled")
     .eq("id", input.workshopId)
     .single();
 
@@ -81,23 +82,33 @@ export async function submitPublicRegistration(
     return { message: "Já existe uma inscrição ativa para este WhatsApp neste workshop." };
   }
 
-  const { count: receivedCount } = await supabase
-    .from("registrations")
-    .select("id", { count: "exact", head: true })
-    .eq("workshopId", input.workshopId)
-    .is("archivedAt", null);
+  const [receivedResult, confirmedResult] = await Promise.all([
+    supabase
+      .from("registrations")
+      .select("id", { count: "exact", head: true })
+      .eq("workshopId", input.workshopId)
+      .is("archivedAt", null),
+    supabase
+      .from("registrations")
+      .select("id", { count: "exact", head: true })
+      .eq("workshopId", input.workshopId)
+      .eq("status", "confirmed")
+      .is("archivedAt", null)
+  ]);
+  if (receivedResult.error || confirmedResult.error) {
+    return { message: "Não foi possível verificar as vagas agora. Tente novamente em alguns minutos." };
+  }
 
-  const status = shouldWaitlist({
-    receivedCount: receivedCount ?? 0,
-    registrationLimit: workshop.registrationLimit,
-    waitlistEnabled: workshop.waitlistEnabled
-  })
-    ? "waitlisted"
-    : "new";
-
-  if (workshop.registrationLimit && (receivedCount ?? 0) >= workshop.registrationLimit && !workshop.waitlistEnabled) {
+  const receivedCount = receivedResult.count ?? 0;
+  const confirmedCount = confirmedResult.count ?? 0;
+  if (workshop.registrationLimit && receivedCount >= workshop.registrationLimit) {
     return { message: "O limite de inscrições foi atingido para este workshop." };
   }
+  if (confirmedCount >= workshop.capacity && !workshop.waitlistEnabled) {
+    return { message: "As vagas deste workshop já foram preenchidas." };
+  }
+
+  const status = confirmedCount >= workshop.capacity ? "waitlisted" : "new";
 
   const protocol = makeProtocol();
   const now = new Date().toISOString();
@@ -146,6 +157,21 @@ export async function submitPublicRegistration(
     newStatus: status,
     note: "Inscrição criada pelo formulário público."
   });
+
+  if (workshop.registrationLimit && receivedCount + 1 >= workshop.registrationLimit) {
+    const { error: closeError } = await supabase
+      .from("workshops")
+      .update({
+        status: "registrationClosed",
+        updatedAt: new Date().toISOString()
+      })
+      .eq("id", workshop.id);
+    if (closeError) console.error("[submitPublicRegistration] failed to close registrations", closeError);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/workshops");
+  revalidatePath(`/workshops/${workshop.slug}`);
 
   redirect(`/inscricao-recebida/${registration.protocol}`);
 }

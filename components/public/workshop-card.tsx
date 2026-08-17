@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { LinkButton } from "@/components/ui/button";
 import { StatusBadge } from "@/components/public/status-badge";
-import { isRegistrationOpen, publicSituation } from "@/lib/domain/workshop";
+import { isRegistrationOpen, isRegistrationUpcoming, publicSituation } from "@/lib/domain/workshop";
 import type { PublicWorkshop } from "@/lib/supabase/types";
 
 export function WorkshopCard({ workshop }: { workshop: PublicWorkshop }) {
@@ -16,8 +16,12 @@ export function WorkshopCard({ workshop }: { workshop: PublicWorkshop }) {
       registrationOpensAt: workshop.registrationOpensAt,
       registrationClosesAt: workshop.registrationClosesAt
     }),
-    confirmedCount: 0,
-    receivedCount: 0,
+    isUpcoming: isRegistrationUpcoming({
+      status: workshop.status as never,
+      registrationOpensAt: workshop.registrationOpensAt
+    }),
+    confirmedCount: workshop.confirmedCount,
+    receivedCount: workshop.receivedCount,
     capacity: workshop.capacity,
     registrationLimit: workshop.registrationLimit,
     lastSpotsThreshold: workshop.lastSpotsThreshold,
@@ -47,7 +51,9 @@ export function WorkshopCard({ workshop }: { workshop: PublicWorkshop }) {
           </div>
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-il-black" />
-            {[workshop.unit?.city, workshop.unit?.name].filter(Boolean).join(" - ")}
+            {[workshop.locationName ?? workshop.venue?.name, workshop.unitName ?? workshop.unit?.name]
+              .filter(Boolean)
+              .join(" - ")}
           </div>
           {instructor && (
             <div className="flex items-center gap-2">
