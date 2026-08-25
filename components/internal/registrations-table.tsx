@@ -33,7 +33,7 @@ export function RegistrationsTable({ registrations }: { registrations: any[] }) 
         <table className="w-full text-left text-sm">
           <thead className="bg-il-black text-white">
             <tr>
-              {["Nome", "WhatsApp", "Workshop", "Cidade", "Situação", "Último contato", "Ações"].map((header) => (
+              {["Nome", "WhatsApp", "Workshop", "Turno", "Cidade", "Situação", "Último contato", "Ações"].map((header) => (
                 <th key={header} className="px-4 py-3 font-bold">{header}</th>
               ))}
             </tr>
@@ -47,6 +47,7 @@ export function RegistrationsTable({ registrations }: { registrations: any[] }) 
                 </td>
                 <td className="px-4 py-3">{registration.whatsapp}</td>
                 <td className="px-4 py-3">{registration.workshop?.title}</td>
+                <td className="px-4 py-3">{registration.selectedShift ?? "-"}</td>
                 <td className="px-4 py-3">{registration.city}</td>
                 <td className="px-4 py-3">{registration.status}</td>
                 <td className="px-4 py-3">{registration.lastContactAt ? new Date(registration.lastContactAt).toLocaleString("pt-BR") : "Pendente"}</td>
@@ -80,6 +81,7 @@ export function RegistrationsTable({ registrations }: { registrations: any[] }) 
             <strong>{registration.fullName}</strong>
             <p className="text-sm text-neutral-600">{registration.workshop?.title}</p>
             <p className="mt-2 text-sm">{registration.whatsapp} · {registration.city}</p>
+            {registration.selectedShift && <p className="mt-1 text-sm">Turno: {registration.selectedShift}</p>}
             <p className="mt-1 text-sm font-bold">{registration.status}</p>
           </div>
         ))}

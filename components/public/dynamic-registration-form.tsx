@@ -17,10 +17,12 @@ type DynamicField = {
 
 export function DynamicRegistrationForm({
   workshopId,
-  fields
+  fields,
+  shiftOptions = []
 }: {
   workshopId: string;
   fields: DynamicField[];
+  shiftOptions?: string[];
 }) {
   const [state, action, pending] = useActionState<PublicRegistrationState, FormData>(submitPublicRegistration, {});
 
@@ -33,6 +35,19 @@ export function DynamicRegistrationForm({
           {state.message}
         </div>
       )}
+      {shiftOptions.length > 0 && (
+        <Field label="Turno" error={state.fieldErrors?.selectedShift?.[0]}>
+          <Select name="selectedShift" required>
+            <option value="">Selecione</option>
+            {shiftOptions.map((shift) => (
+              <option key={shift} value={shift}>
+                {shift}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Nome completo" error={state.fieldErrors?.fullName?.[0]}>
           <Input name="fullName" autoComplete="name" required />

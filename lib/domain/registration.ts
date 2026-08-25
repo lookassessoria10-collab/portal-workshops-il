@@ -19,6 +19,7 @@ export type FieldType =
 
 export const publicRegistrationSchema = z.object({
   workshopId: z.string().uuid(),
+  selectedShift: z.string().trim().optional(),
   fullName: z.string().trim().min(3, "Informe o nome completo."),
   whatsapp: z.string().trim().min(10, "Informe o WhatsApp com DDD."),
   email: z.string().trim().email("Informe um e-mail válido.").optional().or(z.literal("")),

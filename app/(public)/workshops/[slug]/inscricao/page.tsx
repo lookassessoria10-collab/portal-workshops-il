@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/public/public-shell";
 import { DynamicRegistrationForm } from "@/components/public/dynamic-registration-form";
 import { getPublicWorkshopBySlug, getWorkshopFormFields } from "@/lib/supabase/queries";
+import { getActiveWorkshopShiftLabels } from "@/lib/domain/workshop-shifts";
 import { hasReachedRegistrationLimit, isRegistrationOpen, isRegistrationUpcoming } from "@/lib/domain/workshop";
 
 export const metadata = {
@@ -30,6 +31,9 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
       registrationLimit: workshop.registrationLimit
     });
   const fields = registrationAvailable ? await getWorkshopFormFields(workshop.id) : [];
+  const shiftOptions = registrationAvailable
+    ? getActiveWorkshopShiftLabels(workshop.shiftSelectionEnabled, workshop.shiftOptions)
+    : [];
 
   return (
     <PublicShell>
@@ -42,7 +46,7 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
           <p className="mt-2 text-neutral-600">{workshop.title}</p>
           <div className="mt-6">
             {registrationAvailable ? (
-              <DynamicRegistrationForm workshopId={workshop.id} fields={fields as never} />
+              <DynamicRegistrationForm workshopId={workshop.id} fields={fields as never} shiftOptions={shiftOptions} />
             ) : (
               <div className="rounded-md bg-il-cream p-5 font-semibold">
                 {upcoming ? "Vagas em breve. As inscrições ainda não foram abertas." : "Vagas encerradas para este workshop."}

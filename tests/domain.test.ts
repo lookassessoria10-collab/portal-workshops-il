@@ -12,6 +12,7 @@ import {
   registrationStatusOptions
 } from "../lib/domain/registration-status";
 import { isRegistrationOpen, isRegistrationUpcoming, publicSituation } from "../lib/domain/workshop";
+import { parseWorkshopShiftOptions } from "../lib/domain/workshop-shifts";
 import { buildWhatsappUrl, renderMessageTemplate } from "../lib/domain/whatsapp";
 
 describe("regras de inscrição", () => {
@@ -135,6 +136,13 @@ describe("regras de workshop", () => {
         waitlistEnabled: true
       })
     ).toBe("Vagas em breve");
+  });
+
+  it("interpreta turnos com quantidade de vagas", () => {
+    expect(parseWorkshopShiftOptions("Manhã | 20\nTarde | 15")).toEqual([
+      { label: "Manhã", capacity: 20, isActive: true },
+      { label: "Tarde", capacity: 15, isActive: true }
+    ]);
   });
 
   it("encerra vagas ao atingir o limite total de inscrições", () => {

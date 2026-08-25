@@ -1,5 +1,10 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
+export type WorkshopShiftOption = {
+  label: string;
+  isActive: boolean;
+};
+
 export type Profile = {
   id: string;
   fullName: string;
@@ -29,6 +34,8 @@ export type PublicWorkshop = {
   registrationClosesAt: string | null;
   capacity: number;
   registrationLimit: number | null;
+  shiftSelectionEnabled: boolean;
+  shiftOptions: Json;
   receivedCount: number;
   confirmedCount: number;
   lastSpotsThreshold: number | null;

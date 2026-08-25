@@ -16,7 +16,7 @@ export default async function RegistrationSuccessPage({ params }: { params: Prom
     const supabase = createSupabaseAdminClient();
     const { data } = await supabase
       .from("registrations")
-      .select("protocol,fullName,workshop:workshops(title,slug,startsAt)")
+      .select("protocol,fullName,selectedShift,workshop:workshops(title,slug,startsAt)")
       .eq("protocol", protocol)
       .single();
     registration = data;

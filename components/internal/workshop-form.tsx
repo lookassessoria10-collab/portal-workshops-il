@@ -1,5 +1,6 @@
 import { saveWorkshopAction, updateWorkshopAction } from "@/app/actions/admin";
 import { WorkshopCoverUpload } from "@/components/internal/workshop-cover-upload";
+import { normalizeWorkshopShiftOptions } from "@/lib/domain/workshop-shifts";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 
@@ -20,6 +21,8 @@ type WorkshopFormData = {
   registrationClosesAt: string;
   capacity: number;
   registrationLimit: number | null;
+  shiftSelectionEnabled: boolean | null;
+  shiftOptions: unknown;
   waitlistEnabled: boolean;
   publicCapacityEnabled: boolean;
   featured: boolean;
@@ -35,6 +38,9 @@ export function WorkshopForm({
 }) {
   const isEditing = Boolean(workshop);
   const action = isEditing ? updateWorkshopAction : saveWorkshopAction;
+  const shiftOptionsText = normalizeWorkshopShiftOptions(workshop?.shiftOptions)
+    .map((option) => `${option.label} | ${option.capacity ?? ""}`)
+    .join("\n");
 
   return (
     <form action={action} encType="multipart/form-data" className="surface grid gap-5 rounded-lg p-6">
@@ -150,6 +156,17 @@ export function WorkshopForm({
           help="Ao atingir esse total, o portal encerra automaticamente novas inscrições."
         >
           <Input name="registrationLimit" type="number" min={1} defaultValue={workshop?.registrationLimit ?? 45} required />
+        </Field>
+      </div>
+      <div className="grid gap-4 rounded-md border border-il-line bg-white p-4 text-sm">
+        <label className="flex gap-3 font-semibold">
+          <input type="checkbox" name="shiftSelectionEnabled" defaultChecked={workshop?.shiftSelectionEnabled ?? false} /> Exigir escolha de turno no formulário público
+        </label>
+        <Field
+          label="Turnos e vagas"
+          help="Informe um turno por linha no formato Turno | vagas. Ex.: Manhã | 20."
+        >
+          <Textarea name="shiftOptionsText" placeholder={`Manhã | 20\nTarde | 20`} defaultValue={shiftOptionsText} />
         </Field>
       </div>
       <div className="grid gap-3 rounded-md bg-il-paper p-4 text-sm">

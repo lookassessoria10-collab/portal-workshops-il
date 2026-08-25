@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { publicRegistrationSchema, makeProtocol, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
+import { findWorkshopShiftOption, getActiveWorkshopShiftLabels } from "@/lib/domain/workshop-shifts";
 import { isRegistrationOpen } from "@/lib/domain/workshop";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -25,6 +26,7 @@ export async function submitPublicRegistration(
 
   const parsed = publicRegistrationSchema.safeParse({
     workshopId: formData.get("workshopId"),
+    selectedShift: String(formData.get("selectedShift") ?? ""),
     fullName: formData.get("fullName"),
     whatsapp: formData.get("whatsapp"),
     email: formData.get("email"),
@@ -55,11 +57,17 @@ export async function submitPublicRegistration(
 
   const { data: workshop, error: workshopError } = await supabase
     .from("workshops")
-    .select("id,title,slug,status,capacity,registrationOpensAt,registrationClosesAt,registrationLimit,waitlistEnabled")
+    .select("id,title,slug,status,capacity,registrationOpensAt,registrationClosesAt,registrationLimit,waitlistEnabled,shiftSelectionEnabled,shiftOptions")
     .eq("id", input.workshopId)
     .single();
 
   if (workshopError || !workshop) return { message: "Workshop não encontrado ou indisponível." };
+  const shiftOptions = getActiveWorkshopShiftLabels(workshop.shiftSelectionEnabled, workshop.shiftOptions);
+  const selectedShift = input.selectedShift?.trim() ?? "";
+  const selectedShiftOption = findWorkshopShiftOption(workshop.shiftSelectionEnabled, workshop.shiftOptions, selectedShift);
+  if (workshop.shiftSelectionEnabled && (!selectedShift || !shiftOptions.includes(selectedShift) || !selectedShiftOption)) {
+    return { message: "Escolha um turno disponível para continuar." };
+  }
   if (
     !isRegistrationOpen({
       status: workshop.status,
@@ -104,11 +112,28 @@ export async function submitPublicRegistration(
   if (workshop.registrationLimit && receivedCount >= workshop.registrationLimit) {
     return { message: "O limite de inscrições foi atingido para este workshop." };
   }
-  if (confirmedCount >= workshop.capacity && !workshop.waitlistEnabled) {
-    return { message: "As vagas deste workshop já foram preenchidas." };
+  let selectedShiftConfirmedCount = 0;
+  if (selectedShiftOption) {
+    const { count: shiftConfirmedCount, error: shiftCountError } = await supabase
+      .from("registrations")
+      .select("id", { count: "exact", head: true })
+      .eq("workshopId", input.workshopId)
+      .eq("selectedShift", selectedShiftOption.label)
+      .eq("status", "confirmed")
+      .is("archivedAt", null);
+    if (shiftCountError) return { message: "Não foi possível verificar as vagas agora. Tente novamente em alguns minutos." };
+    selectedShiftConfirmedCount = shiftConfirmedCount ?? 0;
   }
 
-  const status = confirmedCount >= workshop.capacity ? "waitlisted" : "new";
+  const availableCapacity = selectedShiftOption?.capacity ?? workshop.capacity;
+  const capacityReached = selectedShiftOption
+    ? selectedShiftConfirmedCount >= availableCapacity
+    : confirmedCount >= workshop.capacity;
+  if (capacityReached && !workshop.waitlistEnabled) {
+    return { message: selectedShiftOption ? "As vagas deste turno já foram preenchidas." : "As vagas deste workshop já foram preenchidas." };
+  }
+
+  const status = capacityReached ? "waitlisted" : "new";
 
   const protocol = makeProtocol();
   const now = new Date().toISOString();
@@ -117,6 +142,7 @@ export async function submitPublicRegistration(
     .insert({
       protocol,
       workshopId: input.workshopId,
+      selectedShift: workshop.shiftSelectionEnabled ? selectedShift : null,
       fullName: input.fullName,
       whatsapp: input.whatsapp,
       normalizedWhatsapp,

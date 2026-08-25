@@ -22,7 +22,7 @@ export async function getAdminWorkshops() {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from("workshops")
-    .select("id,title,slug,status,startsAt,capacity,registrationLimit,unitName,locationName,unit:units(name,city)")
+    .select("id,title,slug,status,startsAt,capacity,registrationLimit,shiftSelectionEnabled,shiftOptions,unitName,locationName,unit:units(name,city)")
     .neq("status", "archived")
     .order("startsAt", { ascending: false });
   if (error) throw error;
@@ -34,15 +34,16 @@ export async function getAdminWorkshops() {
   }));
 }
 
-export async function getAdminRegistrationList(workshopId?: string, searchTerm?: string) {
+export async function getAdminRegistrationList(workshopId?: string, searchTerm?: string, selectedShift?: string) {
   const supabase = createSupabaseAdminClient();
   let query = supabase
     .from("registrations")
-    .select("id,protocol,fullName,whatsapp,email,profession,city,status,source,lastContactAt,checkedInAt,createdAt,workshop:workshops(id,title)")
+    .select("id,protocol,fullName,whatsapp,email,profession,city,selectedShift,status,source,lastContactAt,checkedInAt,createdAt,workshop:workshops(id,title)")
     .is("archivedAt", null)
     .order("createdAt", { ascending: false })
     .limit(1000);
   if (workshopId) query = query.eq("workshopId", workshopId);
+  if (selectedShift) query = query.eq("selectedShift", selectedShift);
   const normalizedSearch = searchTerm?.trim().replace(/[%_]/g, "") ?? "";
   if (normalizedSearch) {
     const phoneDigits = normalizedSearch.replace(/\D/g, "");

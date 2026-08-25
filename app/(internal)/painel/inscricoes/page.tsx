@@ -3,6 +3,7 @@ import { RegistrationsBoard } from "@/components/internal/registrations-board";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { requireProfile } from "@/lib/auth";
+import { getActiveWorkshopShiftOptions } from "@/lib/domain/workshop-shifts";
 import { getAdminRegistrationList, getAdminWorkshops } from "@/lib/supabase/admin-queries";
 import { Search, X } from "lucide-react";
 
@@ -14,12 +15,19 @@ export default async function RegistrationsPage({
   const profile = await requireProfile("manageRegistrations");
   const params = await searchParams;
   const selectedWorkshopId = params.workshopId?.trim() || "";
+  const selectedShift = params.turno?.trim() || "";
   const searchTerm = params.q?.trim() || "";
   const [registrations, workshops] = await Promise.all([
-    getAdminRegistrationList(selectedWorkshopId, searchTerm),
+    getAdminRegistrationList(selectedWorkshopId, searchTerm, selectedShift),
     getAdminWorkshops()
   ]);
   const selectedWorkshop = workshops.find((workshop) => workshop.id === selectedWorkshopId);
+  const shiftSource = selectedWorkshop ? [selectedWorkshop] : workshops;
+  const shiftOptions = Array.from(new Set(
+    shiftSource.flatMap((workshop) =>
+      getActiveWorkshopShiftOptions(workshop.shiftSelectionEnabled, workshop.shiftOptions).map((option) => option.label)
+    )
+  ));
   const registrationLabel = registrations.length === 1 ? "inscrição" : "inscrições";
   return (
     <InternalShell profile={profile}>
@@ -28,13 +36,23 @@ export default async function RegistrationsPage({
         <p className="mt-2 text-neutral-600">Acompanhe cada contato, mova etapas e mantenha o atendimento organizado.</p>
       </div>
       <div className="surface mb-6 rounded-lg p-4">
-        <form method="get" className="grid gap-3 lg:grid-cols-[minmax(14rem,0.9fr)_minmax(18rem,1.1fr)_auto_auto] lg:items-end">
+        <form method="get" className="grid gap-3 lg:grid-cols-[minmax(14rem,0.9fr)_minmax(10rem,0.7fr)_minmax(18rem,1.1fr)_auto_auto] lg:items-end">
           <Field label="Filtrar por workshop">
             <Select name="workshopId" defaultValue={selectedWorkshopId}>
               <option value="">Todos os workshops</option>
               {workshops.map((workshop) => (
                 <option key={workshop.id} value={workshop.id}>
                   {workshop.title}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Filtrar por turno">
+            <Select name="turno" defaultValue={selectedShift} disabled={!shiftOptions.length}>
+              <option value="">Todos os turnos</option>
+              {shiftOptions.map((shift) => (
+                <option key={shift} value={shift}>
+                  {shift}
                 </option>
               ))}
             </Select>
@@ -54,7 +72,7 @@ export default async function RegistrationsPage({
             <Search className="h-4 w-4" />
             Buscar
           </Button>
-          {selectedWorkshopId || searchTerm ? (
+          {selectedWorkshopId || selectedShift || searchTerm ? (
             <LinkButton href="/painel/inscricoes" variant="secondary">
               <X className="h-4 w-4" />
               Limpar
@@ -65,6 +83,7 @@ export default async function RegistrationsPage({
           {selectedWorkshop
             ? `${registrations.length} ${registrationLabel} em ${selectedWorkshop.title}.`
             : `${registrations.length} ${registrationLabel} encontradas nos workshops.`}
+          {selectedShift ? ` Turno: ${selectedShift}.` : ""}
           {searchTerm ? ` Busca: “${searchTerm}”.` : ""}
         </p>
       </div>

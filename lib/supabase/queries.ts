@@ -6,7 +6,7 @@ import type { PublicWorkshop } from "@/lib/supabase/types";
 
 const publicWorkshopSelect = `
   id,title,slug,shortDescription,fullDescription,format,unitName,locationName,coverUrl,coverStoragePath,coverWidth,coverHeight,coverAlt,startsAt,endsAt,
-  registrationOpensAt,registrationClosesAt,capacity,registrationLimit,lastSpotsThreshold,
+  registrationOpensAt,registrationClosesAt,capacity,registrationLimit,shiftSelectionEnabled,shiftOptions,lastSpotsThreshold,
   waitlistEnabled,publicCapacityEnabled,certificateEnabled,featured,status,scheduleContent,
   targetAudience,prerequisites,participantInstructions,
   category:categories(id,name,slug,colorToken),
