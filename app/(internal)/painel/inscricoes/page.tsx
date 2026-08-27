@@ -79,15 +79,23 @@ export default async function RegistrationsPage({
             </LinkButton>
           ) : null}
         </form>
-        <p className="mt-3 text-sm text-neutral-600">
-          {selectedWorkshop
-            ? `${registrations.length} ${registrationLabel} em ${selectedWorkshop.title}.`
-            : `${registrations.length} ${registrationLabel} encontradas nos workshops.`}
-          {selectedShift ? ` Turno: ${selectedShift}.` : ""}
-          {searchTerm ? ` Busca: “${searchTerm}”.` : ""}
-        </p>
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-neutral-600">
+            {selectedWorkshop
+              ? `${registrations.length} ${registrationLabel} em ${selectedWorkshop.title}.`
+              : `${registrations.length} ${registrationLabel} encontradas nos workshops.`}
+            {selectedShift ? ` Turno: ${selectedShift}.` : ""}
+            {searchTerm ? ` Busca: “${searchTerm}”.` : ""}
+          </p>
+          {selectedWorkshopId ? (
+            <LinkButton href={`/painel/workshops/${selectedWorkshopId}/inscritos`} variant="secondary" className="shrink-0">
+              Baixar inscritos deste workshop
+            </LinkButton>
+          ) : null}
+        </div>
       </div>
       <RegistrationsBoard registrations={registrations} />
     </InternalShell>
   );
 }
+

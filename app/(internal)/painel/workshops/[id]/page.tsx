@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, ClipboardList, FileText, Hash, MapPin, UsersRound } from "lucide-react";
+import { CalendarDays, ClipboardList, Download, FileText, Hash, MapPin, UsersRound } from "lucide-react";
 import { InternalShell } from "@/components/internal/internal-shell";
 import { WorkshopDeleteButton } from "@/components/internal/workshop-delete-button";
 import { LinkButton } from "@/components/ui/button";
@@ -68,6 +68,10 @@ export default async function AdminWorkshopDetailPage({ params }: { params: Prom
               </LinkButton>
               <LinkButton href={`/painel/inscricoes?workshopId=${id}`} className="bg-il-gold text-il-black hover:bg-white">
                 Ver inscrições
+              </LinkButton>
+              <LinkButton href={`/painel/workshops/${id}/inscritos`} variant="secondary" className="border-white bg-white text-il-black hover:bg-il-gold">
+                <Download className="h-4 w-4" />
+                Baixar inscritos
               </LinkButton>
               <WorkshopDeleteButton
                 workshopId={id}
@@ -207,3 +211,4 @@ function formatDateTime(value?: string | null) {
     timeStyle: "short"
   });
 }
+
