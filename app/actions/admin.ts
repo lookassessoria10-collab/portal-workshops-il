@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireProfile } from "@/lib/auth";
-import { canConfirmWithinCapacity, canTransitionRegistrationStatus } from "@/lib/domain/registration";
+import { canConfirmWithinCapacity, canTransitionRegistrationStatus, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
 import { findWorkshopShiftOption, parseWorkshopShiftOptions } from "@/lib/domain/workshop-shifts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { defaultConfirmationMessage, buildWhatsappUrl } from "@/lib/domain/whatsapp";
@@ -33,6 +33,16 @@ const workshopSchema = z.object({
   status: z.enum(["draft", "scheduled", "published", "registrationClosed"])
 });
 
+const registrationEditSchema = z.object({
+  registrationId: z.string().uuid(),
+  fullName: z.string().trim().min(3, "Informe o nome completo."),
+  whatsapp: z.string().trim().min(10, "Informe o WhatsApp com DDD."),
+  email: z.string().trim().email("Informe um e-mail válido.").optional().or(z.literal("")),
+  profession: z.string().trim().min(2, "Informe a profissão."),
+  city: z.string().trim().min(2, "Informe a cidade."),
+  state: z.string().trim().min(2, "Informe o estado."),
+  selectedShift: z.string().trim().optional()
+});
 const coverMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const coverMaxBytes = 10 * 1024 * 1024;
 
@@ -494,6 +504,99 @@ export async function updateRegistrationStatusAction(formData: FormData) {
   revalidatePath("/painel/inscricoes");
 }
 
+export async function updateRegistrationDetailsAction(formData: FormData) {
+  const profile = await requireProfile("manageRegistrations");
+  const parsed = registrationEditSchema.parse({
+    registrationId: formData.get("registrationId"),
+    fullName: formData.get("fullName"),
+    whatsapp: formData.get("whatsapp"),
+    email: formData.get("email"),
+    profession: formData.get("profession"),
+    city: formData.get("city"),
+    state: formData.get("state"),
+    selectedShift: String(formData.get("selectedShift") ?? "")
+  });
+
+  const supabase = createSupabaseAdminClient();
+  const { data: registration, error: registrationError } = await supabase
+    .from("registrations")
+    .select("id,status,workshopId,selectedShift,workshop:workshops(shiftSelectionEnabled,shiftOptions)")
+    .eq("id", parsed.registrationId)
+    .is("archivedAt", null)
+    .single();
+  if (registrationError || !registration) throw new Error("Inscrição não encontrada.");
+
+  const workshop = Array.isArray(registration.workshop) ? registration.workshop[0] : registration.workshop;
+  const requestedShift = parsed.selectedShift?.trim() ?? "";
+  const selectedShift = workshop?.shiftSelectionEnabled
+    ? findWorkshopShiftOption(workshop.shiftSelectionEnabled, workshop.shiftOptions, requestedShift)
+    : null;
+
+  if (workshop?.shiftSelectionEnabled && !selectedShift) {
+    throw new Error("Escolha um turno disponível para esta inscrição.");
+  }
+
+  if (registration.status === "confirmed" && selectedShift && selectedShift.label !== registration.selectedShift) {
+    const { count: shiftConfirmedCount, error: shiftCountError } = await supabase
+      .from("registrations")
+      .select("id", { count: "exact", head: true })
+      .eq("workshopId", registration.workshopId)
+      .eq("selectedShift", selectedShift.label)
+      .eq("status", "confirmed")
+      .is("archivedAt", null)
+      .neq("id", parsed.registrationId);
+    if (shiftCountError) throw shiftCountError;
+    if (!canConfirmWithinCapacity({ confirmedCount: shiftConfirmedCount ?? 0, capacity: selectedShift.capacity ?? 0 })) {
+      throw new Error("A capacidade de confirmados para este turno foi atingida.");
+    }
+  }
+
+  const normalizedWhatsapp = normalizeWhatsapp(parsed.whatsapp);
+  const { data: duplicate, error: duplicateError } = await supabase
+    .from("registrations")
+    .select("id")
+    .eq("workshopId", registration.workshopId)
+    .eq("normalizedWhatsapp", normalizedWhatsapp)
+    .is("archivedAt", null)
+    .neq("id", parsed.registrationId)
+    .maybeSingle();
+  if (duplicateError) throw duplicateError;
+  if (duplicate) throw new Error("Já existe outra inscrição ativa com este WhatsApp neste workshop.");
+
+  const { error: updateError } = await supabase
+    .from("registrations")
+    .update({
+      fullName: parsed.fullName,
+      whatsapp: parsed.whatsapp,
+      normalizedWhatsapp,
+      email: parsed.email || null,
+      normalizedEmail: normalizeEmail(parsed.email),
+      profession: parsed.profession,
+      city: parsed.city,
+      state: parsed.state,
+      selectedShift: selectedShift?.label ?? null,
+      updatedAt: new Date().toISOString()
+    })
+    .eq("id", parsed.registrationId);
+  if (updateError) {
+    if (updateError.code === "23505") throw new Error("Já existe uma inscrição ativa com estes dados.");
+    throw updateError;
+  }
+
+  const { error: historyError } = await supabase.from("registrationStatusHistory").insert({
+    registrationId: parsed.registrationId,
+    previousStatus: registration.status,
+    newStatus: registration.status,
+    note: "Dados da inscrição editados pelo painel administrativo.",
+    changedBy: profile.id
+  });
+  if (historyError) console.warn("[updateRegistrationDetailsAction] history failed", historyError);
+
+  revalidatePath("/painel");
+  revalidatePath("/painel/inscricoes");
+  revalidatePath("/painel/workshops");
+  revalidatePath(`/painel/workshops/${registration.workshopId}`);
+}
 export async function deleteRegistrationAction(formData: FormData) {
   const profile = await requireProfile("manageRegistrations");
   const registrationId = z.string().uuid().parse(String(formData.get("registrationId") ?? ""));

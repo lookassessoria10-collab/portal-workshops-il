@@ -13,10 +13,11 @@ import {
 import {
   deleteRegistrationAction,
   openWhatsappAction,
+  updateRegistrationDetailsAction,
   updateRegistrationStatusAction
 } from "@/app/actions/admin";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/field";
 import {
   canTransitionRegistrationStatus,
   registrationCrmColumns,
@@ -24,9 +25,15 @@ import {
   registrationStatusOptions,
   type RegistrationStatus
 } from "@/lib/domain/registration-status";
+import { getActiveWorkshopShiftOptions } from "@/lib/domain/workshop-shifts";
 import { cn } from "@/lib/utils";
 
-type WorkshopSummary = { id: string; title: string };
+type WorkshopSummary = {
+  id: string;
+  title: string;
+  shiftSelectionEnabled?: boolean | null;
+  shiftOptions?: unknown;
+};
 
 export type AdminRegistration = {
   id: string;
@@ -36,6 +43,8 @@ export type AdminRegistration = {
   email: string | null;
   profession: string;
   city: string;
+  state: string;
+  selectedShift: string | null;
   status: RegistrationStatus;
   source: string | null;
   lastContactAt: string | null;
@@ -168,6 +177,7 @@ function RegistrationCard({
   isMoving: boolean;
 }) {
   const workshop = Array.isArray(registration.workshop) ? registration.workshop[0] : registration.workshop;
+  const shiftOptions = getActiveWorkshopShiftOptions(workshop?.shiftSelectionEnabled, workshop?.shiftOptions);
   const lastContact = registration.lastContactAt
     ? new Date(registration.lastContactAt).toLocaleString("pt-BR")
     : "Contato pendente";
@@ -211,6 +221,9 @@ function RegistrationCard({
           <MapPin aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{registration.city}</span>
         </p>
+        {registration.selectedShift && (
+          <p className="font-semibold text-il-black">Turno: {registration.selectedShift}</p>
+        )}
         <p className="line-clamp-2 font-semibold text-il-black">{workshop?.title ?? "Workshop não informado"}</p>
       </div>
 
@@ -251,6 +264,35 @@ function RegistrationCard({
           </Button>
         </form>
       </div>
+
+      <details className="mt-2 border-t border-il-line pt-2">
+        <summary className="focus-ring flex min-h-9 cursor-pointer list-none items-center justify-between rounded-md px-2 text-xs font-bold hover:bg-il-mist">
+          Editar inscrição
+          <ChevronDown className="h-4 w-4" />
+        </summary>
+        <form action={updateRegistrationDetailsAction} className="mt-2 grid gap-2 border-t border-il-line pt-2">
+          <input type="hidden" name="registrationId" value={registration.id} />
+          <Input name="fullName" defaultValue={registration.fullName} placeholder="Nome completo" className="min-h-9 text-xs" required />
+          <Input name="whatsapp" defaultValue={registration.whatsapp} placeholder="WhatsApp" className="min-h-9 text-xs" required />
+          <Input name="email" type="email" defaultValue={registration.email ?? ""} placeholder="E-mail" className="min-h-9 text-xs" />
+          <Input name="profession" defaultValue={registration.profession} placeholder="Profissão" className="min-h-9 text-xs" required />
+          <div className="grid grid-cols-[1fr_4rem] gap-2">
+            <Input name="city" defaultValue={registration.city} placeholder="Cidade" className="min-h-9 text-xs" required />
+            <Input name="state" defaultValue={registration.state} placeholder="UF" maxLength={2} className="min-h-9 text-xs uppercase" required />
+          </div>
+          {shiftOptions.length > 0 && (
+            <Select name="selectedShift" defaultValue={registration.selectedShift ?? ""} className="min-h-9 text-xs" required>
+              <option value="">Selecione o turno</option>
+              {shiftOptions.map((shift) => (
+                <option key={shift.label} value={shift.label}>
+                  {shift.label}
+                </option>
+              ))}
+            </Select>
+          )}
+          <Button type="submit" className="min-h-9 px-3 py-1.5 text-xs">Salvar dados</Button>
+        </form>
+      </details>
 
       <details className="mt-2 border-t border-il-line pt-2">
         <summary className="focus-ring flex min-h-9 cursor-pointer list-none items-center justify-between rounded-md px-2 text-xs font-bold hover:bg-il-mist">

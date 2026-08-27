@@ -38,7 +38,7 @@ export async function getAdminRegistrationList(workshopId?: string, searchTerm?:
   const supabase = createSupabaseAdminClient();
   let query = supabase
     .from("registrations")
-    .select("id,protocol,fullName,whatsapp,email,profession,city,selectedShift,status,source,lastContactAt,checkedInAt,createdAt,workshop:workshops(id,title)")
+    .select("id,protocol,fullName,whatsapp,email,profession,city,state,selectedShift,status,source,lastContactAt,checkedInAt,createdAt,workshop:workshops(id,title,shiftSelectionEnabled,shiftOptions)")
     .is("archivedAt", null)
     .order("createdAt", { ascending: false })
     .limit(1000);
