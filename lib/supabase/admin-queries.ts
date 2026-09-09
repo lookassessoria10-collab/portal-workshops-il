@@ -1,3 +1,4 @@
+import { getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getWorkshopRegistrationCounts } from "@/lib/supabase/registration-counts";
 
@@ -34,7 +35,7 @@ export async function getAdminWorkshops() {
   }));
 }
 
-export async function getAdminRegistrationList(workshopId?: string, searchTerm?: string, selectedShift?: string) {
+export async function getAdminRegistrationList(workshopId?: string, searchTerm?: string, selectedShift?: string, status?: string) {
   const supabase = createSupabaseAdminClient();
   let query = supabase
     .from("registrations")
@@ -43,7 +44,8 @@ export async function getAdminRegistrationList(workshopId?: string, searchTerm?:
     .order("createdAt", { ascending: false })
     .limit(1000);
   if (workshopId) query = query.eq("workshopId", workshopId);
-  if (selectedShift) query = query.eq("selectedShift", selectedShift);
+  if (selectedShift) query = query.in("selectedShift", getShiftOccupancyLabels(selectedShift));
+  if (status) query = query.eq("status", status);
   const normalizedSearch = searchTerm?.trim().replace(/[%_]/g, "") ?? "";
   if (normalizedSearch) {
     const phoneDigits = normalizedSearch.replace(/\D/g, "");

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { publicRegistrationSchema, makeProtocol, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
-import { findWorkshopShiftOption, getActiveWorkshopShiftLabels } from "@/lib/domain/workshop-shifts";
+import { findWorkshopShiftOption, getActiveWorkshopShiftLabels, getSelectedWorkshopShifts, getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
 import { isRegistrationOpen } from "@/lib/domain/workshop";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -112,25 +112,21 @@ export async function submitPublicRegistration(
   if (workshop.registrationLimit && receivedCount >= workshop.registrationLimit) {
     return { message: "O limite de inscrições foi atingido para este workshop." };
   }
-  let selectedShiftConfirmedCount = 0;
-  if (selectedShiftOption) {
-    const { count: shiftConfirmedCount, error: shiftCountError } = await supabase
+  const selectedShifts = getSelectedWorkshopShifts(workshop.shiftSelectionEnabled, workshop.shiftOptions, selectedShift);
+  let capacityReached = selectedShifts.length ? false : confirmedCount >= workshop.capacity;
+  for (const shift of selectedShifts) {
+    const { count, error } = await supabase
       .from("registrations")
       .select("id", { count: "exact", head: true })
       .eq("workshopId", input.workshopId)
-      .eq("selectedShift", selectedShiftOption.label)
+      .in("selectedShift", getShiftOccupancyLabels(shift.label))
       .eq("status", "confirmed")
       .is("archivedAt", null);
-    if (shiftCountError) return { message: "Não foi possível verificar as vagas agora. Tente novamente em alguns minutos." };
-    selectedShiftConfirmedCount = shiftConfirmedCount ?? 0;
+    if (error) return { message: "Não foi possível verificar as vagas agora. Tente novamente em alguns minutos." };
+    if ((count ?? 0) >= (shift.capacity ?? workshop.capacity)) capacityReached = true;
   }
-
-  const availableCapacity = selectedShiftOption?.capacity ?? workshop.capacity;
-  const capacityReached = selectedShiftOption
-    ? selectedShiftConfirmedCount >= availableCapacity
-    : confirmedCount >= workshop.capacity;
   if (capacityReached && !workshop.waitlistEnabled) {
-    return { message: selectedShiftOption ? "As vagas deste turno já foram preenchidas." : "As vagas deste workshop já foram preenchidas." };
+    return { message: selectedShiftOption ? "As vagas de um dos turnos selecionados já foram preenchidas." : "As vagas deste workshop já foram preenchidas." };
   }
 
   const status = capacityReached ? "waitlisted" : "new";

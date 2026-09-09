@@ -189,7 +189,7 @@ function statusLabel(status?: string | null) {
     awaitingResponse: "Aguardando resposta",
     confirmed: "Confirmado",
     waitlisted: "Lista de espera",
-    cancelledByParticipant: "Cancelado pelo participante",
+    cancelledByParticipant: "Não irá comparecer",
     cancelledByTeam: "Cancelado pela equipe",
     present: "Presente",
     absent: "Ausente",

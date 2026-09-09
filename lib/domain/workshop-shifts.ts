@@ -1,3 +1,5 @@
+export const BOTH_SHIFTS_LABEL = "Ambos os turnos";
+
 export type WorkshopShiftOption = {
   label: string;
   capacity: number | null;
@@ -56,7 +58,9 @@ export function normalizeWorkshopShiftOptions(value: unknown): WorkshopShiftOpti
 
 export function getActiveWorkshopShiftOptions(enabled: boolean | null | undefined, value: unknown) {
   if (!enabled) return [];
-  return normalizeWorkshopShiftOptions(value).filter((option) => option.isActive);
+  const options = normalizeWorkshopShiftOptions(value).filter((option) => option.isActive && option.label !== BOTH_SHIFTS_LABEL);
+  if (options.length !== 2) return options;
+  return [...options, { label: BOTH_SHIFTS_LABEL, capacity: null, isActive: true }];
 }
 
 export function getActiveWorkshopShiftLabels(enabled: boolean | null | undefined, value: unknown) {
@@ -73,4 +77,16 @@ export function findWorkshopShiftOption(
   return getActiveWorkshopShiftOptions(enabled, value).find(
     (option) => option.label.toLowerCase() === normalizedLabel
   ) ?? null;
+}
+// A combined registration consumes a place in each physical shift.
+export function getSelectedWorkshopShifts(enabled: boolean | null | undefined, value: unknown, label?: string | null) {
+  const selected = findWorkshopShiftOption(enabled, value, label);
+  if (!selected) return [];
+  return selected.label === BOTH_SHIFTS_LABEL
+    ? getActiveWorkshopShiftOptions(enabled, value).filter((option) => option.label !== BOTH_SHIFTS_LABEL)
+    : [selected];
+}
+
+export function getShiftOccupancyLabels(label: string) {
+  return label === BOTH_SHIFTS_LABEL ? [label] : [label, BOTH_SHIFTS_LABEL];
 }

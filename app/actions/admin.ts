@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireProfile } from "@/lib/auth";
 import { canConfirmWithinCapacity, canTransitionRegistrationStatus, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
-import { findWorkshopShiftOption, parseWorkshopShiftOptions } from "@/lib/domain/workshop-shifts";
+import { findWorkshopShiftOption, parseWorkshopShiftOptions, getSelectedWorkshopShifts, getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { defaultConfirmationMessage, buildWhatsappUrl } from "@/lib/domain/whatsapp";
 
@@ -450,38 +450,26 @@ export async function updateRegistrationStatusAction(formData: FormData) {
   }
 
   if (newStatus === "confirmed") {
-    const { count } = await supabase
-      .from("registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("workshopId", registration.workshopId)
-      .eq("status", "confirmed")
-      .is("archivedAt", null);
     const linkedWorkshop = registration.workshop as {
-      capacity: number;
-      shiftSelectionEnabled?: boolean;
-      shiftOptions?: unknown;
+      capacity: number; shiftSelectionEnabled?: boolean; shiftOptions?: unknown;
     } | Array<{ capacity: number; shiftSelectionEnabled?: boolean; shiftOptions?: unknown }> | null;
     const workshop = Array.isArray(linkedWorkshop) ? linkedWorkshop[0] : linkedWorkshop;
-    const selectedShift = findWorkshopShiftOption(
-      workshop?.shiftSelectionEnabled,
-      workshop?.shiftOptions,
-      registration.selectedShift
-    );
-    const capacity = selectedShift?.capacity ?? workshop?.capacity;
-    if (!capacity) throw new Error("Capacidade do workshop não encontrada.");
-    if (selectedShift) {
-      const { count: shiftConfirmedCount } = await supabase
-        .from("registrations")
+    if (!workshop?.capacity) throw new Error("Capacidade do workshop não encontrada.");
+    const shifts = getSelectedWorkshopShifts(workshop.shiftSelectionEnabled, workshop.shiftOptions, registration.selectedShift);
+    if (workshop.shiftSelectionEnabled && !shifts.length) throw new Error("Escolha um turno disponível para esta inscrição.");
+    for (const shift of shifts.length ? shifts : [null]) {
+      let query = supabase.from("registrations")
         .select("id", { count: "exact", head: true })
         .eq("workshopId", registration.workshopId)
-        .eq("selectedShift", selectedShift.label)
         .eq("status", "confirmed")
-        .is("archivedAt", null);
-      if (!canConfirmWithinCapacity({ confirmedCount: shiftConfirmedCount ?? 0, capacity, override })) {
-        throw new Error("A capacidade de confirmados para este turno foi atingida.");
+        .is("archivedAt", null)
+        .neq("id", registrationId);
+      if (shift) query = query.in("selectedShift", getShiftOccupancyLabels(shift.label));
+      const { count, error } = await query;
+      if (error) throw error;
+      if (!canConfirmWithinCapacity({ confirmedCount: count ?? 0, capacity: shift?.capacity ?? workshop.capacity, override })) {
+        throw new Error(shift ? "A capacidade de confirmados para este turno foi atingida." : "A capacidade de confirmados foi atingida.");
       }
-    } else if (!canConfirmWithinCapacity({ confirmedCount: count ?? 0, capacity, override })) {
-      throw new Error("A capacidade de confirmados foi atingida.");
     }
   }
 
@@ -520,7 +508,7 @@ export async function updateRegistrationDetailsAction(formData: FormData) {
   const supabase = createSupabaseAdminClient();
   const { data: registration, error: registrationError } = await supabase
     .from("registrations")
-    .select("id,status,workshopId,selectedShift,workshop:workshops(shiftSelectionEnabled,shiftOptions)")
+    .select("id,status,workshopId,selectedShift,workshop:workshops(capacity,shiftSelectionEnabled,shiftOptions)")
     .eq("id", parsed.registrationId)
     .is("archivedAt", null)
     .single();
@@ -537,18 +525,21 @@ export async function updateRegistrationDetailsAction(formData: FormData) {
   }
 
   if (registration.status === "confirmed" && selectedShift && selectedShift.label !== registration.selectedShift) {
-    const { count: shiftConfirmedCount, error: shiftCountError } = await supabase
-      .from("registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("workshopId", registration.workshopId)
-      .eq("selectedShift", selectedShift.label)
-      .eq("status", "confirmed")
-      .is("archivedAt", null)
-      .neq("id", parsed.registrationId);
-    if (shiftCountError) throw shiftCountError;
-    if (!canConfirmWithinCapacity({ confirmedCount: shiftConfirmedCount ?? 0, capacity: selectedShift.capacity ?? 0 })) {
-      throw new Error("A capacidade de confirmados para este turno foi atingida.");
+    for (const shift of getSelectedWorkshopShifts(workshop?.shiftSelectionEnabled, workshop?.shiftOptions, selectedShift.label)) {
+      const { count: shiftConfirmedCount, error: shiftCountError } = await supabase
+        .from("registrations")
+        .select("id", { count: "exact", head: true })
+        .eq("workshopId", registration.workshopId)
+        .in("selectedShift", getShiftOccupancyLabels(shift.label))
+        .eq("status", "confirmed")
+        .is("archivedAt", null)
+        .neq("id", parsed.registrationId);
+      if (shiftCountError) throw shiftCountError;
+      if (!canConfirmWithinCapacity({ confirmedCount: shiftConfirmedCount ?? 0, capacity: shift.capacity ?? workshop?.capacity ?? 0 })) {
+        throw new Error("A capacidade de confirmados para este turno foi atingida.");
+      }
     }
+
   }
 
   const normalizedWhatsapp = normalizeWhatsapp(parsed.whatsapp);

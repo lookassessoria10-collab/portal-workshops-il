@@ -21,7 +21,7 @@ export const registrationStatusOptions: ReadonlyArray<{
   { value: "awaitingResponse", label: "Aguardando resposta" },
   { value: "confirmed", label: "Confirmada" },
   { value: "waitlisted", label: "Lista de espera" },
-  { value: "cancelledByParticipant", label: "Cancelada pelo participante" },
+  { value: "cancelledByParticipant", label: "Não irá comparecer" },
   { value: "cancelledByTeam", label: "Cancelada pela equipe" },
   { value: "present", label: "Presente" },
   { value: "absent", label: "Não compareceu" },
@@ -68,6 +68,13 @@ export const registrationCrmColumns: ReadonlyArray<{
     dropStatus: "confirmed"
   },
   {
+    key: "notAttending",
+    title: "Não irá comparecer",
+    description: "Participante informou que não poderá ir",
+    statuses: ["cancelledByParticipant"],
+    dropStatus: "cancelledByParticipant"
+  },
+  {
     key: "waitlisted",
     title: "Lista de espera",
     description: "Aguardando liberação de vaga",
@@ -85,7 +92,7 @@ export const registrationCrmColumns: ReadonlyArray<{
     key: "closed",
     title: "Encerradas",
     description: "Canceladas ou inválidas",
-    statuses: ["cancelledByParticipant", "cancelledByTeam", "invalid"],
+    statuses: ["cancelledByTeam", "invalid"],
     dropStatus: "cancelledByTeam"
   }
 ];

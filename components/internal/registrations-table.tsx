@@ -10,7 +10,7 @@ const statuses = [
   ["awaitingResponse", "Aguardando resposta"],
   ["confirmed", "Confirmada"],
   ["waitlisted", "Lista de espera"],
-  ["cancelledByParticipant", "Cancelada pelo participante"],
+  ["cancelledByParticipant", "Não irá comparecer"],
   ["cancelledByTeam", "Cancelada pela equipe"],
   ["present", "Presente"],
   ["absent", "Não compareceu"],

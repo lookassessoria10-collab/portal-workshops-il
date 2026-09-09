@@ -164,7 +164,7 @@ export function WorkshopForm({
         </label>
         <Field
           label="Turnos e vagas"
-          help="Informe um turno por linha no formato Turno | vagas. Ex.: Manhã | 20."
+          help="Informe um turno por linha no formato Turno | vagas. Ex.: Manhã | 20. Com dois turnos ativos, a opção Ambos os turnos aparece automaticamente para o cliente e no painel. A confirmação ocupa uma vaga em cada turno."
         >
           <Textarea name="shiftOptionsText" placeholder={`Manhã | 20\nTarde | 20`} defaultValue={shiftOptionsText} />
         </Field>
