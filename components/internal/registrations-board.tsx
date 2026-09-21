@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type DragEvent } from "react";
+import { useEffect, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
@@ -184,7 +184,7 @@ function RegistrationCard({
   isMoving: boolean;
   onStatusChange: (registrationId: string, targetStatus: RegistrationStatus, note?: string) => void;
 }) {
-  const noteRef = useRef<HTMLInputElement>(null);
+  const [statusNote, setStatusNote] = useState("");
   const workshop = Array.isArray(registration.workshop) ? registration.workshop[0] : registration.workshop;
   const shiftOptions = getActiveWorkshopShiftOptions(workshop?.shiftSelectionEnabled, workshop?.shiftOptions);
   const lastContact = registration.lastContactAt
@@ -309,7 +309,13 @@ function RegistrationCard({
           <ChevronDown className="h-4 w-4" />
         </summary>
         <form onSubmit={(event) => event.preventDefault()} className="mt-2 grid gap-2 border-t border-il-line pt-2">
-          <Input ref={noteRef} name="note" placeholder="Observação opcional" className="min-h-9 text-xs" />
+          <Input
+            name="note"
+            value={statusNote}
+            onChange={(event) => setStatusNote(event.currentTarget.value)}
+            placeholder="Observação opcional"
+            className="min-h-9 text-xs"
+          />
           <div className="grid gap-1">
             {registrationStatusOptions.map((option) => {
               const disabled = option.value === registration.status
@@ -322,7 +328,7 @@ function RegistrationCard({
                   name="status"
                   value={option.value}
                   disabled={disabled}
-                  onClick={() => onStatusChange(registration.id, option.value, noteRef.current?.value ?? "")}
+                  onClick={() => onStatusChange(registration.id, option.value, statusNote)}
                   className="focus-ring min-h-8 rounded-md border border-il-line bg-white px-2 py-1 text-left text-xs font-semibold hover:border-il-black hover:bg-il-mist disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {option.label}
