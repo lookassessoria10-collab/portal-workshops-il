@@ -1,3 +1,4 @@
+import { AdminAssistedRegistrationForm } from "@/components/internal/admin-assisted-registration-form";
 import { InternalShell } from "@/components/internal/internal-shell";
 import { RegistrationsBoard } from "@/components/internal/registrations-board";
 import { Button, LinkButton } from "@/components/ui/button";
@@ -105,6 +106,7 @@ export default async function RegistrationsPage({
           ) : null}
         </div>
       </div>
+      <AdminAssistedRegistrationForm workshops={workshops} />
       <RegistrationsBoard registrations={registrations} />
     </InternalShell>
   );
