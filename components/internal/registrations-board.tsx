@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type DragEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
@@ -62,7 +62,7 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
 
   useEffect(() => setCards(registrations), [registrations]);
 
-  function moveRegistration(registrationId: string, targetStatus: RegistrationStatus) {
+  function moveRegistration(registrationId: string, targetStatus: RegistrationStatus, note = "") {
     const registration = cards.find((card) => card.id === registrationId);
     if (!registration || registration.status === targetStatus || isPending) return;
     if (!canTransitionRegistrationStatus(registration.status, targetStatus)) {
@@ -82,11 +82,16 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
         const formData = new FormData();
         formData.set("registrationId", registrationId);
         formData.set("status", targetStatus);
+        const trimmedNote = note.trim();
+        if (trimmedNote) formData.set("note", trimmedNote);
         await updateRegistrationStatusAction(formData);
         router.refresh();
-      } catch {
+      } catch (error) {
         setCards(previousCards);
-        setError("Não foi possível mover o contato. Tente novamente.");
+        setError(error instanceof Error
+          ? error.message
+          : "Não foi possível mover o contato. Tente novamente."
+        );
       } finally {
         setMovingId(null);
       }
@@ -153,6 +158,7 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
                       key={registration.id}
                       registration={registration}
                       isMoving={movingId === registration.id}
+                      onStatusChange={moveRegistration}
                     />
                   )) : (
                     <div className="rounded-md border border-dashed border-neutral-300 px-3 py-6 text-center text-xs text-neutral-500">
@@ -171,11 +177,14 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
 
 function RegistrationCard({
   registration,
-  isMoving
+  isMoving,
+  onStatusChange
 }: {
   registration: AdminRegistration;
   isMoving: boolean;
+  onStatusChange: (registrationId: string, targetStatus: RegistrationStatus, note?: string) => void;
 }) {
+  const noteRef = useRef<HTMLInputElement>(null);
   const workshop = Array.isArray(registration.workshop) ? registration.workshop[0] : registration.workshop;
   const shiftOptions = getActiveWorkshopShiftOptions(workshop?.shiftSelectionEnabled, workshop?.shiftOptions);
   const lastContact = registration.lastContactAt
@@ -299,20 +308,21 @@ function RegistrationCard({
           Alterar situação
           <ChevronDown className="h-4 w-4" />
         </summary>
-        <form action={updateRegistrationStatusAction} className="mt-2 grid gap-2 border-t border-il-line pt-2">
-          <input type="hidden" name="registrationId" value={registration.id} />
-          <Input name="note" placeholder="Observação opcional" className="min-h-9 text-xs" />
+        <form onSubmit={(event) => event.preventDefault()} className="mt-2 grid gap-2 border-t border-il-line pt-2">
+          <Input ref={noteRef} name="note" placeholder="Observação opcional" className="min-h-9 text-xs" />
           <div className="grid gap-1">
             {registrationStatusOptions.map((option) => {
               const disabled = option.value === registration.status
-                || !canTransitionRegistrationStatus(registration.status, option.value);
+                || !canTransitionRegistrationStatus(registration.status, option.value)
+                || isMoving;
               return (
                 <button
                   key={option.value}
-                  type="submit"
+                  type="button"
                   name="status"
                   value={option.value}
                   disabled={disabled}
+                  onClick={() => onStatusChange(registration.id, option.value, noteRef.current?.value ?? "")}
                   className="focus-ring min-h-8 rounded-md border border-il-line bg-white px-2 py-1 text-left text-xs font-semibold hover:border-il-black hover:bg-il-mist disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {option.label}
