@@ -138,11 +138,11 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
             return (
               <div
                 key={column.key}
-                className="w-72 shrink-0 rounded-lg border border-il-line bg-il-mist"
+                className="flex h-[calc(100vh-13rem)] min-h-[28rem] w-72 shrink-0 flex-col overflow-hidden rounded-lg border border-il-line bg-il-mist"
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => handleDrop(event, column.dropStatus)}
               >
-                <header className="border-b border-il-line bg-white px-4 py-3">
+                <header className="shrink-0 border-b border-il-line bg-white px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="font-black">{column.title}</h3>
                     <span className="inline-flex min-w-7 items-center justify-center rounded-md bg-il-black px-2 py-1 text-xs font-bold text-white">
@@ -152,7 +152,7 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
                   <p className="mt-1 min-h-8 text-xs leading-4 text-neutral-600">{column.description}</p>
                 </header>
 
-                <div className="grid min-h-40 content-start gap-3 p-3">
+                <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto overscroll-contain p-3 pr-2">
                   {columnCards.length ? columnCards.map((registration) => (
                     <RegistrationCard
                       key={registration.id}
