@@ -34,16 +34,19 @@ export function AdminAssistedRegistrationForm({ workshops }: { workshops: Worksh
   }, [state.ok]);
 
   return (
-    <details className="surface mb-6 rounded-lg p-4" open={Boolean(state.message && !state.ok)}>
-      <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-2 font-black hover:bg-il-mist">
-        <span className="inline-flex items-center gap-2">
-          <UserPlus className="h-4 w-4" />
-          Inscrição pelo admin
-        </span>
-        <span className="text-xs font-semibold text-neutral-500">Cadastrar aluno manualmente</span>
-      </summary>
+    <section className="surface mb-6 rounded-lg p-4" aria-labelledby="admin-registration-title">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-il-line pb-3">
+        <div>
+          <h2 id="admin-registration-title" className="inline-flex items-center gap-2 text-lg font-black">
+            <UserPlus className="h-4 w-4" />
+            Inscrição pelo admin
+          </h2>
+          <p className="mt-1 text-sm text-neutral-600">Cadastre aluno manualmente quando houver problema no link público.</p>
+        </div>
+        <span className="rounded-md bg-il-mist px-3 py-2 text-xs font-bold text-il-black">Cadastro manual</span>
+      </div>
 
-      <form ref={formRef} action={formAction} className="mt-4 grid gap-4 border-t border-il-line pt-4">
+      <form ref={formRef} action={formAction} className="grid gap-4">
         {state.message ? (
           <div
             role="status"
@@ -126,6 +129,6 @@ export function AdminAssistedRegistrationForm({ workshops }: { workshops: Worksh
           </Button>
         </div>
       </form>
-    </details>
+    </section>
   );
 }
