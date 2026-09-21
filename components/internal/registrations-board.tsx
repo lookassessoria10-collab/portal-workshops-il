@@ -13,9 +13,9 @@ import {
 import {
   deleteRegistrationAction,
   openWhatsappAction,
-  updateRegistrationDetailsAction,
-  updateRegistrationStatusAction
+  updateRegistrationDetailsAction
 } from "@/app/actions/admin";
+import { updateRegistrationStatusWithWaitlistAction } from "@/app/actions/registration-status";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import {
@@ -84,11 +84,20 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
         formData.set("status", targetStatus);
         const trimmedNote = note.trim();
         if (trimmedNote) formData.set("note", trimmedNote);
-        await updateRegistrationStatusAction(formData);
+        const result = await updateRegistrationStatusWithWaitlistAction(formData);
+        if (!result.ok) {
+          setCards(previousCards);
+          setError(result.message);
+          return;
+        }
+        setCards((current) => current.map((card) => (
+          card.id === registrationId ? { ...card, status: result.status } : card
+        )));
+        if (result.message) setError(result.message);
         router.refresh();
       } catch {
         setCards(previousCards);
-        setError("Não foi possível alterar a situação do contato. Verifique se há vaga disponível, se o turno foi preenchido e tente novamente.");
+        setError("Não foi possível alterar a situação do contato. Tente novamente.");
       } finally {
         setMovingId(null);
       }
