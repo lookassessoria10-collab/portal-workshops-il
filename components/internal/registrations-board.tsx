@@ -86,12 +86,9 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
         if (trimmedNote) formData.set("note", trimmedNote);
         await updateRegistrationStatusAction(formData);
         router.refresh();
-      } catch (error) {
+      } catch {
         setCards(previousCards);
-        setError(error instanceof Error
-          ? error.message
-          : "Não foi possível mover o contato. Tente novamente."
-        );
+        setError("Não foi possível alterar a situação do contato. Verifique se há vaga disponível, se o turno foi preenchido e tente novamente.");
       } finally {
         setMovingId(null);
       }
