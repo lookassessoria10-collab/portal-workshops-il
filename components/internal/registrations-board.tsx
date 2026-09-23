@@ -31,6 +31,9 @@ import { cn } from "@/lib/utils";
 type WorkshopSummary = {
   id: string;
   title: string;
+  startsAt?: string;
+  locationName?: string | null;
+  venue?: { name: string; address: string | null } | { name: string; address: string | null }[] | null;
   shiftSelectionEnabled?: boolean | null;
   shiftOptions?: unknown;
 };
@@ -53,7 +56,9 @@ export type AdminRegistration = {
   workshop: WorkshopSummary | WorkshopSummary[] | null;
 };
 
-export function RegistrationsBoard({ registrations }: { registrations: AdminRegistration[] }) {
+type CampaignSelection = { id: string; updatedAt: string; details: Record<string, string>; disabled: boolean };
+
+export function RegistrationsBoard({ registrations, campaign }: { registrations: AdminRegistration[]; campaign?: CampaignSelection }) {
   const router = useRouter();
   const [cards, setCards] = useState(registrations);
   const [error, setError] = useState("");
@@ -163,6 +168,7 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
                     <RegistrationCard
                       key={registration.id}
                       registration={registration}
+                      campaign={campaign}
                       isMoving={movingId === registration.id}
                       onStatusChange={moveRegistration}
                     />
@@ -183,10 +189,12 @@ export function RegistrationsBoard({ registrations }: { registrations: AdminRegi
 
 function RegistrationCard({
   registration,
+  campaign,
   isMoving,
   onStatusChange
 }: {
   registration: AdminRegistration;
+  campaign?: CampaignSelection;
   isMoving: boolean;
   onStatusChange: (registrationId: string, targetStatus: RegistrationStatus, note?: string) => void;
 }) {
@@ -254,7 +262,10 @@ function RegistrationCard({
       <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
         <form action={openWhatsappAction}>
           <input type="hidden" name="registrationId" value={registration.id} />
-          <Button type="submit" variant="secondary" className="min-h-9 w-full px-3 py-1.5 text-xs">
+          <input type="hidden" name="campaignId" value={campaign?.id ?? ""} />
+          <input type="hidden" name="campaignUpdatedAt" value={campaign?.updatedAt ?? ""} />
+          {Object.entries(campaign?.details ?? {}).map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />)}
+          <Button type="submit" variant="secondary" disabled={campaign?.disabled} className="min-h-9 w-full px-3 py-1.5 text-xs">
             <MessageCircle className="h-4 w-4" />
             WhatsApp
           </Button>

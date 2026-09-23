@@ -1,6 +1,8 @@
 import { AdminAssistedRegistrationForm } from "@/components/internal/admin-assisted-registration-form";
 import { InternalShell } from "@/components/internal/internal-shell";
-import { RegistrationsBoard } from "@/components/internal/registrations-board";
+import { CampaignWorkspace } from "@/components/internal/campaign-workspace";
+import { listCampaignsAction } from "@/app/actions/campaigns";
+import { hasPermission } from "@/lib/domain/permissions";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { requireProfile } from "@/lib/auth";
@@ -20,9 +22,10 @@ export default async function RegistrationsPage({
   const selectedShift = params.turno?.trim() || "";
   const selectedStatus = registrationStatusOptions.find((option) => option.value === params.status)?.value ?? "";
   const searchTerm = params.q?.trim() || "";
-  const [registrations, workshops] = await Promise.all([
+  const [registrations, workshops, campaigns] = await Promise.all([
     getAdminRegistrationList(selectedWorkshopId, searchTerm, selectedShift, selectedStatus),
-    getAdminWorkshops()
+    getAdminWorkshops(),
+    listCampaignsAction()
   ]);
   const selectedWorkshop = workshops.find((workshop) => workshop.id === selectedWorkshopId);
   const shiftSource = selectedWorkshop ? [selectedWorkshop] : workshops;
@@ -107,7 +110,7 @@ export default async function RegistrationsPage({
         </div>
       </div>
       <AdminAssistedRegistrationForm workshops={workshops} />
-      <RegistrationsBoard registrations={registrations} />
+      <CampaignWorkspace key={JSON.stringify([selectedWorkshopId, searchTerm, selectedShift, selectedStatus])} registrations={registrations} templates={campaigns.templates} loadError={campaigns.error} canManage={hasPermission(profile.role, "manageSettings")} collaboratorName={profile.fullName} />
     </InternalShell>
   );
 }

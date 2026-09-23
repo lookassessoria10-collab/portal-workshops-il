@@ -8,6 +8,7 @@ import { canConfirmWithinCapacity, canTransitionRegistrationStatus, normalizeEma
 import { findWorkshopShiftOption, parseWorkshopShiftOptions, getSelectedWorkshopShifts, getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { defaultConfirmationMessage, buildWhatsappUrl } from "@/lib/domain/whatsapp";
+import { builtinCampaigns, missingCampaignDetails, renderCampaignMessage, validateCampaignContent } from "@/lib/domain/campaigns";
 
 const workshopSchema = z.object({
   title: z.string().min(3),
@@ -629,21 +630,44 @@ export async function openWhatsappAction(formData: FormData) {
   const supabase = createSupabaseAdminClient();
   const { data } = await supabase
     .from("registrations")
-    .select("id,protocol,fullName,normalizedWhatsapp,workshop:workshops(title,startsAt,locationName,venue:venues(name,address))")
+    .select("id,protocol,fullName,selectedShift,normalizedWhatsapp,workshop:workshops(title,startsAt,locationName,venue:venues(name,address))")
     .eq("id", registrationId)
+    .is("archivedAt", null)
     .single();
   if (!data) throw new Error("Inscrição não encontrada.");
   const workshop = Array.isArray(data.workshop) ? data.workshop[0] : data.workshop;
   const venue = Array.isArray(workshop?.venue) ? workshop.venue[0] : workshop?.venue;
-  const message = defaultConfirmationMessage({
+  if (!workshop) throw new Error("Workshop não encontrado.");
+  const messageArgs = {
     fullName: data.fullName,
     workshopTitle: workshop.title,
     startsAt: workshop.startsAt,
     venueName: workshop.locationName ?? venue?.name,
     address: venue?.address,
     protocol: data.protocol,
-    collaboratorName: profile.fullName
-  });
+    collaboratorName: profile.fullName,
+    selectedShift: data.selectedShift
+  };
+  const campaignId = String(formData.get("campaignId") ?? "");
+  let message = defaultConfirmationMessage(messageArgs);
+  if (campaignId) {
+    let template = builtinCampaigns.find((item) => item.id === campaignId);
+    if (!template) {
+      if (!z.string().uuid().safeParse(campaignId).success) throw new Error("Campanha inválida.");
+      const { data: saved, error } = await supabase.from("messageTemplates")
+        .select("id,name,eventType,content,updatedAt").eq("id", campaignId).eq("isActive", true).single();
+      if (error || !saved) throw new Error("Campanha indisponível. Atualize a página e escolha outro modelo.");
+      if (saved.updatedAt !== String(formData.get("campaignUpdatedAt") ?? "")) throw new Error("A campanha foi editada. Atualize a página e confira a nova mensagem.");
+      template = saved;
+    }
+    if (!template) throw new Error("Campanha não encontrada.");
+    const details = Object.fromEntries(["aviso", "motivo", "novoHorario"].map((key) => [key, String(formData.get(key) ?? "").trim()]));
+    if (Object.values(details).some((value) => value.length > 1500)) throw new Error("Os detalhes devem ter até 1.500 caracteres.");
+    const invalid = validateCampaignContent(template.content);
+    if (invalid) throw new Error(invalid);
+    if (missingCampaignDetails(template.content, details).length) throw new Error("Preencha os detalhes da campanha antes de abrir o WhatsApp.");
+    message = renderCampaignMessage(template.content, messageArgs, details);
+  }
   await supabase.from("contactLogs").insert({
     registrationId,
     channel: "whatsapp",
