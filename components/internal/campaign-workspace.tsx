@@ -27,7 +27,7 @@ export function CampaignWorkspace({ registrations, templates, loadError, canMana
   const preview = recipient ? renderCampaignMessage(selected.content, {
     fullName: recipient.fullName, protocol: recipient.protocol, selectedShift: recipient.selectedShift,
     workshopTitle: workshop?.title ?? "Workshop", startsAt: workshop?.startsAt ?? "",
-    venueName: workshop?.locationName || venue?.name,
+    venueName: workshop?.locationName || venue?.name, unitName: workshop?.unitName,
     address: venue?.address, collaboratorName
   }, details) : "";
 

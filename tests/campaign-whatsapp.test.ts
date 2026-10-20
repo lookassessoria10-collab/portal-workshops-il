@@ -23,7 +23,7 @@ beforeEach(() => {
     for (const key of ["select", "eq", "is"] as const) chain[key].mockReturnValue(chain);
     chain.single.mockResolvedValue({ data: table === "registrations" ? {
       id: "registration-1", protocol: "IL-TESTE", fullName: "Ana Teste", selectedShift: "Tarde", normalizedWhatsapp: "5571999999999",
-      workshop: { title: "Workshop teste", startsAt: "2026-10-15T17:30:00Z", locationName: "Salvador", venue: null }
+      workshop: { title: "Workshop teste", startsAt: "2026-10-15T17:30:00Z", locationName: "Salvador", unitName: "IL Salvador", venue: null }
     } : { id: "a93ea265-e95f-43e0-8b54-1e4d88d2f473", content: "Olá, {primeiroNome}. {aviso}", updatedAt: "v2" }, error: null });
     return chain;
   });
@@ -54,5 +54,10 @@ describe("WhatsApp com campanha", () => {
   it("mantém a mensagem anterior para chamadas sem campanha", async () => {
     await expect(openWhatsappAction(form(""))).rejects.toThrow("REDIRECT");
     expect(new URL(mocks.redirect.mock.calls[0][0]).searchParams.get("text")).toContain("Você poderá comparecer?");
+  });
+  it("envia a confirmação com a data, o horário e o local do workshop do contato", async () => {
+    await expect(openWhatsappAction(form("builtin:confirmation"))).rejects.toThrow("REDIRECT");
+    expect(new URL(mocks.redirect.mock.calls[0][0]).searchParams.get("text"))
+      .toContain("que acontecerá em 15 de outubro, às 17:30, em Salvador - IL Salvador.");
   });
 });

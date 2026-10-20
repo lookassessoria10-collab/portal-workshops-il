@@ -48,9 +48,14 @@ export function missingCampaignDetails(content: string, details: Record<string, 
   return campaignDetails.filter(({ key }) => content.includes(`{${key}}`) && !details[key]?.trim());
 }
 
+// The workshop form saves datetime-local values without an offset, so the database keeps the
+// typed wall-clock time as UTC. Reading it in UTC shows the same date and time as the portal.
+const workshopDateFormat = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", day: "2-digit", month: "long" });
+const workshopTimeFormat = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", hour: "2-digit", minute: "2-digit" });
+
 export function renderCampaignMessage(content: string, args: {
   fullName: string; workshopTitle: string; startsAt: string;
-  venueName?: string | null; address?: string | null; protocol: string;
+  venueName?: string | null; unitName?: string | null; address?: string | null; protocol: string;
   collaboratorName?: string | null; selectedShift?: string | null;
 }, details: Record<string, string> = {}) {
   const date = new Date(args.startsAt);
@@ -59,10 +64,11 @@ export function renderCampaignMessage(content: string, args: {
     primeiroNome: args.fullName.trim().split(/\s+/)[0],
     nomeCompleto: args.fullName,
     tituloWorkshop: args.workshopTitle,
-    data: validDate ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Bahia", day: "2-digit", month: "long" }).format(date) : "data a confirmar",
-    horario: validDate ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Bahia", hour: "2-digit", minute: "2-digit" }).format(date) : "horário a confirmar",
-    local: args.venueName || "local informado no portal",
-    endereco: args.address || "endereço informado no portal",
+    data: validDate ? workshopDateFormat.format(date) : "data a confirmar",
+    horario: validDate ? workshopTimeFormat.format(date) : "horário a confirmar",
+    // Same "local - unidade" text the public workshop pages show.
+    local: [args.venueName, args.unitName].filter(Boolean).join(" - ") || "local informado no portal",
+    endereco: args.address || args.venueName || "endereço informado no portal",
     protocolo: args.protocol,
     nomeColaborador: args.collaboratorName || "Equipe IL Distribuidora",
     turno: args.selectedShift || "conforme programação",

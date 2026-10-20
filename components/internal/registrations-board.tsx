@@ -33,6 +33,7 @@ type WorkshopSummary = {
   title: string;
   startsAt?: string;
   locationName?: string | null;
+  unitName?: string | null;
   venue?: { name: string; address: string | null } | { name: string; address: string | null }[] | null;
   shiftSelectionEnabled?: boolean | null;
   shiftOptions?: unknown;

@@ -4,7 +4,7 @@ Na tela **Inscrições**, escolha uma campanha acima das colunas de atendimento,
 
 Modelos padrão: confirmação (texto anterior), lembrete, aviso, cancelamento e mudança de horário. Administradores podem criar modelos, personalizar uma cópia e editar modelos salvos. A equipe com acesso a inscrições pode usar os modelos. Ao recarregar ou trocar filtros, a seleção volta à confirmação.
 
-Campos disponíveis: primeiroNome, nomeCompleto, tituloWorkshop, data, horario, local, endereco, protocolo, nomeColaborador, turno, aviso, motivo e novoHorario. Use chaves, por exemplo: Olá, {primeiroNome}. Os horários usam America/Bahia.
+Campos disponíveis: primeiroNome, nomeCompleto, tituloWorkshop, data, horario, local, endereco, protocolo, nomeColaborador, turno, aviso, motivo e novoHorario. Use chaves, por exemplo: Olá, {primeiroNome}. Cada mensagem usa os dados do workshop em que o contato se inscreveu: {data} e {horario} são exatamente os cadastrados no workshop (os mesmos exibidos no portal), {local} mostra "local - unidade" como no portal e {endereco} mostra o local/endereço cadastrado.
 
 Modelos ficam na tabela existente messageTemplates. Não é necessário executar SQL, seed ou migração; nenhum inscrito é recadastrado ou alterado ao salvar modelos. Abrir WhatsApp conserva o comportamento existente: registra abertura e atualiza lastContactAt, sem alterar a situação da inscrição. A abertura não comprova envio da mensagem.
 

@@ -7,7 +7,7 @@ import { requireProfile } from "@/lib/auth";
 import { canConfirmWithinCapacity, canTransitionRegistrationStatus, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
 import { findWorkshopShiftOption, parseWorkshopShiftOptions, getSelectedWorkshopShifts, getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import { defaultConfirmationMessage, buildWhatsappUrl } from "@/lib/domain/whatsapp";
+import { buildWhatsappUrl } from "@/lib/domain/whatsapp";
 import { builtinCampaigns, missingCampaignDetails, renderCampaignMessage, validateCampaignContent } from "@/lib/domain/campaigns";
 
 const workshopSchema = z.object({
@@ -630,7 +630,7 @@ export async function openWhatsappAction(formData: FormData) {
   const supabase = createSupabaseAdminClient();
   const { data } = await supabase
     .from("registrations")
-    .select("id,protocol,fullName,selectedShift,normalizedWhatsapp,workshop:workshops(title,startsAt,locationName,venue:venues(name,address))")
+    .select("id,protocol,fullName,selectedShift,normalizedWhatsapp,workshop:workshops(title,startsAt,locationName,unitName,venue:venues(name,address))")
     .eq("id", registrationId)
     .is("archivedAt", null)
     .single();
@@ -642,14 +642,15 @@ export async function openWhatsappAction(formData: FormData) {
     fullName: data.fullName,
     workshopTitle: workshop.title,
     startsAt: workshop.startsAt,
-    venueName: workshop.locationName ?? venue?.name,
+    venueName: workshop.locationName || venue?.name,
+    unitName: workshop.unitName,
     address: venue?.address,
     protocol: data.protocol,
     collaboratorName: profile.fullName,
     selectedShift: data.selectedShift
   };
   const campaignId = String(formData.get("campaignId") ?? "");
-  let message = defaultConfirmationMessage(messageArgs);
+  let message = renderCampaignMessage(builtinCampaigns[0].content, messageArgs);
   if (campaignId) {
     let template = builtinCampaigns.find((item) => item.id === campaignId);
     if (!template) {
