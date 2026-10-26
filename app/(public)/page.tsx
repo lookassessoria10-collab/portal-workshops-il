@@ -1,32 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarDays, Grid2X2, Mail, MapPin, MessageCircle, Search, Sparkles, UserRound } from "lucide-react";
+import { CalendarDays, Mail, MessageCircle, Search, Sparkles, UserRound } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { WorkshopCard } from "@/components/public/workshop-card";
-import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/field";
-import { getPublicFilterOptions, getPublicWorkshops } from "@/lib/supabase/queries";
+import { getPublicWorkshops } from "@/lib/supabase/queries";
 import type { PublicWorkshop } from "@/lib/supabase/types";
 
-export default async function HomePage({
-  searchParams
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
   let workshops: PublicWorkshop[] = [];
-  let filterOptions: { categories: Array<{ name: string; slug: string }>; cities: string[] } = { categories: [], cities: [] };
   try {
-    [workshops, filterOptions] = await Promise.all([
-      getPublicWorkshops({
-        search: valueOf(params.q),
-        city: valueOf(params.city),
-        category: valueOf(params.category),
-        openOnly: params.open === "true"
-      }),
-      getPublicFilterOptions()
-    ]);
+    workshops = await getPublicWorkshops();
   } catch {
     workshops = [];
   }
@@ -51,43 +36,6 @@ export default async function HomePage({
                 Encontre os próximos encontros, consulte todas as informações e faça sua inscrição.
               </p>
             </div>
-          </div>
-        </section>
-
-        <section className="bg-il-cream/70">
-          <div className="container-page py-8">
-            <form action={`${basePath}/`} className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr_auto]">
-              <label className="relative">
-                <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2" />
-                <Input name="q" defaultValue={valueOf(params.q) ?? ""} placeholder="Buscar workshop" className="h-14 rounded-md pl-14 text-base" />
-              </label>
-              <label className="relative">
-                <MapPin className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2" />
-                <Select name="city" defaultValue={valueOf(params.city) ?? ""} className="h-14 rounded-md pl-14 text-base">
-                  <option value="">Cidade</option>
-                  {filterOptions.cities.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label className="relative">
-                <Grid2X2 className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2" />
-                <Select name="category" defaultValue={valueOf(params.category) ?? ""} className="h-14 rounded-md pl-14 text-base">
-                  <option value="">Categoria</option>
-                  {filterOptions.categories.map((category) => (
-                    <option key={category.slug} value={category.slug}>
-                      {category.name}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <Button type="submit" name="open" value="true" className="h-14 whitespace-nowrap bg-il-gold text-il-black hover:bg-il-goldDark hover:text-white">
-                <CalendarDays className="h-5 w-5" />
-                Inscrições abertas
-              </Button>
-            </form>
           </div>
         </section>
 
@@ -163,8 +111,4 @@ function Faq({ title, text }: { title: string; text: string }) {
       <p className="mt-2 text-sm text-neutral-600">{text}</p>
     </div>
   );
-}
-
-function valueOf(value: string | string[] | undefined) {
-  return typeof value === "string" ? value : undefined;
 }
