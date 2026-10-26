@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import { CalendarDays, Mail, MessageCircle, Search, Sparkles, UserRound } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
@@ -40,14 +39,7 @@ export default async function HomePage() {
         </section>
 
         <section id="workshops" className="container-page scroll-mt-24 py-10">
-          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-2xl font-black">Próximos workshops</h2>
-            </div>
-            <Link href="/#workshops" className="font-bold text-il-black underline decoration-il-gold decoration-2 underline-offset-4">
-              Ver todos
-            </Link>
-          </div>
+          <h2 className="mb-6 text-2xl font-black">Próximos workshops</h2>
           {workshops.length ? (
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {workshops.map((workshop) => (
