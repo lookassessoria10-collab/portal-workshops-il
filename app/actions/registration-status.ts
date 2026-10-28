@@ -6,7 +6,9 @@ import {
   canTransitionRegistrationStatus,
   type RegistrationStatus
 } from "@/lib/domain/registration";
+import { occupiesRegistrationSeat } from "@/lib/domain/registration-status";
 import { getSelectedWorkshopShifts } from "@/lib/domain/workshop-shifts";
+import { reopenWorkshopIfSeatReleased } from "@/lib/supabase/registration-counts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 type RegistrationStatusActionResult =
@@ -63,6 +65,7 @@ export async function updateRegistrationStatusWithWaitlistAction(
     }
 
     const nextStatus = requestedStatus;
+    const releasesSeat = occupiesRegistrationSeat(registration.status) && !occupiesRegistrationSeat(nextStatus);
     let resultMessage: string | undefined;
     const historyNote = note || null;
     const linkedWorkshop = registration.workshop;
@@ -109,6 +112,19 @@ export async function updateRegistrationStatusWithWaitlistAction(
       return { ok: false, message: "A situação foi alterada, mas o histórico não foi salvo. Atualize a página antes de continuar." };
     }
 
+    if (releasesSeat) {
+      try {
+        const reopened = await reopenWorkshopIfSeatReleased(supabase, registration.workshopId);
+        resultMessage = reopened
+          ? "Vaga liberada. As inscrições do workshop foram reabertas automaticamente."
+          : resultMessage ?? "Vaga liberada no limite de inscrições do workshop.";
+      } catch (seatError) {
+        console.error("[updateRegistrationStatusWithWaitlistAction] seat release failed", seatError);
+      }
+    }
+
+    revalidatePath("/");
+    revalidatePath("/workshops");
     revalidatePath("/painel");
     revalidatePath("/painel/inscricoes");
     revalidatePath("/painel/workshops");

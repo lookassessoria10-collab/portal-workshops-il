@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { publicRegistrationSchema, makeProtocol, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
 import { findWorkshopShiftOption, getActiveWorkshopShiftLabels, getSelectedWorkshopShifts, getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
 import { isRegistrationOpen } from "@/lib/domain/workshop";
+import { seatReleasingStatusFilter } from "@/lib/supabase/registration-counts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export type PublicRegistrationState = {
@@ -95,7 +96,8 @@ export async function submitPublicRegistration(
       .from("registrations")
       .select("id", { count: "exact", head: true })
       .eq("workshopId", input.workshopId)
-      .is("archivedAt", null),
+      .is("archivedAt", null)
+      .not("status", "in", seatReleasingStatusFilter),
     supabase
       .from("registrations")
       .select("id", { count: "exact", head: true })

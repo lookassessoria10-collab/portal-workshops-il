@@ -6,6 +6,8 @@ import { z } from "zod";
 import { requireProfile } from "@/lib/auth";
 import { canConfirmWithinCapacity, canTransitionRegistrationStatus, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
 import { findWorkshopShiftOption, parseWorkshopShiftOptions, getSelectedWorkshopShifts, getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
+import { occupiesRegistrationSeat, type RegistrationStatus } from "@/lib/domain/registration-status";
+import { reopenWorkshopIfSeatReleased } from "@/lib/supabase/registration-counts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { buildWhatsappUrl } from "@/lib/domain/whatsapp";
 import { builtinCampaigns, missingCampaignDetails, renderCampaignMessage, validateCampaignContent } from "@/lib/domain/campaigns";
@@ -449,6 +451,7 @@ export async function updateRegistrationStatusAction(formData: FormData) {
   if (!canTransitionRegistrationStatus(registration.status, newStatus as never)) {
     throw new Error("Mudança de situação não permitida.");
   }
+  const releasesSeat = occupiesRegistrationSeat(registration.status) && !occupiesRegistrationSeat(newStatus as RegistrationStatus);
 
   if (newStatus === "confirmed") {
     const linkedWorkshop = registration.workshop as {
@@ -489,8 +492,16 @@ export async function updateRegistrationStatusAction(formData: FormData) {
     changedBy: profile.id
   });
   if (historyError) throw historyError;
+  if (releasesSeat) {
+    await reopenWorkshopIfSeatReleased(supabase, registration.workshopId).catch((seatError) => {
+      console.error("[updateRegistrationStatusAction] seat release failed", seatError);
+    });
+  }
+  revalidatePath("/");
+  revalidatePath("/workshops");
   revalidatePath("/painel");
   revalidatePath("/painel/inscricoes");
+  revalidatePath("/painel/workshops");
 }
 
 export async function updateRegistrationDetailsAction(formData: FormData) {

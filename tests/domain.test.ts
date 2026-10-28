@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { occupiesRegistrationSeat } from "../lib/domain/registration-status";
 import { hasPermission } from "../lib/domain/permissions";
 import {
   canConfirmWithinCapacity,
@@ -176,5 +177,19 @@ describe("permissões e WhatsApp", () => {
     });
     expect(message).toContain("Ana");
     expect(buildWhatsappUrl("+5571999998888", message)).toContain("wa.me/5571999998888");
+  });
+});
+
+describe("liberação de vaga", () => {
+  it("libera a vaga quando o inscrito não irá comparecer, é cancelado ou inválido", () => {
+    expect(occupiesRegistrationSeat("cancelledByParticipant")).toBe(false);
+    expect(occupiesRegistrationSeat("cancelledByTeam")).toBe(false);
+    expect(occupiesRegistrationSeat("invalid")).toBe(false);
+  });
+
+  it("mantém a vaga ocupada nas demais situações", () => {
+    for (const status of ["new", "awaitingContact", "contacted", "awaitingResponse", "confirmed", "waitlisted", "present", "absent"] as const) {
+      expect(occupiesRegistrationSeat(status)).toBe(true);
+    }
   });
 });

@@ -1,3 +1,4 @@
+import { seatReleasingRegistrationStatuses } from "@/lib/domain/registration-status";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export type WorkshopRegistrationCount = {
@@ -9,6 +10,11 @@ type WorkshopCountRow = {
   id: string;
   registrations: Array<{ count: number }> | { count: number } | null;
 };
+
+type SupabaseAdminClient = ReturnType<typeof createSupabaseAdminClient>;
+
+// Filtro PostgREST para ignorar quem não irá comparecer, cancelados e inválidos.
+export const seatReleasingStatusFilter = `(${seatReleasingRegistrationStatuses.join(",")})`;
 
 export async function getWorkshopRegistrationCounts(workshopIds: string[]) {
   const counts = new Map<string, WorkshopRegistrationCount>();
@@ -25,7 +31,8 @@ export async function getWorkshopRegistrationCounts(workshopIds: string[]) {
       .from("workshops")
       .select("id,registrations(count)")
       .in("id", uniqueIds)
-      .is("registrations.archivedAt", null),
+      .is("registrations.archivedAt", null)
+      .not("registrations.status", "in", seatReleasingStatusFilter),
     supabase
       .from("workshops")
       .select("id,registrations(count)")
@@ -47,6 +54,45 @@ export async function getWorkshopRegistrationCounts(workshopIds: string[]) {
   }
 
   return counts;
+}
+
+export async function countSeatOccupyingRegistrations(supabase: SupabaseAdminClient, workshopId: string) {
+  const { count, error } = await supabase
+    .from("registrations")
+    .select("id", { count: "exact", head: true })
+    .eq("workshopId", workshopId)
+    .is("archivedAt", null)
+    .not("status", "in", seatReleasingStatusFilter);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+// Reabre as inscrições quando um inscrito libera a vaga de um workshop que foi
+// fechado automaticamente por ter atingido o limite de inscrições.
+export async function reopenWorkshopIfSeatReleased(supabase: SupabaseAdminClient, workshopId: string) {
+  const { data: workshop, error } = await supabase
+    .from("workshops")
+    .select("id,slug,status,registrationLimit,registrationClosesAt")
+    .eq("id", workshopId)
+    .single();
+  if (error || !workshop) return false;
+  if (workshop.status !== "registrationClosed" || !workshop.registrationLimit) return false;
+  if (workshop.registrationClosesAt && new Date(workshop.registrationClosesAt) < new Date()) return false;
+
+  const occupiedCount = await countSeatOccupyingRegistrations(supabase, workshopId);
+  // Só reabre se o limite estava atingido antes desta liberação (fechamento automático).
+  if (occupiedCount >= workshop.registrationLimit || occupiedCount + 1 < workshop.registrationLimit) return false;
+
+  const { error: reopenError } = await supabase
+    .from("workshops")
+    .update({ status: "published", updatedAt: new Date().toISOString() })
+    .eq("id", workshopId)
+    .eq("status", "registrationClosed");
+  if (reopenError) {
+    console.error("[reopenWorkshopIfSeatReleased] failed to reopen registrations", reopenError);
+    return false;
+  }
+  return true;
 }
 
 function readEmbeddedCount(value: WorkshopCountRow["registrations"]) {

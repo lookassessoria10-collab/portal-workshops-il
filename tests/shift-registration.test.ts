@@ -19,6 +19,13 @@ vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({
       neq(key: string, value: any) { filters.push(row => row[key] !== value); return query; },
       is(key: string, value: any) { filters.push(row => (row[key] ?? null) === value); return query; },
       in(key: string, values: any[]) { filters.push(row => values.includes(row[key])); return query; },
+      not(key: string, operator: string, value: string) {
+        if (operator === "in") {
+          const values = value.replace(/[()]/g, "").split(",");
+          filters.push(row => !values.includes(row[key]));
+        }
+        return query;
+      },
       order() { return query; }, limit() { return query; },
       insert(value: any) { insert = value; return query; },
       update(value: any) { update = value; return query; },
@@ -40,6 +47,7 @@ vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({
 }) }));
 import { submitPublicRegistration } from "../app/actions/public-registration";
 import { updateRegistrationStatusAction, updateRegistrationDetailsAction } from "../app/actions/admin";
+import { updateRegistrationStatusWithWaitlistAction } from "../app/actions/registration-status";
 import { getAdminRegistrationList } from "../lib/supabase/admin-queries";
 const id = "11111111-1111-4111-8111-111111111111";
 const shifts = parseWorkshopShiftOptions("Matutino | 2\nVespertino | 1");
@@ -111,6 +119,39 @@ describe("ambos os turnos e presença", () => {
     const column = registrationCrmColumns.find(column => column.title === "Não irá comparecer");
     expect(column?.statuses).toEqual(["cancelledByParticipant"]);
     expect(registrationCrmColumns.flatMap(column => column.statuses).filter(status => status === "cancelledByParticipant")).toHaveLength(1);
+  });
+});
+
+describe("liberação automática de vaga", () => {
+  function declineForm() { const form = new FormData(); form.set("registrationId", "target"); form.set("status", "cancelledByParticipant"); return form; }
+
+  it("reabre as inscrições fechadas pelo limite quando um inscrito não irá comparecer", async () => {
+    db.workshop.status = "registrationClosed"; db.workshop.registrationLimit = 2;
+    db.rows = [participant("Matutino"), participant("Matutino", "confirmed", "target")];
+    const result = await updateRegistrationStatusWithWaitlistAction(declineForm());
+    expect(result).toMatchObject({ ok: true, status: "cancelledByParticipant", message: expect.stringContaining("reabertas") });
+    expect(db.workshop.status).toBe("published");
+  });
+
+  it("aceita nova inscrição pública na vaga liberada", async () => {
+    db.workshop.registrationLimit = 2;
+    db.rows = [participant("Matutino", "new"), participant("Matutino", "cancelledByParticipant", "declined")];
+    await expect(submitPublicRegistration({}, publicForm("Matutino"))).rejects.toThrow("redirect-success");
+    expect(db.rows).toHaveLength(3);
+  });
+
+  it("não reabre inscrições fechadas manualmente antes do limite", async () => {
+    db.workshop.status = "registrationClosed"; db.workshop.registrationLimit = 10;
+    db.rows = [participant("Matutino"), participant("Matutino", "confirmed", "target")];
+    await updateRegistrationStatusWithWaitlistAction(declineForm());
+    expect(db.workshop.status).toBe("registrationClosed");
+  });
+
+  it("não reabre inscrições com prazo encerrado", async () => {
+    db.workshop.status = "registrationClosed"; db.workshop.registrationLimit = 2; db.workshop.registrationClosesAt = "2020-02-01";
+    db.rows = [participant("Matutino"), participant("Matutino", "confirmed", "target")];
+    await updateRegistrationStatusWithWaitlistAction(declineForm());
+    expect(db.workshop.status).toBe("registrationClosed");
   });
 });
 

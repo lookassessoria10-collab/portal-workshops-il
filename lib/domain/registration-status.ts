@@ -97,6 +97,17 @@ export const registrationCrmColumns: ReadonlyArray<{
   }
 ];
 
+// Inscrições nestas situações não ocupam vaga no limite de inscrições do workshop.
+export const seatReleasingRegistrationStatuses: readonly RegistrationStatus[] = [
+  "cancelledByParticipant",
+  "cancelledByTeam",
+  "invalid"
+];
+
+export function occupiesRegistrationSeat(status: RegistrationStatus) {
+  return !seatReleasingRegistrationStatuses.includes(status);
+}
+
 export function canTransitionRegistrationStatus(from: RegistrationStatus, to: RegistrationStatus) {
   if (from === to) return true;
   if (["cancelledByParticipant", "cancelledByTeam", "invalid"].includes(from)) {
