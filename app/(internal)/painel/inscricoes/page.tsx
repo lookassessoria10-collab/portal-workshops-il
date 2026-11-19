@@ -9,7 +9,7 @@ import { requireProfile } from "@/lib/auth";
 import { getActiveWorkshopShiftOptions } from "@/lib/domain/workshop-shifts";
 import { getAdminRegistrationList, getAdminWorkshops } from "@/lib/supabase/admin-queries";
 import { registrationStatusOptions } from "@/lib/domain/registration-status";
-import { Search, X } from "lucide-react";
+import { ClipboardList, Search, X } from "lucide-react";
 
 export default async function RegistrationsPage({
   searchParams
@@ -103,10 +103,22 @@ export default async function RegistrationsPage({
             {searchTerm ? ` Busca: “${searchTerm}”.` : ""}
           </p>
           {selectedWorkshopId ? (
-            <LinkButton href={`/painel/workshops/${selectedWorkshopId}/inscritos`} variant="secondary" className="shrink-0">
-              Baixar inscritos deste workshop
-            </LinkButton>
-          ) : null}
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <LinkButton
+                href={`/painel/workshops/${selectedWorkshopId}/lista-presenca${selectedShift ? `?turno=${encodeURIComponent(selectedShift)}` : ""}`}
+                target="_blank"
+                rel="noopener"
+              >
+                <ClipboardList className="h-4 w-4" />
+                Lista de presença (PDF)
+              </LinkButton>
+              <LinkButton href={`/painel/workshops/${selectedWorkshopId}/inscritos`} variant="secondary">
+                Baixar inscritos deste workshop
+              </LinkButton>
+            </div>
+          ) : (
+            <p className="text-sm text-neutral-500">Selecione um workshop para baixar a lista de presença.</p>
+          )}
         </div>
       </div>
       <AdminAssistedRegistrationForm workshops={workshops} />
