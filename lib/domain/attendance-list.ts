@@ -1,33 +1,7 @@
 import type { RegistrationStatus } from "@/lib/domain/registration-status";
 
-// Situações que entram na lista de presença impressa.
-// "confirmados": quem confirmou participação (ou já fez check-in).
-// "ativos": todos que ainda ocupam vaga, para quando a confirmação não foi concluída.
-export const attendanceListScopes = {
-  confirmados: {
-    label: "Somente confirmados",
-    statuses: ["confirmed", "present"] as RegistrationStatus[]
-  },
-  ativos: {
-    label: "Todos os inscritos ativos",
-    statuses: [
-      "new",
-      "awaitingContact",
-      "contacted",
-      "awaitingResponse",
-      "confirmed",
-      "waitlisted",
-      "present",
-      "absent"
-    ] as RegistrationStatus[]
-  }
-} as const;
-
-export type AttendanceListScope = keyof typeof attendanceListScopes;
-
-export function parseAttendanceListScope(value?: string | null): AttendanceListScope {
-  return value === "ativos" ? "ativos" : "confirmados";
-}
+// Quem entra na lista de presença: participação confirmada (ou check-in já feito).
+export const confirmedAttendanceStatuses: RegistrationStatus[] = ["confirmed", "present"];
 
 // Mostra o WhatsApp salvo (ex.: +5571987179108) no formato "(71) 98717-9108".
 export function formatWhatsappForList(value?: string | null) {
@@ -62,4 +36,27 @@ export function attendanceFileName(slugOrTitle: string, shift?: string | null) {
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
   return `lista-presenca-${safe || "workshop"}`;
+}
+
+// Divide os nomes entre as páginas A4: a primeira tem o cabeçalho do workshop,
+// as seguintes só repetem o cabeçalho da tabela. O bloco de "presenças não
+// listadas" + assinaturas vai junto da última página se couber, senão numa página nova.
+export function paginateAttendance(
+  total: number,
+  { firstPageRows = 20, otherPageRows = 25, blankSectionRows = 11 } = {}
+) {
+  const pages: Array<{ start: number; end: number }> = [];
+  let start = 0;
+  do {
+    const capacity = pages.length === 0 ? firstPageRows : otherPageRows;
+    const end = Math.min(total, start + capacity);
+    pages.push({ start, end });
+    start = end;
+  } while (start < total);
+
+  const lastPage = pages[pages.length - 1];
+  const lastCapacity = pages.length === 1 ? firstPageRows : otherPageRows;
+  // Página vazia (nenhum confirmado) ainda mostra uma linha de aviso.
+  const usedRows = Math.max(1, lastPage.end - lastPage.start);
+  return { pages, blankSectionOnNewPage: lastCapacity - usedRows < blankSectionRows };
 }
