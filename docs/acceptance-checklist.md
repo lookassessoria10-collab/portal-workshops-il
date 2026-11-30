@@ -13,7 +13,8 @@
 - [x] Painel protegido por autenticação e autorização.
 - [x] Migrações reproduzíveis e RLS.
 - [x] README em português.
-- [ ] Exportação CSV completa.
+- [x] Audiência do portal no painel (contador próprio, sem dados pessoais) e exportação do resumo agregado em CSV.
+- [ ] Exportação CSV completa de inscrições.
 - [ ] Check-in móvel dedicado.
 - [ ] Editor visual avançado de formulário.
 - [ ] Notificações internas persistentes.

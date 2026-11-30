@@ -2,12 +2,15 @@ import Image from "next/image";
 import { CalendarDays, Mail, MessageCircle, Search, Sparkles, UserRound } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { WorkshopCard } from "@/components/public/workshop-card";
+import { after } from "next/server";
+import { closeCoverageIfCollectionDisabled } from "@/lib/audience/server";
 import { getPublicWorkshops } from "@/lib/supabase/queries";
 import type { PublicWorkshop } from "@/lib/supabase/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  after(() => closeCoverageIfCollectionDisabled());
   let workshops: PublicWorkshop[] = [];
   try {
     workshops = await getPublicWorkshops();
@@ -16,9 +19,9 @@ export default async function HomePage() {
   }
 
   return (
-    <PublicShell>
+    <PublicShell audience={{ pageType: "home" }} overlayHeader>
       <main>
-        <section className="relative overflow-hidden bg-il-black text-white">
+        <section className="relative -mt-[71px] overflow-hidden bg-il-black pt-[71px] text-white">
           <Image src="/hero-workshops-il.png" alt="" fill priority className="object-cover object-center" sizes="100vw" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,#111_0%,rgba(17,17,17,0.94)_25%,rgba(17,17,17,0.56)_58%,rgba(17,17,17,0.20)_100%)]" />
           <div className="container-page relative grid min-h-[390px] items-center py-16 lg:min-h-[470px]">

@@ -39,7 +39,7 @@ export function InternalShell({ children, profile }: { children: React.ReactNode
         </div>
       </aside>
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-il-line bg-white">
+        <header className="glass-light sticky top-0 z-20 border-b border-il-line/80">
           <div className="flex min-h-16 items-center justify-between px-4 lg:px-8">
             <Link href="/painel" className="flex items-center gap-3 font-black lg:hidden">
               <Image
@@ -56,13 +56,31 @@ export function InternalShell({ children, profile }: { children: React.ReactNode
                 {profile.fullName} · {profile.role}
               </span>
               <form action={logoutAction}>
-                <button className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-md px-3 font-bold">
+                <button className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-md px-3 font-bold transition-colors duration-200 hover:bg-il-mist motion-reduce:transition-none">
                   <LogOut className="h-4 w-4" />
                   Sair
                 </button>
               </form>
             </div>
           </div>
+          {/* Navegação no celular e tablet (a lateral só aparece a partir de 1024px). */}
+          <nav aria-label="Painel" className="flex gap-1 overflow-x-auto px-3 pb-2 text-sm font-semibold lg:hidden">
+            {[
+              ["/painel", "Painel"],
+              ["/painel/workshops", "Workshops"],
+              ["/painel/inscricoes", "Inscrições"],
+              ["/painel/relatorios", "Relatórios"],
+              ["/painel/configuracoes", "Configurações"]
+            ].map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className="focus-ring inline-flex min-h-9 shrink-0 items-center rounded-full px-3 transition-colors duration-200 hover:bg-il-mist motion-reduce:transition-none"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
         </header>
         <main className="p-4 lg:p-8">{children}</main>
       </div>

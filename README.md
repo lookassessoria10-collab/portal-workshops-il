@@ -33,14 +33,22 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 APP_TIMEZONE=America/Bahia
+# Audiência do portal (opcionais; ver docs/audiencia-do-portal.md)
+AUDIENCE_HASH_SECRET=
+AUDIENCE_COLLECTION_ENABLED=
+AUDIENCE_ENVIRONMENT=
 ```
+
+Em desenvolvimento a coleta de audiência fica desligada por padrão. Em produção, defina
+`AUDIENCE_HASH_SECRET` com um valor longo e aleatório.
 
 Use a publishable key do Supabase também em `NEXT_PUBLIC_SUPABASE_ANON_KEY` se o projeto estiver no padrão novo de chaves. Nunca exponha `SUPABASE_SERVICE_ROLE_KEY` no navegador. Ela é usada apenas em Server Actions e consultas internas do servidor.
 
 ## Supabase
 
 1. Crie um projeto no Supabase.
-2. Aplique `supabase/migrations/001_initial_schema.sql`.
+2. Aplique as migrações de `supabase/migrations/` em ordem (001 a 005). Em um banco já em uso, aplique
+   apenas as que faltam, depois de confirmar o backup (ver `docs/audiencia-do-portal.md`).
 3. Aplique `supabase/storage.sql`.
 4. Opcionalmente aplique `supabase/seed.sql` para dados mínimos de desenvolvimento.
 5. Crie o primeiro usuário em Supabase Auth.

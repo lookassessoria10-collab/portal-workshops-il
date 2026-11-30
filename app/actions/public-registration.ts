@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { recordRegistrationCompleted } from "@/lib/audience/server";
 import { publicRegistrationSchema, makeProtocol, normalizeEmail, normalizeWhatsapp } from "@/lib/domain/registration";
 import { findWorkshopShiftOption, getActiveWorkshopShiftLabels, getSelectedWorkshopShifts, getShiftOccupancyLabels } from "@/lib/domain/workshop-shifts";
 import { isRegistrationOpen } from "@/lib/domain/workshop";
@@ -196,6 +199,18 @@ export async function submitPublicRegistration(
   revalidatePath("/");
   revalidatePath("/workshops");
   revalidatePath(`/workshops/${workshop.slug}`);
+
+  // Audiência: vincula a inscrição gravada à sessão de navegação, depois da resposta ao aluno.
+  // Falha ou coleta desligada não afetam a inscrição nem o protocolo.
+  try {
+    const audienceCookies = (await cookies()).getAll();
+    const registrationId = registration.id;
+    after(() =>
+      recordRegistrationCompleted({ cookies: audienceCookies, workshopId: workshop.id, registrationId }).catch(() => undefined)
+    );
+  } catch (audienceError) {
+    console.warn("[submitPublicRegistration] audiência indisponível", audienceError);
+  }
 
   redirect(`/inscricao-recebida/${registration.protocol}`);
 }
