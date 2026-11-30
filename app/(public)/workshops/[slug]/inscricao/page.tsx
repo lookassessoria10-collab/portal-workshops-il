@@ -5,6 +5,7 @@ import { DynamicRegistrationForm } from "@/components/public/dynamic-registratio
 import { getPublicWorkshopBySlug, getWorkshopFormFields } from "@/lib/supabase/queries";
 import { getActiveWorkshopShiftLabels } from "@/lib/domain/workshop-shifts";
 import { hasReachedRegistrationLimit, isRegistrationOpen, isRegistrationUpcoming } from "@/lib/domain/workshop";
+import { isAudienceCollectionEnabled } from "@/lib/audience/config";
 
 export const metadata = {
   title: "Fazer inscrição",
@@ -36,7 +37,7 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
     : [];
 
   return (
-    <PublicShell>
+    <PublicShell audience={{ pageType: "registration_form", workshopId: workshop.id }}>
       <main className="container-page grid gap-8 py-10 lg:grid-cols-[1fr_360px]">
         <section className="surface rounded-lg p-6">
           <Link href={`/workshops/${workshop.slug}`} className="text-sm font-bold text-il-black underline decoration-il-gold decoration-2 underline-offset-4">
@@ -46,7 +47,7 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
           <p className="mt-2 text-neutral-600">{workshop.title}</p>
           <div className="mt-6">
             {registrationAvailable ? (
-              <DynamicRegistrationForm workshopId={workshop.id} fields={fields as never} shiftOptions={shiftOptions} />
+              <DynamicRegistrationForm audienceEnabled={isAudienceCollectionEnabled()} workshopId={workshop.id} fields={fields as never} shiftOptions={shiftOptions} />
             ) : (
               <div className="rounded-md bg-il-cream p-5 font-semibold">
                 {upcoming ? "Vagas em breve. As inscrições ainda não foram abertas." : "Vagas encerradas para este workshop."}

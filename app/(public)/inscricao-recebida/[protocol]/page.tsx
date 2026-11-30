@@ -25,7 +25,7 @@ export default async function RegistrationSuccessPage({ params }: { params: Prom
   }
 
   return (
-    <PublicShell>
+    <PublicShell audience={{ pageType: "registration_success" }}>
       <main className="container-page grid min-h-[60vh] place-items-center py-12">
         <section className="surface max-w-2xl rounded-lg p-8 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-il-black" />

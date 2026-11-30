@@ -61,7 +61,7 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
   const share = `https://wa.me/?text=${encodeURIComponent(`Conheça o workshop ${workshop.title}: ${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/workshops/${workshop.slug}`)}`;
 
   return (
-    <PublicShell>
+    <PublicShell audience={{ pageType: "workshop_detail", workshopId: workshop.id }}>
       <main className="container-page py-10">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <article className="grid gap-8">

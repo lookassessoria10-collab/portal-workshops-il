@@ -1,9 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AudiencePageView } from "@/components/public/audience-tracker";
+import type { AudiencePageType } from "@/lib/audience/classify";
+import { isAudienceCollectionEnabled } from "@/lib/audience/config";
 
-export function PublicShell({ children }: { children: React.ReactNode }) {
+export function PublicShell({
+  children,
+  audience
+}: {
+  children: React.ReactNode;
+  audience?: { pageType: AudiencePageType; workshopId?: string | null };
+}) {
+  const audienceEnabled = isAudienceCollectionEnabled();
+  const pageType = audience?.pageType ?? "other";
+  const workshopId = audience?.workshopId ?? null;
   return (
     <div className="min-h-screen bg-il-cream text-il-black">
+      <AudiencePageView
+        key={`${pageType}:${workshopId ?? ""}`}
+        enabled={audienceEnabled}
+        pageType={pageType}
+        workshopId={workshopId}
+      />
       <header className="sticky top-0 z-30 border-b border-il-line bg-white/95 backdrop-blur no-print">
         <div className="container-page flex min-h-[70px] items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3">

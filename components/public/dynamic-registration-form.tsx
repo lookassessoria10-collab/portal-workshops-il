@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { submitPublicRegistration, type PublicRegistrationState } from "@/app/actions/public-registration";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { useFormStartTracking } from "@/components/public/audience-tracker";
 
 type DynamicField = {
   id: string;
@@ -16,18 +17,22 @@ type DynamicField = {
 };
 
 export function DynamicRegistrationForm({
+  audienceEnabled = false,
   workshopId,
   fields,
   shiftOptions = []
 }: {
+  audienceEnabled?: boolean;
   workshopId: string;
   fields: DynamicField[];
   shiftOptions?: string[];
 }) {
   const [state, action, pending] = useActionState<PublicRegistrationState, FormData>(submitPublicRegistration, {});
+  // Primeira interação efetiva (digitar ou escolher). Só abrir a página não conta.
+  const trackFormStart = useFormStartTracking(audienceEnabled, workshopId);
 
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onInput={trackFormStart} onChange={trackFormStart} className="grid gap-5">
       <input type="hidden" name="workshopId" value={workshopId} />
       <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
       {state.message && (
