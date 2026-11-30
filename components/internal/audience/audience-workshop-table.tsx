@@ -55,7 +55,7 @@ export function AudienceWorkshopTable({ rows, audienceMeasured }: { rows: Worksh
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border border-il-line">
+    <div className="relative overflow-x-auto rounded-md border border-il-line">
       <table className="w-full min-w-[760px] text-left text-sm">
         <caption className="sr-only">Desempenho por workshop. Use os botões do cabeçalho para ordenar.</caption>
         <thead className="bg-il-paper text-xs uppercase tracking-wide text-neutral-600">

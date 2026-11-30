@@ -19,9 +19,9 @@ export default async function HomePage() {
   }
 
   return (
-    <PublicShell audience={{ pageType: "home" }}>
+    <PublicShell audience={{ pageType: "home" }} overlayHeader>
       <main>
-        <section className="relative overflow-hidden bg-il-black text-white">
+        <section className="relative -mt-[71px] overflow-hidden bg-il-black pt-[71px] text-white">
           <Image src="/hero-workshops-il.png" alt="" fill priority className="object-cover object-center" sizes="100vw" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,#111_0%,rgba(17,17,17,0.94)_25%,rgba(17,17,17,0.56)_58%,rgba(17,17,17,0.20)_100%)]" />
           <div className="container-page relative grid min-h-[390px] items-center py-16 lg:min-h-[470px]">

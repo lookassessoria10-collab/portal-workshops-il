@@ -56,7 +56,7 @@ export function AudienceFilters({
     "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 text-sm font-semibold text-il-black transition-colors duration-150 hover:border-il-black motion-reduce:transition-none";
 
   return (
-    <div className="glass-strip sticky top-16 z-10 -mx-4 border-y border-il-line/70 px-4 py-3 lg:-mx-8 lg:px-8">
+    <div className="glass-strip z-10 -mx-4 border-y border-il-line/70 px-4 py-3 lg:sticky lg:top-16 lg:-mx-8 lg:px-8">
       <form onSubmit={applyCustom} className="grid gap-3 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_auto] md:items-end">
         <label className="grid gap-1 text-xs font-bold uppercase tracking-wide text-neutral-600">
           Período

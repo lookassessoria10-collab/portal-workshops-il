@@ -150,7 +150,7 @@ export function AudienceTrendChart({ series, grain, unavailable = false }: { ser
         <summary className="focus-ring inline-flex min-h-9 cursor-pointer items-center rounded-md font-bold underline decoration-il-gold decoration-2 underline-offset-4">
           Ver dados em tabela
         </summary>
-        <div className="mt-3 max-h-80 overflow-auto rounded-md border border-il-line">
+        <div className="relative mt-3 max-h-80 overflow-auto rounded-md border border-il-line">
           <table className="w-full min-w-[560px] text-left text-sm">
             <caption className="sr-only">Evolução por {grainText}</caption>
             <thead className="sticky top-0 bg-il-paper text-xs uppercase tracking-wide text-neutral-600">

@@ -61,7 +61,7 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
   const share = `https://wa.me/?text=${encodeURIComponent(`Conheça o workshop ${workshop.title}: ${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/workshops/${workshop.slug}`)}`;
 
   return (
-    <PublicShell audience={{ pageType: "workshop_detail", workshopId: workshop.id }}>
+    <PublicShell audience={{ pageType: "workshop_detail", workshopId: workshop.id }} reserveBottomBar={registrationAvailable}>
       <main className="container-page py-10">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <article className="grid gap-8">
@@ -152,10 +152,18 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
           </aside>
         </div>
         {registrationAvailable && (
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-il-line bg-white p-3 shadow-panel md:hidden no-print">
-            <LinkButton href={`/workshops/${workshop.slug}/inscricao`} className="w-full">
-              Fazer inscrição
-            </LinkButton>
+          // Barra fixa no celular (vidro claro com fundo de apoio). O main reserva espaço
+          // embaixo para não encobrir conteúdo nem o rodapé.
+          <div className="glass-light fixed inset-x-0 bottom-0 z-20 border-t border-il-line/80 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 lg:hidden no-print">
+            <div className="mx-auto flex max-w-xl items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold uppercase tracking-wide text-il-goldDark">{situation}</p>
+                <p className="truncate text-sm font-semibold">{format(new Date(workshop.startsAt), "dd/MM 'às' HH:mm", { locale: ptBR })}</p>
+              </div>
+              <LinkButton href={`/workshops/${workshop.slug}/inscricao`} className="shrink-0 px-6">
+                Fazer inscrição
+              </LinkButton>
+            </div>
           </div>
         )}
       </main>

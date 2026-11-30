@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
 import { submitPublicRegistration, type PublicRegistrationState } from "@/app/actions/public-registration";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
@@ -31,8 +32,25 @@ export function DynamicRegistrationForm({
   // Primeira interação efetiva (digitar ou escolher). Só abrir a página não conta.
   const trackFormStart = useFormStartTracking(audienceEnabled, workshopId);
 
+  // Envio pelo onSubmit: com <form action> o React 19 limpa todos os campos ao terminar,
+  // inclusive quando o servidor devolve um erro, e o aluno perderia o que digitou.
+  // Sem JavaScript, o atributo action continua enviando normalmente.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => action(formData));
+  }
+
   return (
-    <form action={action} onInput={trackFormStart} onChange={trackFormStart} className="grid gap-5">
+    <form
+      action={action}
+      onSubmit={handleSubmit}
+      onInput={trackFormStart}
+      onChange={trackFormStart}
+      aria-busy={pending}
+      className="grid gap-5"
+    >
       <input type="hidden" name="workshopId" value={workshopId} />
       <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
       {state.message && (
@@ -105,9 +123,26 @@ export function DynamicRegistrationForm({
         </label>
       </div>
 
-      <Button type="submit" disabled={pending}>
-        {pending ? "Enviando..." : "Enviar inscrição"}
+      {state.message && !pending && (
+        // Repete o aviso perto do botão (o anúncio para leitores de tela é o do topo).
+        <p aria-hidden className="rounded-md border border-il-gold bg-il-cream p-3 text-sm font-semibold">
+          {state.message}
+        </p>
+      )}
+      {/* aria-disabled (em vez de disabled) mantém o foco no botão durante o envio; a largura
+          mínima e o texto sobreposto evitam que o botão mude de tamanho. */}
+      <Button type="submit" aria-disabled={pending} className="relative min-w-[12rem]">
+        <span className={pending ? "invisible" : undefined}>Enviar inscrição</span>
+        {pending && (
+          <span className="absolute inset-0 inline-flex items-center justify-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
+            Enviando...
+          </span>
+        )}
       </Button>
+      <p aria-live="polite" className="sr-only">
+        {pending ? "Enviando sua inscrição." : ""}
+      </p>
     </form>
   );
 }

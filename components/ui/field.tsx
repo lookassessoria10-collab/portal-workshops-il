@@ -27,7 +27,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
     <input
       {...props}
       className={cn(
-        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none",
+        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none transition-colors duration-150 hover:border-neutral-400 focus:border-il-black motion-reduce:transition-none",
         props.className
       )}
     />
@@ -39,7 +39,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       {...props}
       className={cn(
-        "focus-ring min-h-28 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none",
+        "focus-ring min-h-28 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none transition-colors duration-150 hover:border-neutral-400 focus:border-il-black motion-reduce:transition-none",
         props.className
       )}
     />
@@ -51,7 +51,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
     <select
       {...props}
       className={cn(
-        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none",
+        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none transition-colors duration-150 hover:border-neutral-400 focus:border-il-black motion-reduce:transition-none",
         props.className
       )}
     />

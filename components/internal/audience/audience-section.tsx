@@ -63,7 +63,7 @@ export async function AudienceSection({ searchParams }: { searchParams: Params }
         exportHref={`/painel/audiencia/exportar?${query}`}
       />
 
-      <div className="mt-4 grid gap-3">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
         {filters.period.error && <Notice tone="warning">{filters.period.error}</Notice>}
         {filters.environment !== "production" && (
           <Notice tone="warning">
@@ -108,7 +108,7 @@ function AudienceReportBody({
   }));
 
   return (
-    <div className="mt-4 grid gap-6">
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6">
       <div className="flex flex-col gap-3 rounded-lg border border-il-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Período consultado</p>
@@ -128,9 +128,9 @@ function AudienceReportBody({
 
       {view.coverage.state !== "measured" && <Notice tone="info">{view.coverageNote}</Notice>}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {view.metrics.map((metric) => (
-          <SummaryCard key={metric.key} metric={metric} />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        {view.metrics.map((metric, index) => (
+          <SummaryCard key={metric.key} metric={metric} wide={index === 0} />
         ))}
       </div>
       {view.legacyConfirmedNote && <Notice tone="info">{view.legacyConfirmedNote}</Notice>}
@@ -162,7 +162,7 @@ function AudienceReportBody({
         <AudienceWorkshopTable rows={tableRows} audienceMeasured={audienceMeasured} />
       </section>
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <section aria-labelledby="origem-trafego" className="rounded-lg border border-il-line bg-white p-4 sm:p-6">
           <h3 id="origem-trafego" className="text-lg font-black">Origem do tráfego</h3>
           <p className="mt-1 text-sm text-neutral-600">
@@ -189,7 +189,7 @@ function AudienceReportBody({
               </ul>
               <p className="mt-3 text-xs text-neutral-500">Total: {shares.total.toLocaleString("pt-BR")} sessões.</p>
               {raw.campaigns.length > 0 && (
-                <div className="mt-5 overflow-x-auto rounded-md border border-il-line">
+                <div className="relative mt-5 overflow-x-auto rounded-md border border-il-line">
                   <table className="w-full min-w-[480px] text-left text-sm">
                     <caption className="px-3 pt-3 text-left text-sm font-bold">Campanhas (sessões)</caption>
                     <thead className="text-xs uppercase tracking-wide text-neutral-600">
@@ -226,7 +226,7 @@ function AudienceReportBody({
           {raw.workshops.length === 0 ? (
             <p className="mt-4 rounded-md bg-il-paper p-4 text-sm text-neutral-600">Nenhuma atividade de workshop neste período.</p>
           ) : (
-            <div className="mt-4 overflow-x-auto rounded-md border border-il-line">
+            <div className="relative mt-4 overflow-x-auto rounded-md border border-il-line">
               <table className="w-full min-w-[620px] text-left text-sm">
                 <caption className="sr-only">Funil por workshop em sessões</caption>
                 <thead className="bg-il-paper text-xs uppercase tracking-wide text-neutral-600">
@@ -284,10 +284,10 @@ function AudienceReportBody({
   );
 }
 
-function SummaryCard({ metric }: { metric: SummaryMetric }) {
+function SummaryCard({ metric, wide = false }: { metric: SummaryMetric; wide?: boolean }) {
   const missing = metric.state === "not_measured" || metric.state === "unavailable";
   return (
-    <div className="flex min-h-[150px] flex-col rounded-lg border border-il-line bg-white p-4">
+    <div className={cn("flex min-h-[150px] flex-col rounded-lg border border-il-line bg-white p-4", wide && "col-span-2 md:col-span-1")}>
       <p className="text-sm font-bold text-il-black">{metric.label}</p>
       <p className={cn("mt-2 text-3xl font-black tracking-tight tabular-nums", missing && "text-xl text-neutral-500")}>
         {metric.state === "not_measured" ? "Sem medição" : metric.state === "unavailable" ? "Indisponível" : metric.value.toLocaleString("pt-BR")}
