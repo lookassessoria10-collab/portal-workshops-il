@@ -8,9 +8,10 @@ import type { AudiencePageType } from "@/lib/audience/classify";
 
 type AudiencePayload = {
   eventId: string;
-  type: "page_view" | "form_start";
+  type: "page_view" | "form_start" | "ad_impression";
   pageType: AudiencePageType;
   workshopId: string | null;
+  adId?: string | null;
   utmSource?: string | null;
   utmMedium?: string | null;
   utmCampaign?: string | null;
@@ -170,7 +171,7 @@ export function AudienceOptOutToggle() {
 
   if (optedOut === null) return null;
   return (
-    <div className="mt-4 flex flex-col gap-3 rounded-md border border-il-line bg-il-paper p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-white/70 p-4 ring-1 ring-white sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm text-neutral-700" aria-live="polite">
         {optedOut
           ? "Este navegador não está sendo contado na medição de audiência."
@@ -179,7 +180,7 @@ export function AudienceOptOutToggle() {
       <button
         type="button"
         onClick={toggle}
-        className="focus-ring inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-il-black bg-white px-4 text-sm font-semibold transition-colors duration-200 hover:bg-il-black hover:text-white motion-reduce:transition-none"
+        className="focus-ring inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-il-black bg-white px-5 text-sm font-semibold transition-colors duration-200 hover:bg-il-black hover:text-white motion-reduce:transition-none"
       >
         {optedOut ? "Voltar a participar" : "Não contar este navegador"}
       </button>

@@ -33,11 +33,11 @@ export default async function DashboardPage({
         <AudienceSection searchParams={params} />
       </Suspense>
 
-      <section className="surface mt-10 rounded-lg p-6">
+      <section className="lg-panel lg-sheen mt-10 rounded-[1.75rem] p-6">
         <h2 className="text-xl font-black">Próximos workshops</h2>
         <div className="mt-4 grid gap-3">
           {data.workshops.map((workshop: any) => (
-            <div key={workshop.id} className="flex flex-col justify-between gap-2 rounded-md bg-il-paper p-4 sm:flex-row">
+            <div key={workshop.id} className="flex flex-col justify-between gap-2 rounded-2xl bg-white/70 p-4 ring-1 ring-white sm:flex-row">
               <strong>{workshop.title}</strong>
               <span className="text-sm text-neutral-600">{format(new Date(workshop.startsAt), "dd/MM/yyyy HH:mm", { locale: ptBR })} · {workshop.status}</span>
             </div>

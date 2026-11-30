@@ -51,7 +51,7 @@ export function AudienceWorkshopTable({ rows, audienceMeasured }: { rows: Worksh
   }
 
   if (!rows.length) {
-    return <p className="rounded-md bg-il-paper p-4 text-sm text-neutral-600">Nenhuma atividade de workshop neste período.</p>;
+    return <p className="rounded-2xl bg-il-paper/80 p-4 text-sm text-neutral-600">Nenhuma atividade de workshop neste período.</p>;
   }
 
   return (

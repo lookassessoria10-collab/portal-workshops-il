@@ -109,7 +109,7 @@ function AudienceReportBody({
 
   return (
     <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6">
-      <div className="flex flex-col gap-3 rounded-lg border border-il-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="lg-panel lg-sheen flex flex-col gap-3 rounded-[1.75rem] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Período consultado</p>
           <p className="mt-1 text-lg font-black">
@@ -135,8 +135,8 @@ function AudienceReportBody({
       </div>
       {view.legacyConfirmedNote && <Notice tone="info">{view.legacyConfirmedNote}</Notice>}
 
-      <div className="flex items-start gap-3 rounded-lg border border-il-line bg-white p-4 sm:p-5">
-        <Trophy className="mt-0.5 h-5 w-5 shrink-0 text-il-goldDark" aria-hidden />
+      <div className="lg-panel lg-sheen flex items-center gap-4 rounded-[1.75rem] p-4 sm:p-5">
+        <span className="lg-icon h-11 w-11"><Trophy className="h-5 w-5 text-il-goldDark" aria-hidden /></span>
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Workshop mais visitado no período</p>
           {view.topWorkshop ? (
@@ -154,7 +154,7 @@ function AudienceReportBody({
 
       <AudienceTrendChart series={raw.series} grain={raw.grain} />
 
-      <section aria-labelledby="desempenho-workshop" className="rounded-lg border border-il-line bg-white p-4 sm:p-6">
+      <section aria-labelledby="desempenho-workshop" className="surface rounded-[1.75rem] p-4 sm:p-6">
         <h3 id="desempenho-workshop" className="text-lg font-black">Desempenho por workshop</h3>
         <p className="mb-4 mt-1 text-sm text-neutral-600">
           O período se refere à data da atividade (visita, inscrição ou confirmação), não à data do evento. Cada linha é independente: um visitante que abriu dois workshops aparece nos dois.
@@ -163,13 +163,13 @@ function AudienceReportBody({
       </section>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-        <section aria-labelledby="origem-trafego" className="rounded-lg border border-il-line bg-white p-4 sm:p-6">
+        <section aria-labelledby="origem-trafego" className="surface rounded-[1.75rem] p-4 sm:p-6">
           <h3 id="origem-trafego" className="text-lg font-black">Origem do tráfego</h3>
           <p className="mt-1 text-sm text-neutral-600">
             Unidade: <strong>sessões</strong>{filters.workshopId ? " que abriram este workshop" : ""}. A origem é a da entrada na sessão. Links compartilhados sem indicação aparecem como origem não identificada.
           </p>
           {!audienceMeasured ? (
-            <p className="mt-4 rounded-md bg-il-paper p-4 text-sm text-neutral-600">Sem medição de audiência no período.</p>
+            <p className="mt-4 rounded-2xl bg-il-paper/80 p-4 text-sm text-neutral-600">Sem medição de audiência no período.</p>
           ) : (
             <>
               <ul className="mt-4 grid gap-3">
@@ -217,14 +217,14 @@ function AudienceReportBody({
           )}
         </section>
 
-        <section aria-labelledby="conversao-workshop" className="rounded-lg border border-il-line bg-white p-4 sm:p-6">
+        <section aria-labelledby="conversao-workshop" className="surface rounded-[1.75rem] p-4 sm:p-6">
           <h3 id="conversao-workshop" className="text-lg font-black">Conversão por workshop</h3>
           <p className="mt-1 text-sm text-neutral-600">
             Taxa do detalhe = sessões que abriram o detalhe e concluíram a inscrição naquele workshop ÷ sessões que abriram o detalhe. Acesso direto ao formulário e
             conclusão em outra sessão ficam fora da taxa; inscrições da equipe e sem vínculo continuam no total operacional.
           </p>
           {raw.workshops.length === 0 ? (
-            <p className="mt-4 rounded-md bg-il-paper p-4 text-sm text-neutral-600">Nenhuma atividade de workshop neste período.</p>
+            <p className="mt-4 rounded-2xl bg-il-paper/80 p-4 text-sm text-neutral-600">Nenhuma atividade de workshop neste período.</p>
           ) : (
             <div className="relative mt-4 overflow-x-auto rounded-md border border-il-line">
               <table className="w-full min-w-[620px] text-left text-sm">
@@ -269,7 +269,7 @@ function AudienceReportBody({
         </section>
       </div>
 
-      <details className="rounded-lg border border-il-line bg-white p-4 text-sm sm:p-6">
+      <details className="lg-panel rounded-[1.75rem] p-4 text-sm sm:p-6">
         <summary className="focus-ring cursor-pointer rounded font-black">Como os indicadores são contados</summary>
         <ul className="mt-3 grid list-disc gap-2 pl-5 text-neutral-700">
           <li><strong>Visualizações</strong>: páginas públicas exibidas (inclui navegação interna e recarga). Robôs, prévias de links, equipe, preview e desenvolvimento ficam fora. Somáveis entre dias. Não são impressões de anúncio.</li>
@@ -287,7 +287,7 @@ function AudienceReportBody({
 function SummaryCard({ metric, wide = false }: { metric: SummaryMetric; wide?: boolean }) {
   const missing = metric.state === "not_measured" || metric.state === "unavailable";
   return (
-    <div className={cn("flex min-h-[150px] flex-col rounded-lg border border-il-line bg-white p-4", wide && "col-span-2 md:col-span-1")}>
+    <div className={cn("lg-panel lg-sheen flex min-h-[150px] flex-col rounded-[1.5rem] p-4", wide && "col-span-2 md:col-span-1")}>
       <p className="text-sm font-bold text-il-black">{metric.label}</p>
       <p className={cn("mt-2 text-3xl font-black tracking-tight tabular-nums", missing && "text-xl text-neutral-500")}>
         {metric.state === "not_measured" ? "Sem medição" : metric.state === "unavailable" ? "Indisponível" : metric.value.toLocaleString("pt-BR")}
@@ -301,7 +301,7 @@ function SummaryCard({ metric, wide = false }: { metric: SummaryMetric; wide?: b
 function Notice({ tone, children }: { tone: "info" | "warning"; children: React.ReactNode }) {
   const Icon = tone === "warning" ? AlertTriangle : Info;
   return (
-    <div role="status" className={cn("flex gap-3 rounded-md border p-3 text-sm", tone === "warning" ? "border-il-gold bg-il-cream" : "border-il-line bg-white")}>
+    <div role="status" className={cn("flex gap-3 rounded-2xl border p-3 text-sm backdrop-blur-md", tone === "warning" ? "border-il-gold/70 bg-white/80" : "border-white bg-white/65")}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <p>{children}</p>
     </div>
@@ -318,7 +318,7 @@ function Pill({ children, tone = "muted" }: { children: React.ReactNode; tone?: 
 
 function UnavailableReport() {
   return (
-    <div role="status" className="mt-4 flex gap-3 rounded-lg border border-il-line bg-white p-5">
+    <div role="status" className="lg-panel mt-4 flex gap-3 rounded-[1.75rem] p-5">
       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <div>
         <p className="font-black">Dados de audiência temporariamente indisponíveis</p>
@@ -337,10 +337,10 @@ export function AudienceSectionSkeleton() {
       <div className="mt-4 h-[76px] rounded-lg bg-white/70" />
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, index) => (
-          <div key={index} className="h-[150px] rounded-lg border border-il-line bg-white" />
+          <div key={index} className="lg-panel h-[150px] rounded-[1.5rem]" />
         ))}
       </div>
-      <div className="mt-6 h-[380px] rounded-lg border border-il-line bg-white" />
+      <div className="lg-panel mt-6 h-[380px] rounded-[1.75rem]" />
     </section>
   );
 }

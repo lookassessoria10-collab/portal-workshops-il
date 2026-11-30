@@ -22,8 +22,13 @@ const config: Config = {
       fontFamily: {
         sans: ["Arial", "Helvetica Neue", "Helvetica", "sans-serif"]
       },
+      // Cantos mais generosos, no espírito do liquid glass (afeta só a aparência).
+      borderRadius: {
+        md: "0.875rem",
+        lg: "1.375rem"
+      },
       boxShadow: {
-        panel: "0 18px 60px rgba(17, 17, 17, 0.08)"
+        panel: "0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 24px 60px -28px rgba(70, 45, 20, 0.35), 0 2px 6px -2px rgba(70, 45, 20, 0.12)"
       }
     }
   },

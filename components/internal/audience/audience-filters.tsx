@@ -53,10 +53,10 @@ export function AudienceFilters({
   }
 
   const selectClass =
-    "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 text-sm font-semibold text-il-black transition-colors duration-150 hover:border-il-black motion-reduce:transition-none";
+    "focus-ring min-h-11 w-full rounded-full border border-white bg-white/80 px-4 text-sm font-semibold text-il-black shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-colors duration-150 hover:border-il-black motion-reduce:transition-none";
 
   return (
-    <div className="glass-strip z-10 -mx-4 border-y border-il-line/70 px-4 py-3 lg:sticky lg:top-16 lg:-mx-8 lg:px-8">
+    <div className="lg-panel lg-sheen z-10 rounded-[1.75rem] p-3 sm:p-4 lg:sticky lg:top-[4.6rem]">
       <form onSubmit={applyCustom} className="grid gap-3 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_auto] md:items-end">
         <label className="grid gap-1 text-xs font-bold uppercase tracking-wide text-neutral-600">
           Período
@@ -101,7 +101,7 @@ export function AudienceFilters({
           </span>
           <a
             href={exportHref}
-            className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-il-black px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-il-graphite motion-reduce:transition-none"
+            className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-il-black px-5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors duration-150 hover:bg-il-graphite motion-reduce:transition-none"
           >
             <Download className="h-4 w-4" aria-hidden />
             Exportar resumo
@@ -119,7 +119,7 @@ export function AudienceFilters({
             </label>
             <button
               type="submit"
-              className="focus-ring inline-flex min-h-11 items-center justify-center rounded-md border border-il-black bg-white px-4 text-sm font-semibold transition-colors duration-150 hover:bg-il-black hover:text-white motion-reduce:transition-none"
+              className="focus-ring inline-flex min-h-11 items-center justify-center rounded-full border border-il-black bg-white/80 px-5 text-sm font-semibold transition-colors duration-150 hover:bg-il-black hover:text-white motion-reduce:transition-none"
             >
               Aplicar intervalo
             </button>

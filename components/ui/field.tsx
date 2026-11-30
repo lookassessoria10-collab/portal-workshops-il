@@ -27,7 +27,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
     <input
       {...props}
       className={cn(
-        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none transition-colors duration-150 hover:border-neutral-400 focus:border-il-black motion-reduce:transition-none",
+        "focus-ring min-h-11 w-full rounded-md border border-il-line/70 bg-white/90 px-3.5 py-2 text-sm shadow-[inset_0_1px_2px_rgba(17,17,17,0.05)] outline-none transition-[border-color,box-shadow,background-color] duration-150 hover:border-neutral-400 focus:border-il-goldDark focus:bg-white focus:shadow-[0_0_0_4px_rgba(201,164,106,0.25)] motion-reduce:transition-none",
         props.className
       )}
     />
@@ -39,7 +39,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       {...props}
       className={cn(
-        "focus-ring min-h-28 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none transition-colors duration-150 hover:border-neutral-400 focus:border-il-black motion-reduce:transition-none",
+        "focus-ring min-h-28 w-full rounded-md border border-il-line/70 bg-white/90 px-3.5 py-2 text-sm shadow-[inset_0_1px_2px_rgba(17,17,17,0.05)] outline-none transition-[border-color,box-shadow,background-color] duration-150 hover:border-neutral-400 focus:border-il-goldDark focus:bg-white focus:shadow-[0_0_0_4px_rgba(201,164,106,0.25)] motion-reduce:transition-none",
         props.className
       )}
     />
@@ -51,7 +51,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
     <select
       {...props}
       className={cn(
-        "focus-ring min-h-11 w-full rounded-md border border-il-line bg-white px-3 py-2 text-sm outline-none transition-colors duration-150 hover:border-neutral-400 focus:border-il-black motion-reduce:transition-none",
+        "focus-ring min-h-11 w-full rounded-md border border-il-line/70 bg-white/90 px-3.5 py-2 text-sm shadow-[inset_0_1px_2px_rgba(17,17,17,0.05)] outline-none transition-[border-color,box-shadow,background-color] duration-150 hover:border-neutral-400 focus:border-il-goldDark focus:bg-white focus:shadow-[0_0_0_4px_rgba(201,164,106,0.25)] motion-reduce:transition-none",
         props.className
       )}
     />

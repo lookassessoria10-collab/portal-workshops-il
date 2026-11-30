@@ -18,6 +18,7 @@ import {
 } from "@/lib/audience/classify";
 import { clientNetworkKey, hashAudienceValue, isAudienceIdentifier, newAudienceIdentifier } from "@/lib/audience/identity";
 import { dateInTimeZone } from "@/lib/audience/periods";
+import { recordAdEvent } from "@/lib/ads/server";
 import { hasAuthCookie, hasPrivacySignal, isExcludedBrowser, purgeAudienceTemporaryData, recordAudienceEvent } from "@/lib/audience/server";
 
 export const dynamic = "force-dynamic";
@@ -30,9 +31,11 @@ const uuidString = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 
 const eventSchema = z.object({
   eventId: uuidString,
-  type: z.enum(audienceEventTypes),
+  // ad_impression: anúncio que ficou ao menos 50% visível por 1 segundo.
+  type: z.enum([...audienceEventTypes, "ad_impression"]),
   pageType: z.enum(audiencePageTypes),
   workshopId: uuidString.nullish(),
+  adId: uuidString.nullish(),
   utmSource: z.string().max(200).nullish(),
   utmMedium: z.string().max(200).nullish(),
   utmCampaign: z.string().max(200).nullish(),
@@ -96,6 +99,21 @@ export async function POST(request: NextRequest) {
 
   const environment = getAudienceEnvironment();
   const today = dateInTimeZone(new Date());
+
+  // Exibição de anúncio: agregado próprio (adDailyStats), sem cookies nem sessão.
+  if (event.type === "ad_impression") {
+    if (event.adId) {
+      await recordAdEvent({
+        eventId: event.eventId,
+        environment,
+        adId: event.adId,
+        type: "impression",
+        rateKey: clientNetworkKey(request.headers, today)
+      });
+    }
+    return noContent();
+  }
+  const pageEventType = event.type;
   const privacySignal = hasPrivacySignal(request.headers);
   const secure = request.nextUrl.protocol === "https:";
 
@@ -114,7 +132,7 @@ export async function POST(request: NextRequest) {
   const result = await recordAudienceEvent({
     eventId: event.eventId,
     environment,
-    eventType: event.type,
+    eventType: pageEventType,
     pageType: event.pageType,
     workshopId: event.workshopId ?? null,
     sessionKey: sessionId ? hashAudienceValue("session", sessionId) : null,
