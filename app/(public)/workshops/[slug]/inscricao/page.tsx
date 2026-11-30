@@ -39,8 +39,8 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
   return (
     <PublicShell audience={{ pageType: "registration_form", workshopId: workshop.id }}>
       <main className="container-page grid gap-8 py-10 lg:grid-cols-[1fr_360px]">
-        <section className="surface rounded-lg p-6">
-          <Link href={`/workshops/${workshop.slug}`} className="text-sm font-bold text-il-black underline decoration-il-gold decoration-2 underline-offset-4">
+        <section className="lg-panel lg-sheen rounded-[1.75rem] p-5 sm:p-8">
+          <Link href={`/workshops/${workshop.slug}`} className="focus-ring inline-flex min-h-9 items-center rounded-full bg-white/70 px-4 text-sm font-bold text-il-black ring-1 ring-white transition-colors duration-200 hover:bg-white">
             Voltar aos detalhes
           </Link>
           <h1 className="mt-4 text-3xl font-black">Fazer inscrição</h1>
@@ -49,13 +49,13 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
             {registrationAvailable ? (
               <DynamicRegistrationForm audienceEnabled={isAudienceCollectionEnabled()} workshopId={workshop.id} fields={fields as never} shiftOptions={shiftOptions} />
             ) : (
-              <div className="rounded-md bg-il-cream p-5 font-semibold">
+              <div className="rounded-2xl bg-white/70 p-5 font-semibold ring-1 ring-white">
                 {upcoming ? "Vagas em breve. As inscrições ainda não foram abertas." : "Vagas encerradas para este workshop."}
               </div>
             )}
           </div>
         </section>
-        <aside className="surface self-start rounded-lg p-6">
+        <aside className="lg-panel lg-sheen self-start rounded-[1.75rem] p-6 lg:sticky lg:top-28">
           <h2 className="font-black">Importante</h2>
           <p className="mt-3 text-sm leading-6 text-neutral-600">
             Receberemos sua inscrição e geraremos um protocolo. A vaga será considerada confirmada

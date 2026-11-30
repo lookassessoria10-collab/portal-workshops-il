@@ -5,6 +5,10 @@ import type { AudiencePageType } from "@/lib/audience/classify";
 import { isAudienceCollectionEnabled } from "@/lib/audience/config";
 import { cn } from "@/lib/utils";
 
+// Altura total do cabeçalho flutuante (margem superior + pílula). A página inicial usa esse
+// valor para posicionar a foto de abertura por baixo do vidro.
+export const PUBLIC_HEADER_OFFSET = "76px";
+
 export function PublicShell({
   children,
   audience,
@@ -22,57 +26,56 @@ export function PublicShell({
   const pageType = audience?.pageType ?? "other";
   const workshopId = audience?.workshopId ?? null;
   const navLink =
-    "rounded-full px-4 py-2 transition-colors duration-200 focus-ring motion-reduce:transition-none";
+    "focus-ring inline-flex min-h-10 items-center rounded-full px-4 transition-colors duration-200 motion-reduce:transition-none";
   return (
-    <div className="min-h-screen bg-il-cream text-il-black">
+    <div className="relative isolate min-h-screen text-il-black">
+      <div aria-hidden className="lg-ambient" />
       <AudiencePageView
         key={`${pageType}:${workshopId ?? ""}`}
         enabled={audienceEnabled}
         pageType={pageType}
         workshopId={workshopId}
       />
-      <header
-        className={cn(
-          "sticky top-0 z-30 border-b no-print",
-          overlayHeader ? "glass-dark text-white" : "glass-light border-il-line/80 text-il-black"
-        )}
-      >
-        <div className="container-page flex min-h-[70px] items-center justify-between gap-4">
-          <Link href="/" className="focus-ring flex items-center gap-3 rounded-md">
+      <header className="sticky top-0 z-30 px-3 pt-3 no-print sm:px-4">
+        <div
+          className={cn(
+            "mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 rounded-full py-2 pl-3 pr-2 sm:pl-5",
+            overlayHeader ? "lg-dark lg-sheen bg-[rgba(12,12,12,0.72)]" : "lg-panel lg-sheen"
+          )}
+        >
+          <Link href="/" className="focus-ring flex min-w-0 items-center gap-3 rounded-full">
             <Image
               src={overlayHeader ? "/il-logo-white.png" : "/il-logo-black.png"}
               alt="IL Distribuidora"
               width={454}
               height={566}
               priority
-              className="h-10 w-auto sm:h-11"
+              className="h-9 w-auto sm:h-10"
             />
-            <span className="whitespace-nowrap text-base font-black uppercase tracking-tight sm:text-2xl">IL Distribuidora</span>
+            <span className="truncate text-base font-black uppercase tracking-tight sm:text-xl">IL Distribuidora</span>
           </Link>
-          <nav aria-label="Principal" className="flex items-center gap-1 text-sm font-semibold sm:text-base">
+          <nav aria-label="Principal" className="flex shrink-0 items-center gap-1 text-sm font-semibold">
+            <Link href="/#como-funciona" className={cn(navLink, "hidden md:inline-flex", overlayHeader ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-il-graphite hover:bg-white/70")}>
+              Como funciona
+            </Link>
+            <Link href="/politica-de-privacidade" className={cn(navLink, "hidden md:inline-flex", overlayHeader ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-il-graphite hover:bg-white/70")}>
+              Contato
+            </Link>
             <Link
               href="/#workshops"
               className={cn(
                 navLink,
-                overlayHeader
-                  ? "bg-white/10 text-il-gold ring-1 ring-il-gold/60 hover:bg-white/20"
-                  : "bg-il-cream text-il-goldDark ring-1 ring-il-gold hover:bg-il-gold/25"
+                "bg-il-gold text-il-black shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] hover:bg-[#d4b27c]"
               )}
             >
               Workshops
-            </Link>
-            <Link href="/#como-funciona" className={cn(navLink, "hidden md:inline-flex", overlayHeader ? "hover:bg-white/10" : "hover:bg-il-mist")}>
-              Como funciona
-            </Link>
-            <Link href="/politica-de-privacidade" className={cn(navLink, "hidden md:inline-flex", overlayHeader ? "hover:bg-white/10" : "hover:bg-il-mist")}>
-              Contato
             </Link>
           </nav>
         </div>
       </header>
       {children}
-      <footer className={cn("mt-16 border-t border-il-line bg-il-black text-white", reserveBottomBar && "pb-24 lg:pb-0")}>
-        <div className="container-page grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <footer className={cn("mt-20 rounded-t-[2rem] bg-il-black text-white", reserveBottomBar && "pb-24 lg:pb-0")}>
+        <div className="container-page grid gap-8 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="mb-4 flex items-center gap-4">
               <Image
@@ -80,24 +83,24 @@ export function PublicShell({
                 alt="IL Distribuidora"
                 width={454}
                 height={566}
-                className="h-20 w-auto"
+                className="h-16 w-auto"
               />
               <strong className="text-lg uppercase tracking-wide">IL Distribuidora</strong>
             </div>
-            <p className="max-w-xl text-sm text-neutral-300">
+            <p className="max-w-xl text-sm leading-6 text-neutral-300">
               Portal oficial para divulgação, inscrições e acompanhamento de workshops. A vaga é
               confirmada somente após contato da equipe pelo WhatsApp informado.
             </p>
           </div>
-          <div className="text-sm">
+          <div className="lg-dark rounded-lg p-5 text-sm">
             <strong>Canais oficiais</strong>
             <p className="mt-2 text-neutral-300">Atendimento por unidade e WhatsApp conforme cadastro interno.</p>
           </div>
-          <div className="text-sm">
+          <div className="lg-dark rounded-lg p-5 text-sm">
             <strong>Links</strong>
             <div className="mt-2 grid gap-2 text-neutral-300">
-              <Link href="/#workshops">Workshops</Link>
-              <Link href="/politica-de-privacidade">Política de privacidade</Link>
+              <Link href="/#workshops" className="focus-ring rounded hover:text-il-gold">Workshops</Link>
+              <Link href="/politica-de-privacidade" className="focus-ring rounded hover:text-il-gold">Política de privacidade</Link>
             </div>
           </div>
         </div>

@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <PublicShell audience={{ pageType: "privacy" }}>
       <main className="container-page max-w-4xl py-12">
         <h1 className="text-3xl font-black">Política de privacidade</h1>
-        <div className="prose prose-neutral mt-6 max-w-none rounded-lg border border-il-line bg-white p-6">
+        <div className="lg-panel-strong prose prose-neutral mt-6 grid max-w-none gap-3 rounded-[1.75rem] p-6 leading-7 sm:p-8">
           <p>
             A IL Distribuidora utiliza os dados informados nos formulários de workshops para registrar
             inscrições, confirmar participação pelo WhatsApp, organizar presença e manter histórico
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
             direcionadas aos canais oficiais cadastrados pela IL.
           </p>
         </div>
-        <section className="mt-6 rounded-lg border border-il-line bg-white p-6" aria-labelledby="medicao-audiencia">
+        <section className="lg-panel-strong mt-6 rounded-[1.75rem] p-6 sm:p-8" aria-labelledby="medicao-audiencia">
           <h2 id="medicao-audiencia" className="text-xl font-black">Medição de audiência do portal</h2>
           <div className="mt-3 grid gap-3 text-sm leading-6 text-neutral-700">
             <p>

@@ -54,7 +54,7 @@ export function DynamicRegistrationForm({
       <input type="hidden" name="workshopId" value={workshopId} />
       <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
       {state.message && (
-        <div role="alert" className="rounded-md border border-il-gold bg-il-cream p-4 text-sm font-semibold text-il-black">
+        <div role="alert" className="rounded-2xl border border-il-gold/70 bg-white/85 p-4 text-sm font-semibold text-il-black shadow-[0_8px_24px_-16px_rgba(138,99,61,0.6)]">
           {state.message}
         </div>
       )}
@@ -105,14 +105,14 @@ export function DynamicRegistrationForm({
       </div>
 
       {fields.length > 0 && (
-        <div className="grid gap-4 border-t border-il-line pt-5">
+        <div className="grid gap-4 border-t border-white/80 pt-5">
           {fields.map((field) => (
             <DynamicFieldInput key={field.id} field={field} />
           ))}
         </div>
       )}
 
-      <div className="grid gap-3 rounded-md bg-il-cream p-4 text-sm">
+      <div className="grid gap-3 rounded-2xl bg-white/60 p-4 text-sm ring-1 ring-white">
         <label className="flex gap-3 font-semibold">
           <input type="checkbox" name="privacyAccepted" required />
           <span>Li e aceito a política de privacidade e entendo a finalidade da coleta dos dados.</span>
@@ -125,13 +125,13 @@ export function DynamicRegistrationForm({
 
       {state.message && !pending && (
         // Repete o aviso perto do botão (o anúncio para leitores de tela é o do topo).
-        <p aria-hidden className="rounded-md border border-il-gold bg-il-cream p-3 text-sm font-semibold">
+        <p aria-hidden className="rounded-2xl border border-il-gold/70 bg-white/85 p-3 text-sm font-semibold">
           {state.message}
         </p>
       )}
       {/* aria-disabled (em vez de disabled) mantém o foco no botão durante o envio; a largura
           mínima e o texto sobreposto evitam que o botão mude de tamanho. */}
-      <Button type="submit" aria-disabled={pending} className="relative min-w-[12rem]">
+      <Button type="submit" variant="gold" aria-disabled={pending} className="relative min-h-12 min-w-[12rem] text-base">
         <span className={pending ? "invisible" : undefined}>Enviar inscrição</span>
         {pending && (
           <span className="absolute inset-0 inline-flex items-center justify-center gap-2">
@@ -176,7 +176,7 @@ function DynamicFieldInput({ field }: { field: DynamicField }) {
   }
   if (field.fieldType === "checkbox") {
     return (
-      <label className="flex gap-3 rounded-md border border-il-line bg-white p-4 text-sm font-semibold">
+      <label className="flex gap-3 rounded-2xl border border-white bg-white/80 p-4 text-sm font-semibold">
         <input type="checkbox" name={name} required={field.isRequired} />
         <span>{field.label}</span>
       </label>

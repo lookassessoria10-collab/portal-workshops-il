@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { loginAction, recoverPasswordAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -14,13 +15,15 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   return (
-    <main className="grid min-h-screen place-items-center bg-il-paper p-4">
-      <section className="surface w-full max-w-md rounded-lg p-6">
+    <main className="relative isolate grid min-h-screen place-items-center p-4">
+      <div aria-hidden className="lg-ambient" />
+      <section className="lg-panel lg-sheen w-full max-w-md rounded-[2rem] p-6 sm:p-8">
         <div className="mb-6 flex items-center gap-3 font-black">
+          <Image src="/il-logo-black.png" alt="" width={454} height={566} priority className="h-10 w-auto" />
           <span className="text-xl uppercase">IL Distribuidora</span>
         </div>
-        {params.erro && <div className="mb-4 rounded-md bg-il-mist p-3 text-sm font-semibold text-il-black">{params.erro}</div>}
-        {params.aviso && <div className="mb-4 rounded-md bg-il-mist p-3 text-sm font-semibold text-il-black">{params.aviso}</div>}
+        {params.erro && <div className="mb-4 rounded-2xl bg-white/80 p-3 text-sm font-semibold text-il-black ring-1 ring-white">{params.erro}</div>}
+        {params.aviso && <div className="mb-4 rounded-2xl bg-white/80 p-3 text-sm font-semibold text-il-black ring-1 ring-white">{params.aviso}</div>}
         <form action={loginAction} className="grid gap-4">
           <input type="hidden" name="next" value={params.next ?? "/painel"} />
           <Field label="E-mail">
@@ -31,7 +34,7 @@ export default async function LoginPage({
           </Field>
           <Button type="submit">Entrar</Button>
         </form>
-        <form action={recoverPasswordAction} className="mt-6 border-t border-il-line pt-5">
+        <form action={recoverPasswordAction} className="mt-6 border-t border-white/80 pt-5">
           <p className="mb-3 text-sm text-neutral-600">Informe o e-mail acima para receber recuperação de senha.</p>
           <Field label="E-mail de recuperação">
             <Input name="email" type="email" required />

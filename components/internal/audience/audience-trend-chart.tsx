@@ -80,7 +80,7 @@ export function AudienceTrendChart({ series, grain, unavailable = false }: { ser
   const allMissing = option.audience && rows.every((row) => row.value === null);
 
   return (
-    <section aria-labelledby={headingId} className="rounded-lg border border-il-line bg-white p-4 sm:p-6">
+    <section aria-labelledby={headingId} className="surface rounded-[1.75rem] p-4 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 id={headingId} className="text-lg font-black">
@@ -94,14 +94,14 @@ export function AudienceTrendChart({ series, grain, unavailable = false }: { ser
                 : "Dados do cadastro de inscrições e do histórico de situação."}
           </p>
         </div>
-        <div role="group" aria-label="Métrica exibida no gráfico" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Métrica exibida no gráfico" className="flex flex-wrap gap-1 rounded-[1.25rem] bg-il-paper/90 p-1 ring-1 ring-il-line/60">
           {metricOptions.map((item) => (
             <button
               key={item.key}
               type="button"
               aria-pressed={metric === item.key}
               onClick={() => setMetric(item.key)}
-              className="focus-ring min-h-9 rounded-full border px-3 text-xs font-bold transition-colors duration-150 motion-reduce:transition-none aria-pressed:border-il-black aria-pressed:bg-il-black aria-pressed:text-white border-il-line bg-white text-il-black hover:border-il-black"
+              className="focus-ring min-h-9 rounded-full border px-3 text-xs font-bold transition-colors duration-150 motion-reduce:transition-none aria-pressed:border-il-black aria-pressed:bg-il-black aria-pressed:text-white border-transparent bg-transparent text-il-black hover:bg-white"
             >
               {item.label}
             </button>
@@ -201,7 +201,7 @@ function ChartTooltip({
   if (!active || !payload?.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="rounded-md border border-il-line bg-white px-3 py-2 text-sm shadow-panel">
+    <div className="lg-panel-strong rounded-2xl px-3 py-2 text-sm">
       <p className="font-bold">{row.range}</p>
       <p className="mt-1 tabular-nums">
         {metricLabel}: <strong>{row.value === null ? "Sem medição" : row.value.toLocaleString("pt-BR")}</strong>

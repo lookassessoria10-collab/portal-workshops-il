@@ -4,8 +4,16 @@
 
 :root {
   color-scheme: light;
-  --background: #fbfaf8;
+  --background: #f4efe7;
   --foreground: #111111;
+  /* Liquid glass da IL: preto, branco e dourado sobre um fundo creme com luz quente. */
+  --lg-blur: 22px;
+  --lg-light-bg: rgba(255, 255, 255, 0.58);
+  --lg-light-strong: rgba(255, 255, 255, 0.84);
+  --lg-dark-bg: rgba(16, 16, 16, 0.46);
+  --lg-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 -1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 24px 60px -28px rgba(70, 45, 20, 0.35), 0 2px 6px -2px rgba(70, 45, 20, 0.12);
+  --lg-shadow-dark: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -43,48 +51,153 @@ textarea {
   @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
 }
 
-.surface {
-  @apply border border-il-line bg-white shadow-panel;
-}
-
 .status-dot {
   @apply inline-flex h-2.5 w-2.5 rounded-full;
 }
 
-/* Vidro (liquid glass) usado só em navegação e faixas de filtro. Superfícies de leitura
-   (gráficos, tabelas, formulários, menus) continuam sólidas. O desfoque nunca é animado. */
-.glass-dark {
-  background-color: rgba(17, 17, 17, 0.58);
-  -webkit-backdrop-filter: blur(16px) saturate(1.35);
-  backdrop-filter: blur(16px) saturate(1.35);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 30px rgba(0, 0, 0, 0.18);
+@layer components {
+  /* Superfície de leitura usada em todo o painel: quase sólida, com borda clara e sombra suave.
+     Tabelas, gráficos, formulários e menus continuam legíveis sobre qualquer fundo. */
+  .surface {
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.92);
+    box-shadow: var(--lg-shadow);
+  }
+
+  /* Fundo ambiente: luz dourada difusa, sem animação e sem filtros (custo baixo). */
+  .lg-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(58rem 38rem at 88% -8%, rgba(201, 164, 106, 0.42), transparent 62%),
+      radial-gradient(42rem 32rem at -12% 28%, rgba(138, 99, 61, 0.2), transparent 62%),
+      radial-gradient(40rem 30rem at 62% 96%, rgba(201, 164, 106, 0.28), transparent 62%),
+      linear-gradient(118deg, transparent 38%, rgba(255, 255, 255, 0.45) 50%, transparent 62%),
+      linear-gradient(180deg, #f7f2ea 0%, #efe7dc 100%);
+  }
+
+  .lg-ambient-dark {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(50rem 34rem at 90% -10%, rgba(201, 164, 106, 0.18), transparent 60%),
+      radial-gradient(40rem 30rem at -10% 40%, rgba(255, 255, 255, 0.06), transparent 60%),
+      #0d0d0d;
+  }
+
+  /* Painéis de vidro. A borda luminosa é um pseudo-elemento com máscara (1px), como o reflexo
+     da referência; as utilidades do Tailwind continuam podendo trocar posição e cantos. */
+  .lg-panel,
+  .lg-panel-strong,
+  .lg-dark {
+    position: relative;
+    isolation: isolate;
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(1.6);
+    backdrop-filter: blur(var(--lg-blur)) saturate(1.6);
+  }
+
+  .lg-panel {
+    background-color: var(--lg-light-bg);
+    box-shadow: var(--lg-shadow);
+  }
+
+  .lg-panel-strong {
+    background-color: var(--lg-light-strong);
+    box-shadow: var(--lg-shadow);
+  }
+
+  .lg-dark {
+    background-color: var(--lg-dark-bg);
+    color: #ffffff;
+    box-shadow: var(--lg-shadow-dark);
+  }
+
+  .lg-panel::before,
+  .lg-panel-strong::before,
+  .lg-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.35) 34%, rgba(255, 255, 255, 0.08) 58%, rgba(255, 255, 255, 0.7));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .lg-dark::before {
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 36%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.3));
+  }
+
+  /* Destaque interno (o "líquido" iluminado no topo do vidro). */
+  .lg-sheen {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 46%);
+  }
+
+  .lg-dark.lg-sheen {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 46%);
+  }
+
+  /* Ícone em círculo de vidro, como os widgets da referência. */
+  .lg-icon {
+    @apply inline-grid shrink-0 place-items-center rounded-full;
+    background-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 6px 16px -8px rgba(70, 45, 20, 0.35);
+  }
+
+  .lg-dark .lg-icon,
+  .lg-icon-dark {
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+  }
+
+  /* Vidro das barras de navegação (mantido por compatibilidade com o restante do código). */
+  .glass-dark {
+    background-color: rgba(17, 17, 17, 0.5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: var(--lg-shadow-dark);
+  }
+
+  .glass-light {
+    background-color: rgba(255, 255, 255, 0.66);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow: var(--lg-shadow);
+  }
+
+  .glass-strip {
+    background-color: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: var(--lg-shadow);
+  }
 }
 
-.glass-light {
-  background-color: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 8px 24px rgba(17, 17, 17, 0.06);
-}
-
-.glass-strip {
-  background-color: rgba(251, 250, 248, 0.8);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-}
-
-/* Fundo de apoio quando o desfoque não existe ou a pessoa prefere menos transparência. */
+/* Fundo de apoio sólido quando o desfoque não existe ou a pessoa prefere menos transparência. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-dark { background-color: #111111; }
-  .glass-light { background-color: #ffffff; }
-  .glass-strip { background-color: #fbfaf8; }
+  .lg-panel, .glass-light, .glass-strip { background-color: #fbf8f3; }
+  .lg-panel-strong { background-color: #ffffff; }
+  .lg-dark, .glass-dark { background-color: #161616; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-dark { background-color: #111111; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass-light { background-color: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass-strip { background-color: #fbfaf8; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lg-panel, .lg-panel-strong, .lg-dark, .glass-dark, .glass-light, .glass-strip {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .lg-panel, .glass-light, .glass-strip { background-color: #fbf8f3; }
+  .lg-panel-strong { background-color: #ffffff; }
+  .lg-dark, .glass-dark { background-color: #161616; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -100,4 +213,5 @@ textarea {
   .no-print {
     display: none !important;
   }
+  .lg-ambient, .lg-ambient-dark { display: none; }
 }
