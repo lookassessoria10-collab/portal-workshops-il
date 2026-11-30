@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AudiencePageType } from "@/lib/audience/classify";
 
 // Coleta discreta da audiência pública. Tudo aqui é "dispare e esqueça": falhas, bloqueadores
@@ -148,12 +148,13 @@ export function useFormStartTracking(enabled: boolean, workshopId: string) {
   }, [enabled, workshopId]);
 }
 
-export function AudienceOptOutToggle() {
-  const [optedOut, setOptedOut] = useState<boolean | null>(null);
+const noSubscription = () => () => undefined;
 
-  useEffect(() => {
-    setOptedOut(isOptedOut());
-  }, []);
+export function AudienceOptOutToggle() {
+  // Lê o cookie só no navegador (no servidor fica nulo e o botão não é exibido).
+  const cookieOptedOut = useSyncExternalStore<boolean | null>(noSubscription, isOptedOut, () => null);
+  const [override, setOptedOut] = useState<boolean | null>(null);
+  const optedOut = override ?? cookieOptedOut;
 
   function toggle() {
     const next = !optedOut;
