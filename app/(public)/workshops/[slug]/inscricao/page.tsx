@@ -37,7 +37,10 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
     : [];
 
   return (
-    <PublicShell audience={{ pageType: "registration_form", workshopId: workshop.id }}>
+    <PublicShell
+      audience={{ pageType: "registration_form", workshopId: workshop.id }}
+      exitContext={{ workshopTitle: workshop.title, workshopDate: "", registerHref: null, onRegistrationForm: true }}
+    >
       <main className="container-page grid gap-8 py-10 lg:grid-cols-[1fr_360px]">
         <section className="lg-panel lg-sheen rounded-[1.75rem] p-5 sm:p-8">
           <Link href={`/workshops/${workshop.slug}`} className="focus-ring inline-flex min-h-9 items-center rounded-full bg-white/70 px-4 text-sm font-bold text-il-black ring-1 ring-white transition-colors duration-200 hover:bg-white">
@@ -47,7 +50,7 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
           <p className="mt-2 text-neutral-600">{workshop.title}</p>
           <div className="mt-6">
             {registrationAvailable ? (
-              <DynamicRegistrationForm audienceEnabled={isAudienceCollectionEnabled()} workshopId={workshop.id} fields={fields as never} shiftOptions={shiftOptions} />
+              <DynamicRegistrationForm audienceEnabled={isAudienceCollectionEnabled()} workshopId={workshop.id} workshopTitle={workshop.title} workshopSlug={workshop.slug} fields={fields as never} shiftOptions={shiftOptions} />
             ) : (
               <div className="rounded-2xl bg-white/70 p-5 font-semibold ring-1 ring-white">
                 {upcoming ? "Vagas em breve. As inscrições ainda não foram abertas." : "Vagas encerradas para este workshop."}

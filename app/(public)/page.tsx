@@ -3,8 +3,13 @@ import { after } from "next/server";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ArrowDown, CalendarDays, CheckCircle2, MessageCircle, Search, Sparkles, UserRound } from "lucide-react";
+import { AdStrip, SponsoredFeedCard } from "@/components/public/ads/ad-units";
+import { HeroCarousel } from "@/components/public/ads/hero-carousel";
 import { PUBLIC_HEADER_OFFSET, PublicShell } from "@/components/public/public-shell";
 import { WorkshopCard } from "@/components/public/workshop-card";
+import { feedAdPosition } from "@/lib/ads/placements";
+import { getPageAds } from "@/lib/ads/server";
+import { isAudienceCollectionEnabled } from "@/lib/audience/config";
 import { closeCoverageIfCollectionDisabled } from "@/lib/audience/server";
 import { hasReachedRegistrationLimit, isRegistrationOpen } from "@/lib/domain/workshop";
 import { getPublicWorkshops } from "@/lib/supabase/queries";
@@ -14,12 +19,17 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   after(() => closeCoverageIfCollectionDisabled());
-  let workshops: PublicWorkshop[] = [];
-  try {
-    workshops = await getPublicWorkshops();
-  } catch {
-    workshops = [];
-  }
+  // Anúncios e workshops em paralelo; sem anúncios (ou sem a migração 006) a página segue igual.
+  const [workshopsResult, pageAds] = await Promise.all([
+    getPublicWorkshops().catch(() => [] as PublicWorkshop[]),
+    getPageAds(["home_hero", "home_feed", "home_strip"])
+  ]);
+  const workshops: PublicWorkshop[] = workshopsResult;
+  const audienceEnabled = isAudienceCollectionEnabled();
+  const heroAds = pageAds.home_hero ?? [];
+  const feedAd = pageAds.home_feed?.[0] ?? null;
+  const stripAd = pageAds.home_strip?.[0] ?? null;
+  const feedPosition = feedAdPosition(workshops.length);
 
   // Resumo exibido nos widgets da abertura, calculado com os mesmos dados da lista.
   const now = new Date();
@@ -38,10 +48,14 @@ export default async function HomePage() {
   return (
     <PublicShell audience={{ pageType: "home" }} overlayHeader>
       <main>
-        <section
+        <HeroCarousel
           className="relative overflow-hidden rounded-b-[2rem] bg-il-black text-white"
-          style={{ marginTop: `-${PUBLIC_HEADER_OFFSET}`, paddingTop: PUBLIC_HEADER_OFFSET }}
-        >
+          style={{ marginTop: `-${PUBLIC_HEADER_OFFSET}` }}
+          ads={heroAds}
+          enabled={audienceEnabled}
+          headerOffset={PUBLIC_HEADER_OFFSET}
+          institutional={
+          <div style={{ paddingTop: PUBLIC_HEADER_OFFSET }}>
           <Image src="/hero-workshops-il.png" alt="" fill priority className="object-cover object-center" sizes="100vw" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,#111_0%,rgba(17,17,17,0.9)_28%,rgba(17,17,17,0.5)_62%,rgba(17,17,17,0.25)_100%)]" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/50 to-transparent" />
@@ -123,7 +137,9 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-        </section>
+          </div>
+          }
+        />
 
         <section id="workshops" className="container-page scroll-mt-28 py-14">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
@@ -139,7 +155,11 @@ export default async function HomePage() {
           </div>
           {workshops.length ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {workshops.map((workshop) => (
+              {workshops.slice(0, feedPosition).map((workshop) => (
+                <WorkshopCard key={workshop.id} workshop={workshop} />
+              ))}
+              {feedAd && <SponsoredFeedCard ad={feedAd} enabled={audienceEnabled} pageType="home" />}
+              {workshops.slice(feedPosition).map((workshop) => (
                 <WorkshopCard key={workshop.id} workshop={workshop} />
               ))}
             </div>
@@ -180,6 +200,12 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {stripAd && (
+          <div className="container-page pt-10">
+            <AdStrip ad={stripAd} enabled={audienceEnabled} pageType="home" />
+          </div>
+        )}
 
         <section className="container-page py-10">
           <h2 className="text-2xl font-black">Perguntas frequentes</h2>

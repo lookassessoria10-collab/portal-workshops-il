@@ -1,11 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { submitPublicRegistration, type PublicRegistrationState } from "@/app/actions/public-registration";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { useFormStartTracking } from "@/components/public/audience-tracker";
+import { markFormStarted } from "@/components/public/exit-intent";
 
 type DynamicField = {
   id: string;
@@ -20,17 +21,47 @@ type DynamicField = {
 export function DynamicRegistrationForm({
   audienceEnabled = false,
   workshopId,
+  workshopTitle,
+  workshopSlug,
   fields,
   shiftOptions = []
 }: {
   audienceEnabled?: boolean;
   workshopId: string;
+  workshopTitle?: string;
+  workshopSlug?: string;
   fields: DynamicField[];
   shiftOptions?: string[];
 }) {
   const [state, action, pending] = useActionState<PublicRegistrationState, FormData>(submitPublicRegistration, {});
   // Primeira interação efetiva (digitar ou escolher). Só abrir a página não conta.
   const trackFormStart = useFormStartTracking(audienceEnabled, workshopId);
+  const [dirty, setDirty] = useState(false);
+  const submitting = useRef(false);
+
+  function handleFirstInteraction() {
+    trackFormStart();
+    if (dirty) return;
+    setDirty(true);
+    if (workshopTitle && workshopSlug) markFormStarted({ workshopTitle, href: `/workshops/${workshopSlug}/inscricao` });
+  }
+
+  // Com dados digitados e ainda não enviados, o navegador pergunta antes de fechar ou recarregar
+  // (mensagem padrão do navegador; não é possível personalizar o texto).
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (submitting.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (!pending) submitting.current = false;
+  }, [pending]);
 
   // Envio pelo onSubmit: com <form action> o React 19 limpa todos os campos ao terminar,
   // inclusive quando o servidor devolve um erro, e o aluno perderia o que digitou.
@@ -38,6 +69,7 @@ export function DynamicRegistrationForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    submitting.current = true;
     const formData = new FormData(event.currentTarget);
     startTransition(() => action(formData));
   }
@@ -46,8 +78,8 @@ export function DynamicRegistrationForm({
     <form
       action={action}
       onSubmit={handleSubmit}
-      onInput={trackFormStart}
-      onChange={trackFormStart}
+      onInput={handleFirstInteraction}
+      onChange={handleFirstInteraction}
       aria-busy={pending}
       className="grid gap-5"
     >

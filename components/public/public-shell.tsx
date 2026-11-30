@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AudiencePageView } from "@/components/public/audience-tracker";
+import { ExitIntent, type ExitContext } from "@/components/public/exit-intent";
 import type { AudiencePageType } from "@/lib/audience/classify";
 import { isAudienceCollectionEnabled } from "@/lib/audience/config";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,8 @@ export function PublicShell({
   children,
   audience,
   overlayHeader = false,
-  reserveBottomBar = false
+  reserveBottomBar = false,
+  exitContext
 }: {
   children: React.ReactNode;
   audience?: { pageType: AudiencePageType; workshopId?: string | null };
@@ -21,6 +23,8 @@ export function PublicShell({
   overlayHeader?: boolean;
   // Reserva espaço no rodapé para a barra fixa de inscrição no celular.
   reserveBottomBar?: boolean;
+  // Contexto da despedida ("já garantiu sua vaga?") na página de um workshop.
+  exitContext?: ExitContext;
 }) {
   const audienceEnabled = isAudienceCollectionEnabled();
   const pageType = audience?.pageType ?? "other";
@@ -36,6 +40,7 @@ export function PublicShell({
         pageType={pageType}
         workshopId={workshopId}
       />
+      <ExitIntent context={exitContext} />
       <header className="sticky top-0 z-30 px-3 pt-3 no-print sm:px-4">
         <div
           className={cn(

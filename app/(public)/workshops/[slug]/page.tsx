@@ -7,6 +7,9 @@ import { ptBR } from "date-fns/locale";
 import { PublicShell } from "@/components/public/public-shell";
 import { StatusBadge } from "@/components/public/status-badge";
 import { LinkButton, buttonClassName } from "@/components/ui/button";
+import { AdSquare } from "@/components/public/ads/ad-units";
+import { getPageAds } from "@/lib/ads/server";
+import { isAudienceCollectionEnabled } from "@/lib/audience/config";
 import { getPublicWorkshopBySlug } from "@/lib/supabase/queries";
 import {
   hasReachedRegistrationLimit,
@@ -58,10 +61,18 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
     waitlistEnabled: workshop.waitlistEnabled
   });
   const duration = intervalToDuration({ start: new Date(workshop.startsAt), end: new Date(workshop.endsAt) });
+  // Destaque da página: anúncio direcionado a este workshop tem prioridade sobre os gerais.
+  const sidebarAd = (await getPageAds(["workshop_sidebar"], { workshopId: workshop.id })).workshop_sidebar?.[0] ?? null;
   const share = `https://wa.me/?text=${encodeURIComponent(`Conheça o workshop ${workshop.title}: ${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/workshops/${workshop.slug}`)}`;
 
   return (
-    <PublicShell audience={{ pageType: "workshop_detail", workshopId: workshop.id }} reserveBottomBar={registrationAvailable}>
+    <PublicShell audience={{ pageType: "workshop_detail", workshopId: workshop.id }} reserveBottomBar={registrationAvailable}
+      exitContext={{
+        workshopTitle: workshop.title,
+        workshopDate: format(new Date(workshop.startsAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR }),
+        registerHref: registrationAvailable ? `/workshops/${workshop.slug}/inscricao` : null
+      }}
+    >
       <main className="container-page py-10">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <article className="grid gap-8">
@@ -153,6 +164,11 @@ export default async function WorkshopDetailsPage({ params }: { params: Promise<
                 O envio do formulário não representa confirmação automática da vaga.
               </p>
             </div>
+            {sidebarAd && (
+              <div className="mt-5">
+                <AdSquare ad={sidebarAd} enabled={isAudienceCollectionEnabled()} pageType="workshop_detail" />
+              </div>
+            )}
           </aside>
         </div>
         {registrationAvailable && (

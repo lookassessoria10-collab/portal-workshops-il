@@ -10,7 +10,8 @@ export type Permission =
   | "exportRegistrations"
   | "viewAuditLogs"
   | "anonymizeRegistrations"
-  | "readReports";
+  | "readReports"
+  | "manageAds";
 
 const rolePermissions: Record<Role, Permission[]> = {
   admin: [
@@ -23,7 +24,8 @@ const rolePermissions: Record<Role, Permission[]> = {
     "exportRegistrations",
     "viewAuditLogs",
     "anonymizeRegistrations",
-    "readReports"
+    "readReports",
+    "manageAds"
   ],
   editor: [
     "manageWorkshops",
@@ -31,7 +33,8 @@ const rolePermissions: Record<Role, Permission[]> = {
     "manageRegistrations",
     "openWhatsapp",
     "exportRegistrations",
-    "readReports"
+    "readReports",
+    "manageAds"
   ],
   support: ["manageRegistrations", "openWhatsapp", "exportRegistrations", "readReports"],
   readOnly: ["readReports"]

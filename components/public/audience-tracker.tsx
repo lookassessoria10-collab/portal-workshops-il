@@ -8,9 +8,10 @@ import type { AudiencePageType } from "@/lib/audience/classify";
 
 type AudiencePayload = {
   eventId: string;
-  type: "page_view" | "form_start";
+  type: "page_view" | "form_start" | "ad_impression";
   pageType: AudiencePageType;
   workshopId: string | null;
+  adId?: string | null;
   utmSource?: string | null;
   utmMedium?: string | null;
   utmCampaign?: string | null;

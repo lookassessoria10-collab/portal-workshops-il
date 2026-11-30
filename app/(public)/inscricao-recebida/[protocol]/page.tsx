@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { AdStrip } from "@/components/public/ads/ad-units";
+import { RegistrationRemembered } from "@/components/public/exit-intent";
 import { PublicShell } from "@/components/public/public-shell";
+import { getPageAds } from "@/lib/ads/server";
+import { isAudienceCollectionEnabled } from "@/lib/audience/config";
 import { LinkButton } from "@/components/ui/button";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -11,6 +15,7 @@ export const metadata = {
 
 export default async function RegistrationSuccessPage({ params }: { params: Promise<{ protocol: string }> }) {
   const { protocol } = await params;
+  const successAd = (await getPageAds(["success_page"])).success_page?.[0] ?? null;
   let registration: any = null;
   try {
     const supabase = createSupabaseAdminClient();
@@ -53,6 +58,12 @@ export default async function RegistrationSuccessPage({ params }: { params: Prom
             Você pode adicionar a data ao calendário, mas a participação depende da confirmação da equipe.
           </p>
         </section>
+        {successAd && (
+          <div className="mt-8 w-full max-w-4xl">
+            <AdStrip ad={successAd} enabled={isAudienceCollectionEnabled()} pageType="registration_success" />
+          </div>
+        )}
+        <RegistrationRemembered />
       </main>
     </PublicShell>
   );

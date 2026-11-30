@@ -47,7 +47,7 @@ Use a publishable key do Supabase também em `NEXT_PUBLIC_SUPABASE_ANON_KEY` se 
 ## Supabase
 
 1. Crie um projeto no Supabase.
-2. Aplique as migrações de `supabase/migrations/` em ordem (001 a 005). Em um banco já em uso, aplique
+2. Aplique as migrações de `supabase/migrations/` em ordem (001 a 006). Em um banco já em uso, aplique
    apenas as que faltam, depois de confirmar o backup (ver `docs/audiencia-do-portal.md`).
 3. Aplique `supabase/storage.sql`.
 4. Opcionalmente aplique `supabase/seed.sql` para dados mínimos de desenvolvimento.
