@@ -342,6 +342,74 @@ const branchingDecision = define({
   branchOptions: (props) => optionIds(props)
 });
 
+
+const layeredImage = define({
+  type: "layeredImage",
+  label: "Exploração por camadas",
+  schemaVersion: 1,
+  interactive: false,
+  propsSchema: z
+    .object({
+      title: optionalText(160),
+      base: imageRefSchema,
+      // Camadas sobrepostas à base (imagens do mesmo tamanho, com transparência).
+      layers: z
+        .array(z.object({ id, label: shortText(80), description: optionalText(800), image: imageRefSchema, visibleByDefault: z.boolean().default(false) }).strict())
+        .min(1)
+        .max(8)
+        .refine(uniqueIds, "Identificadores repetidos."),
+      caption: optionalText(600)
+    })
+    .strict()
+});
+
+const animation = define({
+  type: "animation",
+  label: "Animação",
+  schemaVersion: 1,
+  interactive: false,
+  propsSchema: z
+    .object({
+      title: optionalText(160),
+      // Sequência de quadros controlada pelo aluno (sem código arbitrário).
+      frames: z.array(z.object({ id, image: imageRefSchema, caption: optionalText(300) }).strict()).min(2).max(24).refine(uniqueIds, "Identificadores repetidos."),
+      frameDurationMs: z.number().int().min(150).max(5000).default(700),
+      caption: optionalText(600)
+    })
+    .strict()
+});
+
+// Identificação visual: o aluno clica na imagem; as áreas corretas ficam no gabarito.
+const target = z.object({ id, x: z.number().min(0).max(1), y: z.number().min(0).max(1), radius: z.number().min(0.02).max(0.5) }).strict();
+const visualIdentification = define({
+  type: "visualIdentification",
+  label: "Identificação visual",
+  schemaVersion: 1,
+  interactive: true,
+  propsSchema: z.object({ prompt: longText(1000), image: imageRefSchema, allowRetry: z.boolean().default(true) }).strict(),
+  secretSchema: z
+    .object({
+      targets: z.array(target).min(1).max(10).refine(uniqueIds, "Identificadores repetidos."),
+      correctFeedback: optionalText(1200),
+      incorrectFeedback: optionalText(1200),
+      explanation: optionalText(2000)
+    })
+    .strict(),
+  responseSchema: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).strict(),
+  accepts: () => true,
+  check: (_props, secret) => (secret ? [] : ["Defina ao menos uma área correta."]),
+  evaluate: (_props, secret, response) => {
+    // Distância em coordenadas relativas (imagem normalizada 0–1 nos dois eixos).
+    const hit = secret.targets.find((item) => Math.hypot(item.x - response.x, item.y - response.y) <= item.radius);
+    return {
+      isCorrect: Boolean(hit),
+      score: hit ? 1 : 0,
+      feedback: (hit ? secret.correctFeedback : secret.incorrectFeedback) ?? null,
+      reveal: { targets: secret.targets, explanation: secret.explanation ?? null }
+    };
+  }
+});
+
 // ------------------------------------------------------------------ registro
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyDefinition = BlockDefinition<any, any, any>;
@@ -359,7 +427,10 @@ const definitions: AnyDefinition[] = [
   matching,
   branchingDecision,
   references,
-  summary
+  summary,
+  layeredImage,
+  animation,
+  visualIdentification
 ];
 
 const registry = new Map(definitions.map((definition) => [`${definition.type}@${definition.schemaVersion}`, definition]));

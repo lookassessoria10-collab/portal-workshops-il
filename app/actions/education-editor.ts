@@ -13,6 +13,7 @@ import { canTransition, type EditorialStatus } from "@/lib/education/editorial";
 import { getBlockDefinition } from "@/lib/education/engine/blocks";
 import { loadVersionContent, validateEditorBlocks } from "@/lib/education/editor/data";
 import { getTemplate } from "@/lib/education/editor/templates";
+import { DEMO_NOTE, demoExperiences } from "@/lib/education/demo/experiences";
 import { readImageDimensions } from "@/lib/images/dimensions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -343,4 +344,53 @@ export async function uploadMediaAction(_prev: Result | null, formData: FormData
   }
   revalidatePath("/painel/educacao/midias");
   return { ok: true, mediaId: (inserted.data as { id: string }).id };
+}
+
+// ------------------------------------------------------------------ demonstrações (Fase 6)
+/** Cria as experiências demonstrativas que ainda não existem, sempre como RASCUNHO. */
+export async function importDemoExperiencesAction(): Promise<Result<{ created: string[]; skipped: string[] }>> {
+  const context = await requireEducationStaff("editExperiences");
+  const supabase = await createSupabaseServerClient();
+  const { data: existing } = await supabase.from("educationExperiences").select("slug").in("slug", demoExperiences.map((demo) => demo.slug));
+  const present = new Set(((existing ?? []) as Array<{ slug: string }>).map((row) => row.slug));
+  const { data: categories } = await supabase.from("educationCategories").select("id,slug");
+  const categoryId = (slug: string | null) => ((categories ?? []) as Array<{ id: string; slug: string }>).find((item) => item.slug === slug)?.id ?? null;
+  const created: string[] = [];
+  const skipped: string[] = [];
+  for (const demo of demoExperiences) {
+    if (present.has(demo.slug)) {
+      skipped.push(demo.slug);
+      continue;
+    }
+    const experience = await supabase
+      .from("educationExperiences")
+      .insert({ slug: demo.slug, kind: demo.kind, accessLevel: demo.accessLevel, categoryId: categoryId(demo.categorySlug), createdBy: context.userId })
+      .select("id")
+      .single();
+    if (experience.error || !experience.data) return { ok: false, error: `Não foi possível criar ${demo.slug}.` };
+    const version = await supabase
+      .from("educationExperienceVersions")
+      .insert({ experienceId: (experience.data as { id: string }).id, versionNumber: 1, title: demo.title, createdBy: context.userId })
+      .select("id")
+      .single();
+    if (version.error || !version.data) return { ok: false, error: `Não foi possível criar a versão de ${demo.slug}.` };
+    const saved = await supabase.rpc("education_save_draft", {
+      p_version_id: (version.data as { id: string }).id,
+      p_expected_updated_at: null,
+      p_metadata: {
+        summary: demo.summary,
+        learningObjective: demo.learningObjective,
+        estimatedMinutes: String(demo.estimatedMinutes),
+        isSimulation: demo.isSimulation,
+        authorName: "Equipe IL Educação (conteúdo demonstrativo)",
+        changeSummary: DEMO_NOTE
+      },
+      p_blocks: demo.blocks
+    });
+    if (saved.error) return { ok: false, error: `Não foi possível salvar os blocos de ${demo.slug}.` };
+    created.push(demo.slug);
+  }
+  revalidatePath("/painel/educacao");
+  revalidatePath("/painel/educacao/experiencias");
+  return { ok: true, created, skipped };
 }

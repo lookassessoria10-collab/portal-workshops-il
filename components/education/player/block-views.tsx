@@ -2,8 +2,8 @@
 
 // Renderizadores dos blocos. Recebem apenas props públicas (validadas no servidor).
 // Texto é sempre renderizado como texto (sem HTML). Interações funcionam com teclado.
-import { useId, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, MapPin, ShieldAlert } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, MapPin, Pause, Play, ShieldAlert } from "lucide-react";
 import type { PublicEvaluation } from "@/app/actions/education-player";
 import { cn } from "@/lib/utils";
 
@@ -371,14 +371,14 @@ export function MatchingView({ props, evaluation, disabled, onSubmit }: Interact
           const selectId = `${item.id}-par`;
           const right = expected && expected[item.id] === pairs[item.id];
           return (
-            <div key={item.id} className={cn("grid gap-2 rounded-[1rem] border bg-white p-3 sm:grid-cols-[1fr_1fr] sm:items-center", expected ? (right ? "border-il-goldDark" : "border-il-black") : "border-il-line")}>
+            <div key={item.id} className={cn("grid min-w-0 gap-2 rounded-[1rem] border bg-white p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center", expected ? (right ? "border-il-goldDark" : "border-il-black") : "border-il-line")}>
               <label htmlFor={selectId} className="text-sm font-semibold">{item.label}</label>
               <select
                 id={selectId}
                 value={pairs[item.id] ?? ""}
                 disabled={locked}
                 onChange={(event) => setPairs((current) => ({ ...current, [item.id]: event.target.value }))}
-                className="focus-ring min-h-11 rounded-md border border-il-line bg-white px-3 text-sm"
+                className="focus-ring min-h-11 w-full min-w-0 max-w-full truncate rounded-md border border-il-line bg-white px-3 text-sm"
               >
                 <option value="">Escolha…</option>
                 {props.right.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
@@ -406,6 +406,147 @@ export function BranchingDecisionView({ props, evaluation, disabled, onSubmit }:
       <p className="text-sm text-neutral-600">Cada escolha leva a um caminho e recebe um comentário. A decisão não pode ser alterada depois de confirmada.</p>
       <ChoiceList name={name} options={props.options} multiple={false} selected={selected} onChange={setSelected} locked={locked} correct={null} />
       {!locked && <SubmitButton disabled={disabled || !selected.length} label="Confirmar decisão" />}
+    </form>
+  );
+}
+
+// ------------------------------------------------------------------ Fase 6
+export function LayeredImageView({ props, media }: { props: { title?: string; base: Img; layers: Array<{ id: string; label: string; description?: string; image: Img; visibleByDefault: boolean }>; caption?: string }; media: MediaUrls }) {
+  const [visible, setVisible] = useState<Record<string, boolean>>(() => Object.fromEntries(props.layers.map((layer) => [layer.id, layer.visibleByDefault])));
+  const [opacity, setOpacity] = useState(100);
+  const [focus, setFocus] = useState<string | null>(null);
+  const described = props.layers.find((layer) => layer.id === focus);
+  const opacityId = useId();
+  const base = imageUrl(props.base, media);
+  return (
+    <div className="grid gap-4">
+      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
+      <div className="grid gap-4 md:grid-cols-[1fr_16rem]">
+        <div className="relative overflow-hidden rounded-[1.25rem] bg-il-mist ring-1 ring-il-line">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {base && <img src={base} alt={props.base.alt} className="block w-full" draggable={false} />}
+          {props.layers.map((layer) => {
+            const url = imageUrl(layer.image, media);
+            return url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={layer.id}
+                src={url}
+                alt={visible[layer.id] ? layer.image.alt : ""}
+                aria-hidden={!visible[layer.id]}
+                className="absolute inset-0 h-full w-full transition-opacity duration-300 motion-reduce:transition-none"
+                style={{ opacity: visible[layer.id] ? opacity / 100 : 0 }}
+                draggable={false}
+              />
+            ) : null;
+          })}
+          {(props.base.isSimulation || props.layers.some((layer) => layer.image.isSimulation)) && <span className="absolute left-3 top-3"><SimulationTag /></span>}
+        </div>
+        <div className="grid content-start gap-3">
+          <fieldset className="grid gap-2">
+            <legend className="text-sm font-black">Camadas</legend>
+            {props.layers.map((layer) => (
+              <label key={layer.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white px-3 text-sm font-semibold ring-1 ring-il-line has-[:checked]:ring-il-goldDark">
+                <input type="checkbox" checked={visible[layer.id]} onChange={(event) => { setVisible({ ...visible, [layer.id]: event.target.checked }); setFocus(layer.id); }} className="h-4 w-4 accent-il-goldDark" />
+                {layer.label}
+              </label>
+            ))}
+          </fieldset>
+          <label htmlFor={opacityId} className="text-sm font-semibold">Transparência das camadas: {opacity}%</label>
+          <input id={opacityId} type="range" min={10} max={100} value={opacity} onChange={(event) => setOpacity(Number(event.target.value))} className="focus-ring accent-il-goldDark" />
+          <div aria-live="polite" className="rounded-xl bg-white/90 p-3 text-sm ring-1 ring-il-line">
+            {described?.description ? <><strong>{described.label}. </strong>{described.description}</> : <span className="text-neutral-600">Ative uma camada para ver a explicação.</span>}
+          </div>
+        </div>
+      </div>
+      {props.caption && <p className="text-sm text-neutral-600">{props.caption}</p>}
+    </div>
+  );
+}
+
+export function AnimationView({ props, media }: { props: { title?: string; frames: Array<{ id: string; image: Img; caption?: string }>; frameDurationMs: number; caption?: string }; media: MediaUrls }) {
+  const [frame, setFrame] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const sliderId = useId();
+  useEffect(() => {
+    if (!playing) return;
+    // Quem prefere menos movimento avança quadro a quadro manualmente.
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setPlaying(false);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setFrame((value) => {
+        if (value >= props.frames.length - 1) {
+          setPlaying(false);
+          return value;
+        }
+        return value + 1;
+      });
+    }, props.frameDurationMs);
+    return () => window.clearInterval(timer);
+  }, [playing, props.frames.length, props.frameDurationMs]);
+  const current = props.frames[frame];
+  return (
+    <div className="grid gap-3">
+      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
+      <Picture image={current.image} media={media} />
+      <p aria-live="polite" className="min-h-6 text-sm font-semibold">{current.caption}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => { if (frame >= props.frames.length - 1) setFrame(0); setPlaying((value) => !value); }} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-black px-5 text-sm font-semibold text-white">
+          {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />} {playing ? "Pausar" : frame >= props.frames.length - 1 ? "Repetir" : "Reproduzir"}
+        </button>
+        <label htmlFor={sliderId} className="sr-only">Quadro da animação</label>
+        <input id={sliderId} type="range" min={0} max={props.frames.length - 1} value={frame} onChange={(event) => { setPlaying(false); setFrame(Number(event.target.value)); }} aria-valuetext={`Quadro ${frame + 1} de ${props.frames.length}`} className="focus-ring flex-1 accent-il-goldDark" />
+        <span className="text-xs font-semibold tabular-nums text-neutral-600">{frame + 1}/{props.frames.length}</span>
+      </div>
+      {props.caption && <p className="text-sm text-neutral-600">{props.caption}</p>}
+    </div>
+  );
+}
+
+export function VisualIdentificationView({ props, media, evaluation, disabled, onSubmit }: InteractiveProps<{ prompt: string; image: Img; allowRetry: boolean }>) {
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+  const locked = Boolean(evaluation && !evaluation.canRetry);
+  const targets = Array.isArray(evaluation?.reveal.targets) ? (evaluation.reveal.targets as Array<{ id: string; x: number; y: number; radius: number }>) : [];
+  const url = imageUrl(props.image, media);
+  const clamp = (value: number) => Math.min(1, Math.max(0, Math.round(value * 1000) / 1000));
+  return (
+    <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (point) onSubmit(point); }}>
+      <h2 className="text-xl font-black leading-snug">{props.prompt}</h2>
+      <p className="text-sm text-neutral-600">Clique na imagem para marcar. Pelo teclado: foque a imagem e use as setas para mover a marcação.</p>
+      <div
+        role="application"
+        tabIndex={locked ? -1 : 0}
+        aria-label={`Imagem para marcação: ${props.image.alt}. ${point ? `Marcação em ${Math.round(point.x * 100)}% horizontal e ${Math.round(point.y * 100)}% vertical.` : "Sem marcação."}`}
+        onClick={(event) => {
+          if (locked) return;
+          const box = event.currentTarget.getBoundingClientRect();
+          setPoint({ x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) });
+        }}
+        onKeyDown={(event) => {
+          if (locked) return;
+          const step = event.shiftKey ? 0.1 : 0.02;
+          const current = point ?? { x: 0.5, y: 0.5 };
+          const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+          const move = moves[event.key];
+          if (move) {
+            event.preventDefault();
+            setPoint({ x: clamp(current.x + move[0]), y: clamp(current.y + move[1]) });
+          }
+        }}
+        className={cn("focus-ring relative overflow-hidden rounded-[1.25rem] bg-il-mist ring-1 ring-il-line", !locked && "cursor-crosshair")}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {url ? <img src={url} alt="" className="block w-full" draggable={false} /> : <div className="grid aspect-video place-items-center text-sm">Imagem indisponível</div>}
+        {targets.map((item) => (
+          <span key={item.id} aria-hidden className="absolute rounded-full border-2 border-dashed border-il-goldDark bg-il-gold/20" style={{ left: `${(item.x - item.radius) * 100}%`, top: `${(item.y - item.radius) * 100}%`, width: `${item.radius * 200}%`, height: `${item.radius * 200}%` }} />
+        ))}
+        {point && <span aria-hidden className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-il-black shadow-lg" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} />}
+        {props.image.isSimulation && <span className="absolute left-3 top-3"><SimulationTag /></span>}
+      </div>
+      {targets.length > 0 && <p className="text-sm text-neutral-600">A área tracejada indica a resposta esperada.</p>}
+      {!locked && <SubmitButton disabled={disabled || !point} label={evaluation?.canRetry ? "Tentar novamente" : "Confirmar marcação"} />}
     </form>
   );
 }

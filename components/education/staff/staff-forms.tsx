@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { createExperienceAction, updateExperienceSettingsAction, uploadMediaAction } from "@/app/actions/education-editor";
+import { createExperienceAction, importDemoExperiencesAction, updateExperienceSettingsAction, uploadMediaAction } from "@/app/actions/education-editor";
 import { experienceKindLabels } from "@/lib/education/dashboard";
 import { experienceTemplates } from "@/lib/education/editor/templates";
 import { cn } from "@/lib/utils";
@@ -146,5 +146,28 @@ export function MediaUploadForm() {
       <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="isSynthetic" className="accent-il-goldDark" /> Gerada artificialmente (exige validação especializada)</label>
       <button type="submit" disabled={pending} className="focus-ring min-h-11 w-fit rounded-full bg-il-black px-6 text-sm font-bold text-white disabled:opacity-50 sm:col-span-2">{pending ? "Enviando…" : "Enviar mídia"}</button>
     </form>
+  );
+}
+
+export function ImportDemosButton() {
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <div className="grid gap-2">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const result = await importDemoExperiencesAction();
+            setMessage(result.ok ? `${result.created.length} criada(s) como rascunho; ${result.skipped.length} já existia(m).` : result.error);
+          })
+        }
+        className="focus-ring inline-flex min-h-11 w-fit items-center rounded-full px-5 text-sm font-bold ring-1 ring-il-line disabled:opacity-50"
+      >
+        {pending ? "Importando…" : "Importar experiências demonstrativas"}
+      </button>
+      {message && <p role="status" className="text-sm">{message}</p>}
+    </div>
   );
 }

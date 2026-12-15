@@ -89,3 +89,41 @@ describe("blocos expositivos", () => {
     expect(document.querySelector("img")).toBeNull();
   });
 });
+
+describe("blocos da Fase 6", () => {
+  it("camadas ligam e desligam e mostram a explicação", () => {
+    view({
+      blockType: "layeredImage",
+      interactive: false,
+      props: { base: { src: "/educacao/demo/camadas-base.svg", alt: "Base" }, layers: [{ id: "a", label: "Camada A", description: "Contorno.", image: { src: "/educacao/demo/camadas-1.svg", alt: "A" }, visibleByDefault: false }] }
+    });
+    const layer = document.querySelector('img[src="/educacao/demo/camadas-1.svg"]') as HTMLImageElement;
+    expect(layer.style.opacity).toBe("0");
+    fireEvent.click(screen.getByLabelText("Camada A"));
+    expect(layer.style.opacity).toBe("1");
+    expect(screen.getByText("Contorno.")).toBeInTheDocument();
+  });
+
+  it("animação avança quadro a quadro pelo controle", () => {
+    view({
+      blockType: "animation",
+      interactive: false,
+      props: { frames: [{ id: "f1", image: { src: "/educacao/demo/a.svg", alt: "1" }, caption: "Início" }, { id: "f2", image: { src: "/educacao/demo/b.svg", alt: "2" }, caption: "Fim" }], frameDurationMs: 500 }
+    });
+    expect(screen.getByText("Início")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Quadro da animação"), { target: { value: "1" } });
+    expect(screen.getByText("Fim")).toBeInTheDocument();
+    expect(screen.getByText("2/2")).toBeInTheDocument();
+  });
+
+  it("identificação visual funciona pelo teclado e envia coordenadas relativas", () => {
+    const onSubmit = view({ blockType: "visualIdentification", props: { prompt: "Marque", image: { src: "/educacao/demo/desafio-padrao.svg", alt: "Grade" }, allowRetry: true } });
+    const area = screen.getByRole("application");
+    const confirm = screen.getByRole("button", { name: "Confirmar marcação" });
+    expect(confirm).toBeDisabled();
+    fireEvent.keyDown(area, { key: "ArrowRight" });
+    fireEvent.keyDown(area, { key: "ArrowRight", shiftKey: true });
+    fireEvent.click(confirm);
+    expect(onSubmit).toHaveBeenCalledWith({ x: 0.62, y: 0.5 });
+  });
+});

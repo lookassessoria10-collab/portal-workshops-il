@@ -248,6 +248,90 @@ export const blockEditorSpecs: BlockEditorSpec[] = [
     defaults: () => ({ props: { prompt: "Qual decisão tomar?", options: twoOptions() }, answerKey: { feedback: { "alt-1": "Comentário.", "alt-2": "Comentário." }, outcomes: {} } })
   },
   {
+    type: "layeredImage",
+    label: "Exploração por camadas",
+    description: "Imagem base com camadas sobrepostas que o aluno liga e desliga.",
+    group: "visual",
+    props: [
+      { kind: "text", key: "title", label: "Título", optional: true, max: 160 },
+      { kind: "image", key: "base", label: "Imagem base" },
+      {
+        kind: "list",
+        key: "layers",
+        label: "Camadas (imagens do mesmo tamanho, com transparência)",
+        itemLabel: "Camada",
+        idPrefix: "camada",
+        min: 1,
+        max: 8,
+        fields: [
+          { kind: "text", key: "label", label: "Nome", max: 80 },
+          { kind: "textarea", key: "description", label: "Explicação", optional: true, max: 800 },
+          { kind: "image", key: "image", label: "Imagem da camada" },
+          { kind: "boolean", key: "visibleByDefault", label: "Visível ao abrir" }
+        ]
+      },
+      { kind: "textarea", key: "caption", label: "Legenda", optional: true, max: 600 }
+    ],
+    defaults: () => ({ props: { base: { alt: "", isSimulation: false }, layers: [{ id: "camada-1", label: "Camada 1", image: { alt: "", isSimulation: false }, visibleByDefault: false }] } })
+  },
+  {
+    type: "animation",
+    label: "Animação",
+    description: "Sequência de quadros com reprodução e controle deslizante.",
+    group: "visual",
+    props: [
+      { kind: "text", key: "title", label: "Título", optional: true, max: 160 },
+      {
+        kind: "list",
+        key: "frames",
+        label: "Quadros",
+        itemLabel: "Quadro",
+        idPrefix: "quadro",
+        min: 2,
+        max: 24,
+        fields: [
+          { kind: "image", key: "image", label: "Imagem do quadro" },
+          { kind: "text", key: "caption", label: "Legenda do quadro", optional: true, max: 300 }
+        ]
+      },
+      { kind: "number", key: "frameDurationMs", label: "Duração de cada quadro (ms)", min: 150, max: 5000, step: 50 },
+      { kind: "textarea", key: "caption", label: "Legenda", optional: true, max: 600 }
+    ],
+    defaults: () => ({ props: { frames: [{ id: "quadro-1", image: { alt: "", isSimulation: false } }, { id: "quadro-2", image: { alt: "", isSimulation: false } }], frameDurationMs: 700 } })
+  },
+  {
+    type: "visualIdentification",
+    label: "Identificação visual",
+    description: "O aluno clica na imagem; a área correta fica no gabarito.",
+    group: "pergunta",
+    props: [
+      { kind: "textarea", key: "prompt", label: "Enunciado", max: 1000 },
+      { kind: "image", key: "image", label: "Imagem" },
+      { kind: "boolean", key: "allowRetry", label: "Permitir nova tentativa após erro" }
+    ],
+    secret: [
+      {
+        kind: "list",
+        key: "targets",
+        label: "Áreas corretas (clique na imagem para posicionar)",
+        itemLabel: "Área",
+        idPrefix: "area",
+        min: 1,
+        max: 10,
+        picker: "hotspots",
+        fields: [
+          { kind: "number", key: "x", label: "Centro horizontal (0–1)", min: 0, max: 1, step: 0.01 },
+          { kind: "number", key: "y", label: "Centro vertical (0–1)", min: 0, max: 1, step: 0.01 },
+          { kind: "number", key: "radius", label: "Raio (0,02–0,5)", min: 0.02, max: 0.5, step: 0.01 }
+        ]
+      },
+      { kind: "textarea", key: "correctFeedback", label: "Comentário para acerto", optional: true, max: 1200 },
+      { kind: "textarea", key: "incorrectFeedback", label: "Comentário para erro", optional: true, max: 1200 },
+      explanation
+    ],
+    defaults: () => ({ props: { prompt: "Marque na imagem…", image: { alt: "", isSimulation: false }, allowRetry: true }, answerKey: { targets: [{ id: "area-1", x: 0.5, y: 0.5, radius: 0.1 }] } })
+  },
+  {
     type: "references",
     label: "Referências",
     description: "Fontes verificáveis (somente as reais, informadas pela equipe técnica).",

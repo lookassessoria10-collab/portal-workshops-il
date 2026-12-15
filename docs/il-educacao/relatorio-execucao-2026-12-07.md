@@ -218,3 +218,29 @@ Detalhes e manual em `07-editor-e-revisao-tecnica.md`.
 Pendências para aprovação: gestão de papéis por tela (hoje via SQL); publicação agendada;
 aprovação de mídias (campo de revisão técnica existe, falta a tela de aprovação).
 Aplicar 007 e 008 em banco real continua dependendo de autorização.
+
+---
+
+## Atualização de 2026-12-15 — Fase 6 (experiências demonstrativas)
+
+Detalhes em `08-experiencias-demonstrativas.md`.
+
+- Cinco experiências completas do ponto de vista funcional (consultório virtual com ramificação,
+  laboratório de materiais fictícios com comparação e animação, exploração em camadas com
+  identificação visual, linha do tempo simulada, desafio visual), importáveis pelo painel
+  **como rascunho** — dependem de revisão técnica e publicação humana.
+- Três novos blocos: exploração por camadas, animação por quadros e identificação visual
+  (correção no servidor, acessível pelo teclado). Motor com 16 tipos.
+- Ilustrações SVG próprias e neutras em `public/educacao/demo/`.
+- Correção de layout no celular (associação alargava o cartão).
+
+| Verificação | Resultado |
+| --- | --- |
+| `pnpm test` | 20 arquivos, **219 testes** ✅ |
+| `npx tsc --noEmit` / `pnpm build` | ✅ |
+| `pnpm test:db` | ✅ 106/106 |
+| Playwright (iPhone 13) | 5 demos percorridas até o fim na prévia, sem erros e sem rolagem horizontal |
+
+Pendências para aprovação: textos das demos (condutas profissionais gerais escritas como
+demonstração), substituição do esquema de marcadores por atlas licenciado, nível de acesso
+das demos (gratuito por padrão).

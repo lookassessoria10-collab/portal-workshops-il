@@ -22,6 +22,9 @@ import {
   RichTextView,
   SummaryView,
   TimelineView,
+  LayeredImageView,
+  AnimationView,
+  VisualIdentificationView,
   type MediaUrls
 } from "./block-views";
 
@@ -34,14 +37,17 @@ const expository: Record<string, (args: { props: any; media: MediaUrls }) => Rea
   hotspotImage: ({ props, media }) => <HotspotImageView props={props} media={media} />,
   timeline: ({ props, media }) => <TimelineView props={props} media={media} />,
   references: ({ props }) => <ReferencesView props={props} />,
-  summary: ({ props }) => <SummaryView props={props} />
+  summary: ({ props }) => <SummaryView props={props} />,
+  layeredImage: ({ props, media }) => <LayeredImageView props={props} media={media} />,
+  animation: ({ props, media }) => <AnimationView props={props} media={media} />
 };
 const interactive: Record<string, (args: any) => React.ReactNode> = {
   multipleChoice: (args) => <MultipleChoiceView {...args} />,
   multipleResponse: (args) => <MultipleResponseView {...args} />,
   ordering: (args) => <OrderingView {...args} />,
   matching: (args) => <MatchingView {...args} />,
-  branchingDecision: (args) => <BranchingDecisionView {...args} />
+  branchingDecision: (args) => <BranchingDecisionView {...args} />,
+  visualIdentification: (args) => <VisualIdentificationView {...args} />
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 

@@ -138,7 +138,7 @@ function ListField({ spec, value, onChange, media, props }: { spec: Extract<Fiel
             const base: Item = { id: nextItemId(spec.idPrefix, items) };
             for (const field of spec.fields) {
               if (field.kind === "text" || field.kind === "textarea") if (!field.optional) base[field.key] = `${spec.itemLabel} ${items.length + 1}`;
-              if (field.kind === "number") base[field.key] = 0.5;
+              if (field.kind === "number") base[field.key] = field.key === "radius" ? 0.1 : field.min <= 0.5 && field.max >= 0.5 ? 0.5 : field.min;
             }
             update([...items, base]);
             setActive(items.length);

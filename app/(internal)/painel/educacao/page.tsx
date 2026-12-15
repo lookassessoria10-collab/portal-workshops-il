@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EducationStaffShell } from "@/components/education/staff/staff-shell";
+import { ImportDemosButton } from "@/components/education/staff/staff-forms";
 import { editorialStatusLabels, editorialStatuses } from "@/lib/education/editorial";
 import { listReviewQueue, listStaffExperiences, workingVersion } from "@/lib/education/editor/data";
 import { hasEducationPermission } from "@/lib/education/permissions";
@@ -42,6 +43,17 @@ export default async function EducationPanelPage() {
         {hasEducationPermission(context.staffRoles, "editExperiences") && <Link href="/painel/educacao/experiencias/nova" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-black px-5 text-sm font-bold text-white">Nova experiência</Link>}
         {hasEducationPermission(context.staffRoles, "reviewExperiences") && <Link href="/painel/educacao/revisoes" className="focus-ring inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold ring-1 ring-il-line">Fila de revisão ({waiting})</Link>}
       </div>
+      {hasEducationPermission(context.staffRoles, "editExperiences") && (
+        <section className="surface mt-6 rounded-[1.5rem] p-5">
+          <h2 className="font-black">Experiências demonstrativas</h2>
+          <p className="mt-1 max-w-2xl text-sm text-neutral-600">
+            Cria como rascunho as cinco experiências de demonstração (consultório virtual, laboratório de materiais, exploração em camadas,
+            linha do tempo e desafio visual). Elas usam personagens fictícias e marcadores neutros e só ficam visíveis aos alunos depois da
+            revisão técnica e da publicação.
+          </p>
+          <div className="mt-4"><ImportDemosButton /></div>
+        </section>
+      )}
     </EducationStaffShell>
   );
 }
