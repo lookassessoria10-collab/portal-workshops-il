@@ -64,7 +64,11 @@ export type StudentRequirement = {
   allowMissingProfile?: boolean;
 };
 
-export async function requireEducationStudent(options: StudentRequirement = {}) {
+export type ActiveStudentContext = EducationContext & { profile: EducationProfile };
+
+export async function requireEducationStudent(options: StudentRequirement & { allowMissingProfile: true }): Promise<EducationContext>;
+export async function requireEducationStudent(options?: StudentRequirement & { allowMissingProfile?: false }): Promise<ActiveStudentContext>;
+export async function requireEducationStudent(options: StudentRequirement = {}): Promise<EducationContext> {
   const context = await getEducationContext();
   const next = options.next ?? "/educacao/inicio";
   if (!context) redirect(`/educacao/entrar?next=${encodeURIComponent(next)}`);
@@ -74,7 +78,7 @@ export async function requireEducationStudent(options: StudentRequirement = {}) 
   }
   if (context.profile.status !== "active") redirect("/educacao/acesso-suspenso");
   if (!context.acceptedCurrentTerms && !options.allowMissingProfile) redirect("/educacao/boas-vindas?termos=1");
-  return context as EducationContext & { profile: EducationProfile };
+  return context;
 }
 
 export async function requireEducationStaff(permission: EducationPermission) {

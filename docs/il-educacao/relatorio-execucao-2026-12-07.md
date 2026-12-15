@@ -136,3 +136,34 @@ lendo inscrições normalmente.
 - **Fases 6–8**: migrações 008+ para produtos, desafios, biblioteca, eventos e feedback;
   métricas reaproveitando `components/internal/audience/*` e fuso America/Bahia.
 - Corrigir os achados preexistentes (redirecionamento aberto no login, `pnpm lint`).
+
+---
+
+## Atualização de 2026-12-15 — Fase 3 (autorizada pelo responsável na sessão)
+
+O responsável pediu para seguir mesmo com o push bloqueado. A Fase 3 foi implementada localmente
+na mesma branch. Detalhes em `05-fase3-pagina-publica-e-area-do-aluno.md`.
+
+- Landing `/educacao` com demonstração interativa neutra (comparador, decisão com feedback
+  comentado, revelação progressiva); link "IL Educação" no menu e rodapé sem tirar o destaque
+  de "Workshops".
+- Páginas de conta: entrar (com recuperação), cadastro, nova senha, boas-vindas (perfil + termos),
+  convite, termos, privacidade, acesso suspenso, sem permissão.
+- Área do aluno `(education)`: início, experiências (por assunto), detalhe da experiência,
+  meus estudos, favoritos e perfil (preferências e pedido de exclusão), com proteção por página.
+- `PublicShell`: props `trackAudience` e `showExitIntent` (padrões preservam o comportamento
+  atual); no celular estreito o cabeçalho mostra só o logo.
+
+| Verificação | Resultado |
+| --- | --- |
+| `pnpm test` | 15 arquivos, **150 testes** ✅ |
+| `npx tsc --noEmit` | ✅ |
+| `pnpm build` | ✅ (17 rotas `/educacao*` novas) |
+| `pnpm test:db` | ✅ 93/93 |
+| Playwright (desktop + iPhone 13) | sem erros de console, sem rolagem horizontal; `/educacao/inicio` sem sessão → `/educacao/entrar` |
+
+Pendências novas para aprovação: textos da landing (descrição de formatos e do acesso),
+lista de profissões, ocultação do texto "IL Distribuidora" no cabeçalho em telas < 420 px.
+
+Envio: o push continua recusado (403). Restaurar do bundle enviado na sessão e fazer o push
+manualmente, ou liberar o Claude GitHub App no repositório.

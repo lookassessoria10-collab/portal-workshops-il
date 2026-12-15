@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${baseUrl}/`, lastModified: new Date() },
     { url: `${baseUrl}/politica-de-privacidade`, lastModified: new Date() },
+    { url: `${baseUrl}/educacao`, lastModified: new Date() },
     ...workshops.map((workshop) => ({
       url: `${baseUrl}/workshops/${workshop.slug}`,
       lastModified: new Date(workshop.startsAt)
