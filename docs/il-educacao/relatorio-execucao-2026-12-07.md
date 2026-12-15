@@ -167,3 +167,26 @@ lista de profissões, ocultação do texto "IL Distribuidora" no cabeçalho em t
 
 Envio: o push continua recusado (403). Restaurar do bundle enviado na sessão e fazer o push
 manualmente, ou liberar o Claude GitHub App no repositório.
+
+---
+
+## Atualização de 2026-12-15 — envio liberado e Fase 4 (motor de experiências)
+
+- Acesso ao GitHub reconectado pelo responsável; a branch `feature/il-educacao` foi enviada
+  com as Fases 1–3. ⚠️ Conferir se o preview automático da Vercel usa variáveis de produção.
+- Fase 4 concluída (detalhes em `06-motor-de-experiencias.md`): registro central de 13 tipos de
+  bloco com Zod, separação props × gabarito, validação do grafo (referências, ciclos,
+  inacessíveis, sem saída), correção e navegação no servidor, progresso preso à versão,
+  player acessível integrado à página da experiência.
+
+| Verificação | Resultado |
+| --- | --- |
+| `pnpm test` | 18 arquivos, **188 testes** ✅ |
+| `npx tsc --noEmit` / `pnpm build` | ✅ |
+| `pnpm test:db` | ✅ 93/93 |
+| Verificação visual dos blocos (página temporária, removida) | sem erros de console |
+
+Decisões para aprovação: pontuação final = média das primeiras tentativas (privada); gabarito
+revelado no acerto ou a partir do 2º erro; decisões ramificadas são definitivas.
+Próximo: Fase 5 (editor administrativo e revisão técnica no painel), usando `validateExperience`
+como bloqueio para envio à revisão e publicação.

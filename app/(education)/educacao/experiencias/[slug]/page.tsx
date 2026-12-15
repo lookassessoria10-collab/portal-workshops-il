@@ -6,6 +6,8 @@ import { requireEducationStudent } from "@/lib/education/auth";
 import { evaluateExperienceAccess } from "@/lib/education/access";
 import { difficultyLabels, experienceKindLabels } from "@/lib/education/dashboard";
 import { getExperienceBySlug, getStudentData } from "@/lib/education/queries";
+import { loadPlayerState } from "@/lib/education/engine/player-data";
+import { ExperiencePlayer } from "@/components/education/player/experience-player";
 
 export const metadata = { title: "Experiência · IL Educação" };
 
@@ -20,6 +22,7 @@ export default async function EducationExperiencePage({ params }: { params: Prom
 
   const access = evaluateExperienceAccess(item, { status: context.profile.status }, student.grants);
   const version = item.version;
+  const player = access.allowed ? await loadPlayerState(context.userId, item.id, version.id) : null;
   return (
     <article className="mx-auto max-w-3xl">
       <Link href="/educacao/experiencias" className="focus-ring inline-flex items-center gap-2 rounded text-sm font-semibold">
@@ -46,13 +49,25 @@ export default async function EducationExperiencePage({ params }: { params: Prom
           <p className="mt-2 leading-7">{version.learningObjective}</p>
         </section>
       )}
-      <section className="mt-8 rounded-[1.5rem] bg-white/85 p-6 ring-1 ring-il-line">
-        {access.allowed ? (
-          <p className="text-sm leading-6">
-            O conteúdo interativo desta experiência será exibido aqui quando o motor de experiências for liberado na próxima etapa da IL Educação.
-          </p>
+      <section className="mt-8">
+        {player ? (
+          player.blocks.length ? (
+            <ExperiencePlayer
+              slug={item.slug}
+              title={version.title}
+              blocks={player.blocks}
+              media={player.mediaUrls}
+              initialProgressId={player.progress?.id ?? null}
+              initialBlockKey={player.progress?.currentBlockKey ?? null}
+              initialVisited={player.progress?.visitedBlockKeys ?? []}
+              outdated={player.outdated}
+              lastScore={player.lastCompleted ? player.lastCompleted.score : undefined}
+            />
+          ) : (
+            <p className="text-sm leading-6">O conteúdo desta experiência não pôde ser carregado agora. Tente novamente em instantes.</p>
+          )
         ) : (
-          <div className="flex gap-3 text-sm leading-6">
+          <div className="flex gap-3 rounded-[1.5rem] bg-white/85 p-6 text-sm leading-6 ring-1 ring-il-line">
             <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
             <p>
               Experiência exclusiva. O acesso pode ser liberado por convite da equipe da IL.{" "}
