@@ -11,7 +11,7 @@ export default async function EducationSignInPage({ searchParams }: { searchPara
   const params = await searchParams;
   const next = safeEducationRedirect(params.next);
   const context = await getEducationContext().catch(() => null);
-  if (context?.profile) redirect(next);
+  if (context?.profile || (context && next.startsWith("/painel/educacao"))) redirect(next);
   if (context && !context.profile) redirect("/educacao/boas-vindas");
   const linkError = params.erro === "link" ? "O link expirou ou já foi usado. Entre com e-mail e senha ou peça um novo link." : undefined;
   return (

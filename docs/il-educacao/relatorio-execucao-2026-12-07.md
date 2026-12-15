@@ -190,3 +190,31 @@ Decisões para aprovação: pontuação final = média das primeiras tentativas 
 revelado no acerto ou a partir do 2º erro; decisões ramificadas são definitivas.
 Próximo: Fase 5 (editor administrativo e revisão técnica no painel), usando `validateExperience`
 como bloqueio para envio à revisão e publicação.
+
+---
+
+## Atualização de 2026-12-15 — Fase 5 (editor administrativo e revisão técnica)
+
+Detalhes e manual em `07-editor-e-revisao-tecnica.md`.
+
+- Painel `/painel/educacao` (visão geral, experiências, editor, fila de revisão, mídias) com
+  moldura própria, acessível a revisores externos sem perfil interno; link no menu do portal.
+- Editor visual sem JSON: 13 tipos de bloco com formulários gerados, gabarito em área protegida,
+  navegação/ramificações por seleção, posicionamento de pontos clicando na imagem, verificação ao
+  vivo, prévia com o motor real, salvamento atômico com controle de edição simultânea.
+- 8 modelos iniciais editáveis (apenas marcadores "[Substituir: …]"), duplicação de experiência,
+  nova versão a partir da publicada, configurações (acesso, assunto, patrocínio, ocultar).
+- Fluxo de revisão com bloqueio por erros de verificação, revisor ≠ autor, publicação só por
+  administrador educacional, histórico e auditoria.
+- Migração **008** (aditiva): `education_save_draft` (security invoker) e `education_write_audit`.
+
+| Verificação | Resultado |
+| --- | --- |
+| `pnpm test` | 19 arquivos, **205 testes** ✅ |
+| `npx tsc --noEmit` / `pnpm build` | ✅ |
+| `pnpm test:db` | ✅ **106/106** (93 da 007 + 13 da 008) |
+| Playwright (editor e prévia com dados fictícios, página temporária removida) | sem erros de console |
+
+Pendências para aprovação: gestão de papéis por tela (hoje via SQL); publicação agendada;
+aprovação de mídias (campo de revisão técnica existe, falta a tela de aprovação).
+Aplicar 007 e 008 em banco real continua dependendo de autorização.

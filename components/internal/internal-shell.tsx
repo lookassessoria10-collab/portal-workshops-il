@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BarChart3, CalendarDays, ClipboardCheck, FileBarChart, LogOut, Megaphone, Settings, UsersRound } from "lucide-react";
+import { BarChart3, CalendarDays, ClipboardCheck, FileBarChart, GraduationCap, LogOut, Megaphone, Settings, UsersRound } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { InternalNavLink } from "@/components/internal/internal-nav-link";
 import { roleLabels } from "@/lib/constants";
@@ -12,6 +12,7 @@ const mobileLinks: Array<[string, string]> = [
   ["/painel/inscricoes", "Inscrições"],
   ["/painel/relatorios", "Relatórios"],
   ["/painel/anuncios", "Anúncios"],
+  ["/painel/educacao", "IL Educação"],
   ["/painel/configuracoes", "Configurações"]
 ];
 
@@ -38,6 +39,7 @@ export function InternalShell({ children, profile }: { children: React.ReactNode
           <InternalNavLink href="/painel/inscricoes" variant="sidebar" highlight={false}><ClipboardCheck aria-hidden />Check-in</InternalNavLink>
           <InternalNavLink href="/painel/relatorios" variant="sidebar"><FileBarChart aria-hidden />Relatórios</InternalNavLink>
           <InternalNavLink href="/painel/anuncios" variant="sidebar"><Megaphone aria-hidden />Anúncios</InternalNavLink>
+          <InternalNavLink href="/painel/educacao" variant="sidebar"><GraduationCap aria-hidden />IL Educação</InternalNavLink>
           <InternalNavLink href="/painel/configuracoes" variant="sidebar"><Settings aria-hidden />Configurações</InternalNavLink>
         </nav>
         <div className="relative mx-3 mb-3 mt-auto rounded-[1.5rem] bg-white/[0.06] p-4 text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">

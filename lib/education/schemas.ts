@@ -110,10 +110,11 @@ export const invitationCreateSchema = z
     message: "Convites individuais de inscrições são de uso único."
   });
 
-/** Aceita apenas caminhos internos da área educacional (evita redirecionamento aberto). */
+/** Aceita apenas caminhos da área educacional e do painel educacional (evita redirecionamento aberto). */
 export function safeEducationRedirect(value: unknown, fallback = "/educacao/inicio") {
   if (typeof value !== "string") return fallback;
-  if (!value.startsWith("/educacao") || value.startsWith("//") || value.includes("\\")) return fallback;
+  const allowed = value === "/educacao" || value.startsWith("/educacao/") || value === "/painel/educacao" || value.startsWith("/painel/educacao/");
+  if (!allowed || value.startsWith("//") || value.includes("\\")) return fallback;
   if (/[\r\n]/.test(value)) return fallback;
   return value;
 }

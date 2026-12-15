@@ -29,8 +29,9 @@ echo "→ reaplicando a última migração (idempotência)"
 "${PSQL[@]}" -f "$(ls "$ROOT"/supabase/migrations/*.sql | tail -n 1)"
 
 echo "→ testes de segurança"
-PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -f "$ROOT/supabase/tests/education_rls.test.sql" 2>&1 \
-  | sed -e 's/^psql:[^ ]* NOTICE:  //'
-test "${PIPESTATUS[0]}" -eq 0
+for test in "$ROOT"/supabase/tests/education_rls.test.sql "$ROOT"/supabase/tests/education_editor.test.sql; do
+  PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -f "$test" 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  //'
+  test "${PIPESTATUS[0]}" -eq 0
+done
 
 dropdb "$DB"

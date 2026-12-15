@@ -69,3 +69,12 @@ describe("migrações", () => {
     expect(withoutComments).not.toMatch(/'approved'\)\s*on conflict \(kind, version\)/);
   });
 });
+
+describe("migração 008", () => {
+  const sql = readFileSync(join(dir, "008_education_editor.sql"), "utf8").replace(/--.*$/gm, "");
+  it("é aditiva e o salvamento roda com os privilégios de quem chama (RLS vale)", () => {
+    expect(sql).not.toMatch(/\b(drop|alter|truncate|rename)\b/i);
+    expect(sql).toMatch(/function public\.education_save_draft[\s\S]*?security invoker/);
+    expect(sql).not.toMatch(/grant execute on function public\.education_save_draft[^;]*anon/);
+  });
+});
