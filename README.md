@@ -6,6 +6,7 @@ Aplicação web em Next.js para substituir o fluxo de Google Forms e planilhas n
 
 - Área pública com página inicial, catálogo, filtros, detalhe do workshop, inscrição dinâmica, sucesso por protocolo, política de privacidade, sitemap e robots.
 - Painel interno com login Supabase Auth, dashboard, criação de workshop, listagem, inscrições, abertura de WhatsApp com mensagem preenchida e alteração de situação com histórico.
+- IL Educação: área educacional com cadastro de alunos, experiências interativas, editor e revisão técnica no painel (ver `docs/il-educacao/`).
 - Integração real com Supabase: tabelas, índices, restrição de duplicidade ativa, RLS, políticas, storage e seeds mínimos.
 - Regras críticas em TypeScript com testes unitários.
 - Configuração compatível com Vercel.
@@ -47,7 +48,7 @@ Use a publishable key do Supabase também em `NEXT_PUBLIC_SUPABASE_ANON_KEY` se 
 ## Supabase
 
 1. Crie um projeto no Supabase.
-2. Aplique as migrações de `supabase/migrations/` em ordem (001 a 006). Em um banco já em uso, aplique
+2. Aplique as migrações de `supabase/migrations/` em ordem (001 a 008; 007 e 008 são da IL Educação). Em um banco já em uso, aplique
    apenas as que faltam, depois de confirmar o backup (ver `docs/audiencia-do-portal.md`).
 3. Aplique `supabase/storage.sql`.
 4. Opcionalmente aplique `supabase/seed.sql` para dados mínimos de desenvolvimento.
@@ -78,7 +79,9 @@ As tabelas usam nomes técnicos em inglês e camelCase conforme pedido. Todas t�
 ## Testes
 
 ```bash
-pnpm test
+pnpm test       # testes unitários
+pnpm lint       # ESLint (Next.js 16)
+pnpm test:db    # migrações + testes de RLS em PostgreSQL local descartável
 ```
 
 Os testes cobrem inscrição válida, campos obrigatórios, normalização de WhatsApp, prazo, lista de espera, capacidade, permissões, transição de status e link do WhatsApp.
