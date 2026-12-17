@@ -2,7 +2,6 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import {
   SESSION_INACTIVITY_SECONDS,
-  STAFF_COOKIE_MAX_AGE_SECONDS,
   VISITOR_COOKIE_MAX_AGE_SECONDS,
   audienceCookieNames,
   getAudienceEnvironment,
@@ -19,7 +18,7 @@ import {
 import { clientNetworkKey, hashAudienceValue, isAudienceIdentifier, newAudienceIdentifier } from "@/lib/audience/identity";
 import { dateInTimeZone } from "@/lib/audience/periods";
 import { recordAdEvent } from "@/lib/ads/server";
-import { hasAuthCookie, hasPrivacySignal, isExcludedBrowser, purgeAudienceTemporaryData, recordAudienceEvent } from "@/lib/audience/server";
+import { hasPrivacySignal, isExcludedBrowser, purgeAudienceTemporaryData, recordAudienceEvent } from "@/lib/audience/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -70,20 +69,10 @@ export async function POST(request: NextRequest) {
   if (isAutomatedUserAgent(request.headers.get("user-agent"))) return noContent();
 
   const cookies = request.cookies.getAll();
-  if (isExcludedBrowser(cookies)) {
-    const response = noContent();
-    if (hasAuthCookie(cookies)) {
-      // Navegador da equipe: continua fora da audiência mesmo depois de sair do painel.
-      response.cookies.set(audienceCookieNames.staff, "1", {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: request.nextUrl.protocol === "https:",
-        path: "/",
-        maxAge: STAFF_COOKIE_MAX_AGE_SECONDS
-      });
-    }
-    return response;
-  }
+  // Navegador logado (equipe ou aluno) ou já marcado: não entra na audiência. A marca
+  // permanente de equipe é gravada apenas no login do painel, depois de conferir o perfil,
+  // para que contas de alunos não sejam tratadas como equipe.
+  if (isExcludedBrowser(cookies)) return noContent();
 
   const raw = await request.text().catch(() => "");
   if (!raw || raw.length > MAX_BODY_BYTES) return new NextResponse(null, { status: 413 });
