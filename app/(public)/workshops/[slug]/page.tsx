@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock, MapPin, Share2, UserRound } from "lucide-react";
 import { format, intervalToDuration } from "date-fns";
