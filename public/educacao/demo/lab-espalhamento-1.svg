@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500"><rect width="800" height="500" fill="#fbfaf8"/>
+<rect x="20" y="60" width="370" height="300" rx="24" fill="#f2ece3"/><rect x="410" y="60" width="370" height="300" rx="24" fill="#f2ece3"/>
+<ellipse cx="205" cy="210" rx="40" ry="22.0" fill="#c9a46a" opacity="0.85"/>
+<ellipse cx="595" cy="210" rx="40" ry="22.0" fill="#7b563a" opacity="0.85"/>
+<text x="205" y="400" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#111">Material demonstrativo A</text>
+<text x="595" y="400" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#111">Material demonstrativo B</text>
+<text x="400" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#2b2b2b">Superfície de teste · tempo 0 s</text><text x="400" y="488" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#7b563a">Ilustração demonstrativa — não representa produto, tecido, pessoa real ou resultado</text></svg>

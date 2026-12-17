@@ -15,7 +15,9 @@ export function PublicShell({
   audience,
   overlayHeader = false,
   reserveBottomBar = false,
-  exitContext
+  exitContext,
+  trackAudience = true,
+  showExitIntent = true
 }: {
   children: React.ReactNode;
   audience?: { pageType: AudiencePageType; workshopId?: string | null };
@@ -25,8 +27,12 @@ export function PublicShell({
   reserveBottomBar?: boolean;
   // Contexto da despedida ("já garantiu sua vaga?") na página de um workshop.
   exitContext?: ExitContext;
+  // Páginas de conta (entrar, cadastro, convite) não entram na audiência do portal.
+  trackAudience?: boolean;
+  // A despedida fala de inscrição em workshops; a área educacional não a exibe.
+  showExitIntent?: boolean;
 }) {
-  const audienceEnabled = isAudienceCollectionEnabled();
+  const audienceEnabled = trackAudience && isAudienceCollectionEnabled();
   const pageType = audience?.pageType ?? "other";
   const workshopId = audience?.workshopId ?? null;
   const navLink =
@@ -40,7 +46,7 @@ export function PublicShell({
         pageType={pageType}
         workshopId={workshopId}
       />
-      <ExitIntent context={exitContext} />
+      {showExitIntent && <ExitIntent context={exitContext} />}
       <header className="sticky top-0 z-30 px-3 pt-3 no-print sm:px-4">
         <div
           className={cn(
@@ -57,7 +63,7 @@ export function PublicShell({
               priority
               className="h-9 w-auto sm:h-10"
             />
-            <span className="truncate text-base font-black uppercase tracking-tight sm:text-xl">IL Distribuidora</span>
+            <span className="hidden truncate text-base font-black uppercase tracking-tight min-[420px]:inline sm:text-xl">IL Distribuidora</span>
           </Link>
           <nav aria-label="Principal" className="flex shrink-0 items-center gap-1 text-sm font-semibold">
             <Link href="/#como-funciona" className={cn(navLink, "hidden md:inline-flex", overlayHeader ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-il-graphite hover:bg-white/70")}>
@@ -65,6 +71,13 @@ export function PublicShell({
             </Link>
             <Link href="/politica-de-privacidade" className={cn(navLink, "hidden md:inline-flex", overlayHeader ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-il-graphite hover:bg-white/70")}>
               Contato
+            </Link>
+            <Link
+              href="/educacao"
+              className={cn(navLink, "px-3 sm:px-4", overlayHeader ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-il-graphite hover:bg-white/70")}
+            >
+              <span className="sm:hidden">Educação</span>
+              <span className="hidden sm:inline">IL Educação</span>
             </Link>
             <Link
               href="/#workshops"
@@ -105,6 +118,7 @@ export function PublicShell({
             <strong>Links</strong>
             <div className="mt-2 grid gap-2 text-neutral-300">
               <Link href="/#workshops" className="focus-ring rounded hover:text-il-gold">Workshops</Link>
+              <Link href="/educacao" className="focus-ring rounded hover:text-il-gold">IL Educação</Link>
               <Link href="/politica-de-privacidade" className="focus-ring rounded hover:text-il-gold">Política de privacidade</Link>
             </div>
           </div>
