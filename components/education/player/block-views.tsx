@@ -2,7 +2,7 @@
 
 // Renderizadores dos blocos. Recebem apenas props públicas (validadas no servidor).
 // Texto é sempre renderizado como texto (sem HTML). Interações funcionam com teclado.
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, MapPin, Pause, Play, ShieldAlert } from "lucide-react";
 import type { PublicEvaluation } from "@/app/actions/education-player";
 import { cn } from "@/lib/utils";
@@ -464,17 +464,41 @@ export function LayeredImageView({ props, media }: { props: { title?: string; ba
   );
 }
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia?.(REDUCED_MOTION_QUERY);
+  query?.addEventListener?.("change", onChange);
+  return () => query?.removeEventListener?.("change", onChange);
+}
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => Boolean(window.matchMedia?.(REDUCED_MOTION_QUERY).matches),
+    () => false
+  );
+}
+
 export function AnimationView({ props, media }: { props: { title?: string; frames: Array<{ id: string; image: Img; caption?: string }>; frameDurationMs: number; caption?: string }; media: MediaUrls }) {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
   const sliderId = useId();
-  useEffect(() => {
-    if (!playing) return;
-    // Quem prefere menos movimento avança quadro a quadro manualmente.
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+  // Quem prefere menos movimento avança quadro a quadro: o botão nunca inicia a reprodução.
+  const reducedMotion = usePrefersReducedMotion();
+  const lastFrame = props.frames.length - 1;
+  function togglePlayback() {
+    if (playing) {
       setPlaying(false);
       return;
     }
+    if (reducedMotion) {
+      setFrame(frame >= lastFrame ? 0 : frame + 1);
+      return;
+    }
+    if (frame >= lastFrame) setFrame(0);
+    setPlaying(true);
+  }
+  useEffect(() => {
+    if (!playing) return;
     const timer = window.setInterval(() => {
       setFrame((value) => {
         if (value >= props.frames.length - 1) {
@@ -493,8 +517,9 @@ export function AnimationView({ props, media }: { props: { title?: string; frame
       <Picture image={current.image} media={media} />
       <p aria-live="polite" className="min-h-6 text-sm font-semibold">{current.caption}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => { if (frame >= props.frames.length - 1) setFrame(0); setPlaying((value) => !value); }} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-black px-5 text-sm font-semibold text-white">
-          {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />} {playing ? "Pausar" : frame >= props.frames.length - 1 ? "Repetir" : "Reproduzir"}
+        <button type="button" onClick={togglePlayback} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-black px-5 text-sm font-semibold text-white">
+          {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}{" "}
+          {playing ? "Pausar" : frame >= lastFrame ? (reducedMotion ? "Voltar ao início" : "Repetir") : reducedMotion ? "Próximo quadro" : "Reproduzir"}
         </button>
         <label htmlFor={sliderId} className="sr-only">Quadro da animação</label>
         <input id={sliderId} type="range" min={0} max={props.frames.length - 1} value={frame} onChange={(event) => { setPlaying(false); setFrame(Number(event.target.value)); }} aria-valuetext={`Quadro ${frame + 1} de ${props.frames.length}`} className="focus-ring flex-1 accent-il-goldDark" />

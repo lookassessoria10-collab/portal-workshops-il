@@ -116,6 +116,25 @@ describe("blocos da Fase 6", () => {
     expect(screen.getByText("2/2")).toBeInTheDocument();
   });
 
+  it("com reduzir movimento, o botão avança um quadro por vez e nunca reproduz sozinho", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes("reduce"), media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    try {
+      view({
+        blockType: "animation",
+        interactive: false,
+        props: { frames: [{ id: "f1", image: { src: "/educacao/demo/a.svg", alt: "1" }, caption: "Início" }, { id: "f2", image: { src: "/educacao/demo/b.svg", alt: "2" }, caption: "Fim" }], frameDurationMs: 500 }
+      });
+      fireEvent.click(screen.getByRole("button", { name: /Próximo quadro/ }));
+      expect(screen.getByText("Fim")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Pausar/ })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /Voltar ao início/ }));
+      expect(screen.getByText("Início")).toBeInTheDocument();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("identificação visual funciona pelo teclado e envia coordenadas relativas", () => {
     const onSubmit = view({ blockType: "visualIdentification", props: { prompt: "Marque", image: { src: "/educacao/demo/desafio-padrao.svg", alt: "Grade" }, allowRetry: true } });
     const area = screen.getByRole("application");
