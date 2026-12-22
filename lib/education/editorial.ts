@@ -34,7 +34,10 @@ export function canTransition(input: {
   actorId: string;
   authorId: string | null;
   note?: string | null;
+  /** Permissão individual (educationStaffRoles.canPublishDirectly): publica sem revisão técnica. */
+  canPublishDirectly?: boolean;
 }): TransitionCheck {
+  if (canPublishWithoutReview(input)) return { allowed: true };
   const rule = rules.find((item) => item.to === input.to && item.from.includes(input.from));
   if (!rule) return { allowed: false, reason: `Transição ${input.from} → ${input.to} não existe.` };
   if (!hasEducationPermission(input.roles, rule.permission)) return { allowed: false, reason: "Sem permissão para esta etapa." };
@@ -45,7 +48,11 @@ export function canTransition(input: {
   return { allowed: true };
 }
 
-export function availableTransitions(input: { from: EditorialStatus; roles: readonly string[]; actorId: string; authorId: string | null }) {
+export function canPublishWithoutReview(input: { from: EditorialStatus; to: EditorialStatus; roles: readonly string[]; canPublishDirectly?: boolean }) {
+  return Boolean(input.canPublishDirectly) && input.to === "published" && ["draft", "changesRequested", "inReview"].includes(input.from) && hasEducationPermission(input.roles, "publishExperiences");
+}
+
+export function availableTransitions(input: { from: EditorialStatus; roles: readonly string[]; actorId: string; authorId: string | null; canPublishDirectly?: boolean }) {
   return editorialStatuses.filter((to) => {
     const check = canTransition({ ...input, to, note: "x" });
     return check.allowed;

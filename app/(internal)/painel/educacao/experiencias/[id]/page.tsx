@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ExperienceEditor } from "@/components/education/staff/experience-editor";
 import { EducationStaffShell } from "@/components/education/staff/staff-shell";
 import { ExperienceSettings } from "@/components/education/staff/staff-forms";
+import { canPublishDirectly } from "@/lib/education/auth";
 import { editorialStatusLabels } from "@/lib/education/editorial";
 import { loadEditor, staffMediaOptions } from "@/lib/education/editor/data";
 import { hasEducationPermission } from "@/lib/education/permissions";
@@ -19,11 +20,12 @@ export default async function ExperienceEditorPage({ params, searchParams }: { p
   const { context, isInternal } = await loadStaffPage("viewEducationPanel");
   const versionId = query.versao && UUID.test(query.versao) ? query.versao : undefined;
   const supabase = await createSupabaseServerClient();
-  const [data, media, categories, instructors] = await Promise.all([
+  const [data, media, categories, instructors, direct] = await Promise.all([
     loadEditor(id, versionId),
     staffMediaOptions(),
     getEducationCategories(),
-    supabase.from("instructors").select("id,fullName").eq("isActive", true).order("fullName")
+    supabase.from("instructors").select("id,fullName").eq("isActive", true).order("fullName"),
+    canPublishDirectly()
   ]);
   if (!data) notFound();
   const { experience, version } = data;
@@ -59,6 +61,7 @@ export default async function ExperienceEditorPage({ params, searchParams }: { p
             reviews={data.reviews}
             roles={context.staffRoles}
             userId={context.userId}
+            canPublishDirectly={direct}
             media={media.map((item) => ({ id: item.id, altText: item.altText, url: item.url, kind: item.kind, isSimulation: item.isSimulation }))}
             instructors={(instructors.data ?? []) as Array<{ id: string; fullName: string }>}
           />

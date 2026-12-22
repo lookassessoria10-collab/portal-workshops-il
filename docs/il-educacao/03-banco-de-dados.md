@@ -78,6 +78,8 @@ erDiagram
 - Versões e blocos `inReview`/`approved`/`published`/`archived` são imutáveis (gatilho).
   Alterar conteúdo publicado = `education_create_version_from()` → nova versão rascunho.
 - O autor não aprova a própria versão; pedido de ajuste exige justificativa.
+- Exceção (009): admin educacional com `educationStaffRoles.canPublishDirectly` publica sem revisão.
+  A permissão é por pessoa, só muda direto no banco, e a publicação fica registrada como "sem revisão".
 - Ao publicar, a versão anterior vira `archived`, mas continua visível a quem já tem progresso nela.
 - Uma única versão "em trabalho" por experiência (índice único parcial).
 - Um único progresso `inProgress` por aluno e experiência.

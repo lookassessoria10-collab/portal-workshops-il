@@ -29,7 +29,7 @@ echo "→ reaplicando a última migração (idempotência)"
 "${PSQL[@]}" -f "$(ls "$ROOT"/supabase/migrations/*.sql | tail -n 1)"
 
 echo "→ testes de segurança"
-for test in "$ROOT"/supabase/tests/education_rls.test.sql "$ROOT"/supabase/tests/education_editor.test.sql; do
+for test in "$ROOT"/supabase/tests/education_rls.test.sql "$ROOT"/supabase/tests/education_editor.test.sql "$ROOT"/supabase/tests/education_direct_publish.test.sql; do
   PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -f "$test" 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  //'
   test "${PIPESTATUS[0]}" -eq 0
 done
