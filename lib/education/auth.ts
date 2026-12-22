@@ -87,3 +87,10 @@ export async function requireEducationStaff(permission: EducationPermission) {
   if (!hasEducationPermission(context.staffRoles, permission)) redirect("/educacao/sem-permissao");
   return context;
 }
+
+/** Permissão individual de publicar sem revisão técnica. Quem decide é o banco; em dúvida, não. */
+export async function canPublishDirectly(): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("education_can_publish_directly");
+  return !error && data === true;
+}

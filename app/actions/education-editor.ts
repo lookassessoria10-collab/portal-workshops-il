@@ -8,7 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireEducationStaff } from "@/lib/education/auth";
+import { canPublishDirectly, requireEducationStaff } from "@/lib/education/auth";
 import { canTransition, type EditorialStatus } from "@/lib/education/editorial";
 import { getBlockDefinition } from "@/lib/education/engine/blocks";
 import { loadVersionContent, validateEditorBlocks } from "@/lib/education/editor/data";
@@ -168,7 +168,8 @@ export async function transitionVersionAction(input: { versionId: string; to: Ed
     roles: context.staffRoles,
     actorId: context.userId,
     authorId: version.createdBy,
-    note: parsed.data.note
+    note: parsed.data.note,
+    canPublishDirectly: parsed.data.to === "published" && version.editorialStatus !== "approved" ? await canPublishDirectly() : false
   });
   if (!check.allowed) return { ok: false, error: check.reason };
 

@@ -104,6 +104,15 @@ describe("fluxo editorial", () => {
     expect(canTransition({ roles: ["educationAdmin"], actorId: "a", authorId: "u", from: "draft", to: "published" }).allowed).toBe(false);
     expect(availableTransitions({ roles: ["educationAdmin"], actorId: "a", authorId: "u", from: "approved" })).toEqual(["published", "archived"]);
   });
+  it("publicação direta vale só para admin com a permissão individual e só para publicar", () => {
+    const admin = { roles: ["educationAdmin"], actorId: "a", authorId: "a", canPublishDirectly: true };
+    for (const from of ["draft", "changesRequested", "inReview"] as const) expect(canTransition({ ...admin, from, to: "published" }).allowed).toBe(true);
+    expect(canTransition({ ...admin, from: "archived", to: "published" }).allowed).toBe(false);
+    expect(canTransition({ ...admin, from: "inReview", to: "approved" }).allowed).toBe(false);
+    expect(canTransition({ ...admin, canPublishDirectly: false, from: "draft", to: "published" }).allowed).toBe(false);
+    expect(canTransition({ ...admin, roles: ["educationEditor"], from: "draft", to: "published" }).allowed).toBe(false);
+    expect(availableTransitions({ ...admin, from: "draft" })).toEqual(["inReview", "published"]);
+  });
   it("somente rascunho e ajustes são editáveis", () => {
     expect(isEditableStatus("draft")).toBe(true);
     expect(isEditableStatus("changesRequested")).toBe(true);

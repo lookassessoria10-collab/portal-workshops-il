@@ -10,7 +10,7 @@ import {
   transitionVersionAction,
   type DraftInput
 } from "@/app/actions/education-editor";
-import { availableTransitions, editorialStatusLabels, isEditableStatus, type EditorialStatus } from "@/lib/education/editorial";
+import { availableTransitions, canPublishWithoutReview, editorialStatusLabels, isEditableStatus, type EditorialStatus } from "@/lib/education/editorial";
 import { blockEditorSpecs, getEditorSpec, nextBlockKey } from "@/lib/education/editor/spec";
 import { validateExperience } from "@/lib/education/engine/graph";
 import type { EditorBlock, EditorVersion } from "@/lib/education/editor/data";
@@ -57,6 +57,7 @@ export function ExperienceEditor({
   reviews,
   roles,
   userId,
+  canPublishDirectly = false,
   media,
   instructors
 }: {
@@ -66,6 +67,8 @@ export function ExperienceEditor({
   reviews: Array<{ id: string; decision: string; note: string | null; createdAt: string }>;
   roles: string[];
   userId: string;
+  /** Pode publicar sem passar pela revisão técnica. */
+  canPublishDirectly?: boolean;
   media: MediaOption[];
   instructors: Array<{ id: string; fullName: string }>;
 }) {
@@ -97,7 +100,7 @@ export function ExperienceEditor({
   const validation = validateExperience({ blocks: stored, secrets, entryBlockKey: meta.entryBlockKey || null });
   const current = blocks[selected] ?? null;
   const currentSpec = current ? getEditorSpec(current.blockType) : null;
-  const transitions = availableTransitions({ from: version.editorialStatus, roles, actorId: userId, authorId: version.createdBy });
+  const transitions = availableTransitions({ from: version.editorialStatus, roles, actorId: userId, authorId: version.createdBy, canPublishDirectly });
 
   const change = (fn: (draft: BlockState[]) => BlockState[]) => {
     setBlocks((value) => fn(value));
@@ -134,7 +137,10 @@ export function ExperienceEditor({
     });
   }
 
+  const withoutReview = (to: EditorialStatus) => canPublishWithoutReview({ from: version.editorialStatus, to, roles, canPublishDirectly });
+
   function transition(to: EditorialStatus) {
+    if (withoutReview(to) && !window.confirm("Publicar agora, sem revisão técnica? Os alunos com acesso já poderão ver esta versão.")) return;
     setMessage(null);
     startTransition(async () => {
       const result = await transitionVersionAction({ versionId: version.id, to, note: note || undefined });
@@ -365,7 +371,7 @@ export function ExperienceEditor({
                 )}
                 {transitions.map((to) => (
                   <button key={to} type="button" disabled={pending || dirty} onClick={() => transition(to)} className={cn("focus-ring min-h-10 rounded-full px-4 text-sm font-bold disabled:opacity-40", to === "published" || to === "approved" ? "bg-il-gold text-il-black" : "ring-1 ring-il-line")}>
-                    {transitionLabels[to]}
+                    {withoutReview(to) ? "Publicar sem revisão" : transitionLabels[to]}
                   </button>
                 ))}
                 {dirty && <p className="text-xs text-neutral-600">Salve o rascunho antes de mudar o estado.</p>}

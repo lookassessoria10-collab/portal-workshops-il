@@ -8,6 +8,7 @@ import { safeEducationRedirect } from "../lib/education/schemas";
 
 const mocks = vi.hoisted(() => ({
   requireEducationStaff: vi.fn(),
+  canPublishDirectly: vi.fn(async () => false),
   rpc: vi.fn(),
   from: vi.fn(),
   upload: vi.fn(),
@@ -16,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { throw new Error(`REDIRECT:${path}`); } }));
-vi.mock("@/lib/education/auth", () => ({ requireEducationStaff: mocks.requireEducationStaff }));
+vi.mock("@/lib/education/auth", () => ({ requireEducationStaff: mocks.requireEducationStaff, canPublishDirectly: mocks.canPublishDirectly }));
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({ rpc: mocks.rpc, from: mocks.from, storage: { from: () => ({ upload: mocks.upload, remove: mocks.remove }) } })
 }));
@@ -140,6 +141,21 @@ describe("ações do editor", () => {
     mocks.loadVersionContent.mockResolvedValue({ version: { ...version, editorialStatus: "approved" }, blocks: [] });
     mocks.requireEducationStaff.mockResolvedValue({ userId: "revisor", staffRoles: ["technicalReviewer"], email: null });
     expect(await transitionVersionAction({ versionId: version.id, to: "published" })).toEqual({ ok: false, error: "Sem permissão para esta etapa." });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("publica rascunho direto só com a permissão do banco, e nunca com erros", async () => {
+    const valid = [{ id: "1", blockKey: "t", blockType: "richText", schemaVersion: 1, position: 0, props: { body: "Texto" }, navigation: {}, answerKey: null }];
+    mocks.requireEducationStaff.mockResolvedValue({ userId: "autor", staffRoles: ["educationAdmin"], email: null });
+    mocks.loadVersionContent.mockResolvedValue({ version, blocks: valid });
+    expect(await transitionVersionAction({ versionId: version.id, to: "published" })).toMatchObject({ ok: false });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.canPublishDirectly.mockResolvedValueOnce(true);
+    expect(await transitionVersionAction({ versionId: version.id, to: "published" })).toEqual({ ok: true, status: "published" });
+    mocks.rpc.mockClear();
+    mocks.canPublishDirectly.mockResolvedValueOnce(true);
+    mocks.loadVersionContent.mockResolvedValue({ version, blocks: [] });
+    expect(await transitionVersionAction({ versionId: version.id, to: "published" })).toMatchObject({ ok: false });
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 

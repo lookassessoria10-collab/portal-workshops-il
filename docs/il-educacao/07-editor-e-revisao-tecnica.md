@@ -65,7 +65,8 @@ Rascunho ──enviar──▶ Aguardando revisão ──aprovar──▶ Aprova
    gabaritos e comentários, ramificações (prévia de cada caminho), referências verificáveis,
    ausência de promessa de resultado e de recomendação individualizada.
 3. Decide: **Aprovar** ou **Solicitar ajustes** (justificativa obrigatória). O autor não revisa a
-   própria versão (regra no banco).
+   própria versão (regra no banco), exceto quem tem a permissão individual de publicação direta (009),
+   que usa **Publicar sem revisão**.
 4. O administrador educacional **publica**. A versão anterior é arquivada, mas alunos que já a
    começaram continuam nela até concluir.
 5. Versões em revisão, aprovadas ou publicadas são **imutáveis** (inclusive para o servidor);
