@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { AdStrip } from "@/components/public/ads/ad-units";
 import { RegistrationRemembered } from "@/components/public/exit-intent";

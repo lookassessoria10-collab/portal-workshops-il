@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { loginAction, recoverPasswordAction } from "@/app/actions/auth";
+import { safePanelRedirect } from "@/lib/domain/safe-redirect";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 
@@ -25,7 +26,7 @@ export default async function LoginPage({
         {params.erro && <div className="mb-4 rounded-2xl bg-white/80 p-3 text-sm font-semibold text-il-black ring-1 ring-white">{params.erro}</div>}
         {params.aviso && <div className="mb-4 rounded-2xl bg-white/80 p-3 text-sm font-semibold text-il-black ring-1 ring-white">{params.aviso}</div>}
         <form action={loginAction} className="grid gap-4">
-          <input type="hidden" name="next" value={params.next ?? "/painel"} />
+          <input type="hidden" name="next" value={safePanelRedirect(params.next)} />
           <Field label="E-mail">
             <Input name="email" type="email" required autoComplete="email" />
           </Field>

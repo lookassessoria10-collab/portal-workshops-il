@@ -24,10 +24,6 @@ export function isExcludedBrowser(cookies: CookieLike[]) {
   );
 }
 
-export function hasAuthCookie(cookies: CookieLike[]) {
-  return cookies.some((cookie) => /^sb-.+-auth-token(\.\d+)?$/.test(cookie.name));
-}
-
 // Global Privacy Control ou Do Not Track: conta apenas a visualização agregada, sem
 // identificador de visitante nem de sessão.
 export function hasPrivacySignal(headers: Headers) {

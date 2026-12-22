@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("redirect-
 vi.mock("@/lib/auth", () => ({ requireProfile: async () => ({ id: "admin" }) }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({
   from(table: string) {
-    let filters: Array<(row: any) => boolean> = [];
+    const filters: Array<(row: any) => boolean> = [];
     let countOnly = false;
     let insert: any;
     let update: any;

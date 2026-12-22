@@ -57,9 +57,11 @@ zero mostra a diferença absoluta.
   intervalo inteiro (cartão do resumo ou linha de total do CSV).
 - Bloqueadores de conteúdo raramente bloqueiam um endpoint próprio, mas podem; nesses casos a visita não é
   contada (subcontagem, nunca supercontagem).
-- Equipe da IL é excluída quando o navegador já entrou no painel (cookie de equipe por 400 dias) ou usa
-  "Não contar este navegador" na política de privacidade. Um colaborador que nunca entrou no painel
-  naquele aparelho conta como visitante.
+- Equipe da IL é excluída quando o navegador já entrou no painel (cookie de equipe por 400 dias, gravado
+  só no login do painel depois de conferir o perfil ativo) ou usa "Não contar este navegador" na política
+  de privacidade. Um colaborador que nunca entrou no painel naquele aparelho conta como visitante.
+- Navegadores com sessão ativa do Supabase (equipe ou aluno da IL Educação logado) também não contam
+  enquanto a sessão existir, mas alunos não recebem a marca permanente de equipe.
 
 ## Privacidade e retenção
 

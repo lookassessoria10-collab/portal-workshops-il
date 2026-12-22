@@ -6,9 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "vitest run --configLoader runner",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:db": "bash scripts/test-education-db.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",

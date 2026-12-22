@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type DragEvent } from "react";
+import { useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
@@ -62,11 +62,16 @@ type CampaignSelection = { id: string; updatedAt: string; details: Record<string
 export function RegistrationsBoard({ registrations, campaign }: { registrations: AdminRegistration[]; campaign?: CampaignSelection }) {
   const router = useRouter();
   const [cards, setCards] = useState(registrations);
+  const [syncedRegistrations, setSyncedRegistrations] = useState(registrations);
   const [error, setError] = useState("");
   const [movingId, setMovingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => setCards(registrations), [registrations]);
+  // Quando o servidor envia uma lista nova, ela substitui o estado local (sem efeito extra).
+  if (registrations !== syncedRegistrations) {
+    setSyncedRegistrations(registrations);
+    setCards(registrations);
+  }
 
   function moveRegistration(registrationId: string, targetStatus: RegistrationStatus, note = "") {
     const registration = cards.find((card) => card.id === registrationId);
