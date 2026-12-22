@@ -17,6 +17,7 @@ import {
   safeEducationRedirect,
   studyPreferencesSchema
 } from "@/lib/education/schemas";
+import { isEducationSignupOpen, signupClosedMessage } from "@/lib/education/signup";
 import { normalizeInvitationToken, parseRedeemResult, redeemMessages, type RedeemStatus } from "@/lib/education/invitations";
 
 export type EducationFormState = { ok: boolean; message: string; fieldErrors?: Record<string, string> };
@@ -42,6 +43,7 @@ const genericSignUpMessage =
 const genericRecoveryMessage = "Se o e-mail estiver cadastrado, enviaremos as instruções de recuperação.";
 
 export async function educationSignUpAction(_prev: EducationFormState | null, formData: FormData): Promise<EducationFormState> {
+  if (!isEducationSignupOpen()) return { ok: false, message: signupClosedMessage };
   const parsed = educationSignUpSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),

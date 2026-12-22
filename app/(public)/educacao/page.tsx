@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpenCheck, Compass, FlaskConical, GitBranch, Layers, Lock, MailCheck, ShieldCheck, Ticket, Timer, UserRound } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { DemoExperience } from "@/components/education/demo-experience";
+import { isEducationSignupOpen } from "@/lib/education/signup";
 
 export const metadata = {
   title: "IL Educação",
@@ -19,6 +20,7 @@ const formats = [
 ];
 
 export default function EducationLandingPage() {
+  const signupOpen = isEducationSignupOpen();
   return (
     <PublicShell showExitIntent={false}>
       <main>
@@ -40,12 +42,18 @@ export default function EducationLandingPage() {
               >
                 Experimentar agora <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
-              <Link
-                href="/educacao/cadastro"
-                className="focus-ring inline-flex min-h-12 items-center rounded-full bg-il-gold px-6 text-sm font-bold text-il-black hover:bg-[#d4b27c]"
-              >
-                Criar conta gratuita
-              </Link>
+              {signupOpen ? (
+                <Link
+                  href="/educacao/cadastro"
+                  className="focus-ring inline-flex min-h-12 items-center rounded-full bg-il-gold px-6 text-sm font-bold text-il-black hover:bg-[#d4b27c]"
+                >
+                  Criar conta gratuita
+                </Link>
+              ) : (
+                <span className="inline-flex min-h-12 items-center rounded-full bg-white/70 px-6 text-sm font-bold text-il-graphite ring-1 ring-il-line">
+                  Cadastro em breve
+                </span>
+              )}
               <Link href="/educacao/entrar" className="focus-ring inline-flex min-h-12 items-center rounded-full px-5 text-sm font-bold hover:bg-white/70">
                 Já tenho conta
               </Link>
@@ -77,9 +85,9 @@ export default function EducationLandingPage() {
           <div className="mb-6 max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-il-goldDark">Experimente sem cadastro</p>
             <h2 className="mt-1 text-3xl font-black">Uma experiência de dois minutos</h2>
-            <p className="mt-2 text-neutral-600">Veja como funciona a dinâmica antes de criar sua conta.</p>
+            <p className="mt-2 text-neutral-600">{signupOpen ? "Veja como funciona a dinâmica antes de criar sua conta." : "Veja como funciona a dinâmica enquanto preparamos a abertura do cadastro."}</p>
           </div>
-          <DemoExperience />
+          <DemoExperience signupOpen={signupOpen} />
         </section>
 
         <section className="container-page py-12">
@@ -110,7 +118,7 @@ export default function EducationLandingPage() {
             <h2 className="mt-1 text-3xl font-black">Três caminhos, uma conta</h2>
             <ol className="mt-8 grid gap-6 md:grid-cols-3">
               {[
-                { icon: UserRound, title: "Conta gratuita", text: "Cadastre-se com e-mail e senha e acesse a demonstração e os conteúdos gratuitos publicados." },
+                { icon: UserRound, title: "Conta gratuita", text: signupOpen ? "Cadastre-se com e-mail e senha e acesse a demonstração e os conteúdos gratuitos publicados." : "Em breve, você poderá se cadastrar com e-mail e senha para acessar os conteúdos gratuitos publicados." },
                 { icon: Ticket, title: "Convite de workshop", text: "Participantes podem receber da equipe da IL um convite individual com acesso temporário a conteúdos selecionados." },
                 { icon: MailCheck, title: "Identidade confirmada", text: "Confirmamos o seu e-mail e o convite recebido. Nenhuma conta é vinculada automaticamente por nome ou telefone." }
               ].map((item, index) => (

@@ -48,6 +48,9 @@ function form(values: Record<string, string | string[]>) {
   return data;
 }
 
+// Estes testes cobrem o fluxo com o cadastro aberto; o fechamento está em education-signup-gate.
+vi.stubEnv("EDUCATION_SIGNUP_ENABLED", "true");
+
 function profileTable(existing: unknown = null) {
   const chain = {
     select: vi.fn(),

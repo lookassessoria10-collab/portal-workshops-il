@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountFrame } from "@/components/education/account-frame";
 import { SignUpForm } from "@/components/education/auth-forms";
+import { isEducationSignupOpen, signupClosedMessage } from "@/lib/education/signup";
 import { getEducationContext } from "@/lib/education/auth";
 
 export const metadata = { title: "Criar conta · IL Educação", robots: { index: false, follow: false } };
@@ -9,6 +10,15 @@ export const metadata = { title: "Criar conta · IL Educação", robots: { index
 export default async function EducationSignUpPage() {
   const context = await getEducationContext().catch(() => null);
   if (context) redirect(context.profile ? "/educacao/inicio" : "/educacao/boas-vindas");
+  if (!isEducationSignupOpen()) {
+    return (
+      <AccountFrame title="Cadastro em breve" intro={signupClosedMessage}>
+        <Link href="/educacao#demonstracao" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-black px-5 text-sm font-semibold text-white">
+          Experimentar a demonstração
+        </Link>
+      </AccountFrame>
+    );
+  }
   return (
     <AccountFrame
       title="Criar conta gratuita"

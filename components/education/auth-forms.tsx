@@ -201,7 +201,7 @@ export function OnboardingForm({
   );
 }
 
-export function InvitationRedeemForm({ token, hasPending }: { token: string | null; hasPending: boolean }) {
+export function InvitationRedeemForm({ token, hasPending, signupOpen = false }: { token: string | null; hasPending: boolean; signupOpen?: boolean }) {
   const [state, action] = useActionState(async () => redeemEducationInvitationAction(token ?? undefined), null);
   if (state) {
     return (
@@ -213,7 +213,7 @@ export function InvitationRedeemForm({ token, hasPending }: { token: string | nu
         {state.status === "unauthenticated" && (
           <div className="flex flex-wrap gap-3">
             <Link href="/educacao/entrar" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-black px-5 text-sm font-semibold text-white">Entrar</Link>
-            <Link href="/educacao/cadastro" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-gold px-5 text-sm font-bold text-il-black">Criar conta</Link>
+            {signupOpen && <Link href="/educacao/cadastro" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-gold px-5 text-sm font-bold text-il-black">Criar conta</Link>}
           </div>
         )}
         {state.status === "profileRequired" && <Link href="/educacao/boas-vindas" className="focus-ring font-semibold underline underline-offset-4">Completar perfil</Link>}

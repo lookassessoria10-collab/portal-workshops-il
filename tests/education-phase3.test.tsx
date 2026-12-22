@@ -99,7 +99,7 @@ describe("painel do aluno (regras simples)", () => {
 
 describe("demonstração pública", () => {
   it("percorre observar → decidir → entender com feedback por alternativa", () => {
-    render(<DemoExperience />);
+    render(<DemoExperience signupOpen />);
     const slider = screen.getByLabelText(/Arraste para comparar/);
     fireEvent.change(slider, { target: { value: "20" } });
     expect(slider).toHaveValue("20");

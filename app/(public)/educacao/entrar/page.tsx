@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AccountFrame } from "@/components/education/account-frame";
 import { RecoveryForm, SignInForm } from "@/components/education/auth-forms";
 import { getEducationContext } from "@/lib/education/auth";
+import { isEducationSignupOpen, signupClosedMessage } from "@/lib/education/signup";
 import { safeEducationRedirect } from "@/lib/education/schemas";
 
 export const metadata = { title: "Entrar · IL Educação", robots: { index: false, follow: false } };
@@ -17,7 +18,7 @@ export default async function EducationSignInPage({ searchParams }: { searchPara
   return (
     <AccountFrame
       title="Entrar na IL Educação"
-      intro={<>Ainda não tem conta? <Link href="/educacao/cadastro" className="font-semibold text-il-black underline underline-offset-4">Cadastre-se gratuitamente</Link>.</>}
+      intro={isEducationSignupOpen() ? <>Ainda não tem conta? <Link href="/educacao/cadastro" className="font-semibold text-il-black underline underline-offset-4">Cadastre-se gratuitamente</Link>.</> : signupClosedMessage}
       aside={
         <details className="lg-panel rounded-[1.5rem] p-5">
           <summary className="focus-ring cursor-pointer rounded font-bold">Esqueci minha senha</summary>

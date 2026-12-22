@@ -115,7 +115,7 @@ const steps = [
   { title: "Entenda", icon: Sparkles }
 ] as const;
 
-export function DemoExperience() {
+export function DemoExperience({ signupOpen = false }: { signupOpen?: boolean }) {
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<Option["id"] | null>(null);
   const [revealed, setRevealed] = useState(0);
@@ -259,9 +259,11 @@ export function DemoExperience() {
                   Revelar próximo ponto <ArrowRight className="h-4 w-4" aria-hidden />
                 </button>
               ) : (
-                <Link href="/educacao/cadastro" className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-gold px-5 text-sm font-bold text-il-black hover:bg-[#d4b27c]">
-                  Criar minha conta gratuita <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
+                signupOpen && (
+                  <Link href="/educacao/cadastro" className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-gold px-5 text-sm font-bold text-il-black hover:bg-[#d4b27c]">
+                    Criar minha conta gratuita <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                )
               )}
             </div>
           </section>
