@@ -1,64 +1,51 @@
-import Image from "next/image";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { educationSignOutAction } from "@/app/actions/education-auth";
-import { InternalNavLink } from "@/components/internal/internal-nav-link";
+import { EduBrand } from "@/components/education/brand";
+import { EducationNav } from "@/components/education/education-nav";
+import { EduRoot } from "@/components/education/edu-root";
 import { firstName } from "@/lib/utils";
 
-const links: Array<[string, string]> = [
-  ["/educacao/inicio", "Início"],
-  ["/educacao/experiencias", "Experiências"],
-  ["/educacao/meus-estudos", "Meus estudos"],
-  ["/educacao/favoritos", "Favoritos"],
-  ["/educacao/perfil", "Perfil"]
-];
+function SignOut({ compact = false }: { compact?: boolean }) {
+  return (
+    <form action={educationSignOutAction}>
+      <button className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold text-edu-stone transition-colors duration-200 hover:bg-edu-fog hover:text-edu-ink">
+        <LogOut className="h-5 w-5" aria-hidden />
+        <span className={compact ? "sr-only" : undefined}>Sair</span>
+      </button>
+    </form>
+  );
+}
 
-// Moldura da área do aluno: mesma identidade (vidro claro, preto e dourado), navegação própria.
+// Moldura da área do aluno. Durante uma experiência (data-edu-focus) a moldura some.
 export function EducationShell({ children, name }: { children: React.ReactNode; name: string }) {
   return (
-    <div className="relative isolate min-h-screen text-il-black">
-      <div aria-hidden className="lg-ambient" />
-      <a href="#conteudo" className="focus-ring sr-only rounded-full bg-il-black px-4 py-2 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">
+    <EduRoot className="edu-shell">
+      <a href="#conteudo" className="focus-ring sr-only rounded-lg bg-edu-ink px-4 py-2 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">
         Ir para o conteúdo
       </a>
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
-        <div className="lg-panel lg-sheen mx-auto max-w-7xl rounded-[1.75rem]">
-          <div className="flex min-h-14 items-center justify-between gap-3 py-1.5 pl-4 pr-2">
-            <Link href="/educacao/inicio" className="focus-ring flex items-center gap-3 rounded-full">
-              <Image src="/il-logo-black.png" alt="IL Distribuidora" width={454} height={566} className="h-8 w-auto" priority />
-              <span className="text-sm font-black uppercase tracking-tight sm:text-base">
-                IL <span className="text-il-goldDark">Educação</span>
-              </span>
-            </Link>
-            <nav aria-label="IL Educação" className="hidden items-center gap-1 lg:flex">
-              {links.map(([href, label]) => (
-                <InternalNavLink key={href} href={href} variant="pill">{label}</InternalNavLink>
-              ))}
-            </nav>
-            <div className="flex items-center gap-2 text-sm">
-              <span className="hidden rounded-full bg-white/70 px-3 py-1.5 font-semibold ring-1 ring-white sm:block">{firstName(name)}</span>
-              <form action={educationSignOutAction}>
-                <button className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-full px-4 font-bold transition-colors duration-200 hover:bg-white/80 motion-reduce:transition-none">
-                  <LogOut className="h-4 w-4" aria-hidden />
-                  Sair
-                </button>
-              </form>
-            </div>
-          </div>
-          <nav aria-label="IL Educação" className="flex gap-1 overflow-x-auto px-2 pb-2 lg:hidden">
-            {links.map(([href, label]) => (
-              <InternalNavLink key={href} href={href} variant="pill">{label}</InternalNavLink>
-            ))}
-          </nav>
+      <div className="edu-chrome lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-edu-line lg:bg-white lg:p-5">
+        <header className="flex min-h-16 items-center justify-between border-b border-edu-line px-5 lg:mb-6 lg:min-h-12 lg:border-0 lg:px-2">
+          <EduBrand href="/educacao/inicio" />
+          <div className="-mr-3 lg:hidden"><SignOut compact /></div>
+        </header>
+        <EducationNav />
+        <div className="mt-auto hidden items-center justify-between border-t border-edu-line pl-2 pt-4 lg:flex">
+          <span className="truncate font-semibold">{firstName(name)}</span>
+          <SignOut />
         </div>
-      </header>
-      <main id="conteudo" className="container-page py-8 lg:py-10">{children}</main>
-      <footer className="container-page pb-10 text-xs leading-5 text-neutral-500">
-        Ambiente exclusivamente educacional. Simulações usam situações e pacientes fictícios e não substituem formação prática supervisionada.{" "}
-        <Link href="/educacao/termos" className="focus-ring rounded underline underline-offset-4">Termos</Link> ·{" "}
-        <Link href="/educacao/privacidade" className="focus-ring rounded underline underline-offset-4">Privacidade</Link> ·{" "}
-        <Link href="/" className="focus-ring rounded underline underline-offset-4">Workshops</Link>
-      </footer>
-    </div>
+      </div>
+      <div className="edu-main pb-20 lg:ml-64 lg:pb-0">
+        <main id="conteudo" className="mx-auto w-full max-w-[76rem] px-5 py-8 lg:px-10 lg:py-12">{children}</main>
+        <footer className="edu-chrome mx-auto w-full max-w-[76rem] px-5 pb-10 text-sm text-edu-stone lg:px-10">
+          <p className="max-w-3xl border-t border-edu-line pt-6">
+            Ambiente exclusivamente educacional. Simulações usam situações e pacientes fictícios e não substituem formação prática supervisionada.{" "}
+            <Link href="/educacao/termos" className="focus-ring rounded underline underline-offset-4">Termos</Link>,{" "}
+            <Link href="/educacao/privacidade" className="focus-ring rounded underline underline-offset-4">privacidade</Link> e{" "}
+            <Link href="/" className="focus-ring rounded underline underline-offset-4">workshops</Link>.
+          </p>
+        </footer>
+      </div>
+    </EduRoot>
   );
 }

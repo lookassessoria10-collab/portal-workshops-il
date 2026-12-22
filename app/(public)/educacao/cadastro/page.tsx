@@ -13,7 +13,7 @@ export default async function EducationSignUpPage() {
   if (!isEducationSignupOpen()) {
     return (
       <AccountFrame title="Cadastro em breve" intro={signupClosedMessage}>
-        <Link href="/educacao#demonstracao" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-black px-5 text-sm font-semibold text-white">
+        <Link href="/educacao#demonstracao" className="focus-ring edu-btn edu-btn-red">
           Experimentar a demonstração
         </Link>
       </AccountFrame>
@@ -22,12 +22,12 @@ export default async function EducationSignUpPage() {
   return (
     <AccountFrame
       title="Criar conta gratuita"
-      intro={<>Já tem conta? <Link href="/educacao/entrar" className="font-semibold text-il-black underline underline-offset-4">Entrar</Link>.</>}
+      intro={<>Já tem conta? <Link href="/educacao/entrar" className="font-semibold text-edu-ink underline underline-offset-4">Entrar</Link>.</>}
       aside={
-        <ul className="grid gap-3">
-          <li><strong>Só o necessário.</strong> Pedimos e-mail e senha agora; nome e profissão depois da confirmação.</li>
-          <li><strong>Sem dados de pacientes.</strong> A plataforma é exclusivamente educacional.</li>
-          <li><strong>Recebeu um convite?</strong> Abra o link do convite: ele será aplicado depois do cadastro.</li>
+        <ul className="grid gap-4">
+          <li><strong className="text-edu-ink">Só o necessário.</strong> Pedimos e-mail e senha agora; nome e profissão depois da confirmação.</li>
+          <li><strong className="text-edu-ink">Sem dados de pacientes.</strong> A plataforma é exclusivamente educacional.</li>
+          <li><strong className="text-edu-ink">Recebeu um convite?</strong> Abra o link do convite: ele será aplicado depois do cadastro.</li>
         </ul>
       }
     >

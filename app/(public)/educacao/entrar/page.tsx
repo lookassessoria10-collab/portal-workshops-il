@@ -18,10 +18,10 @@ export default async function EducationSignInPage({ searchParams }: { searchPara
   return (
     <AccountFrame
       title="Entrar na IL Educação"
-      intro={isEducationSignupOpen() ? <>Ainda não tem conta? <Link href="/educacao/cadastro" className="font-semibold text-il-black underline underline-offset-4">Cadastre-se gratuitamente</Link>.</> : signupClosedMessage}
+      intro={isEducationSignupOpen() ? <>Ainda não tem conta? <Link href="/educacao/cadastro" className="font-semibold text-edu-ink underline underline-offset-4">Cadastre-se gratuitamente</Link>.</> : signupClosedMessage}
       aside={
-        <details className="lg-panel rounded-[1.5rem] p-5">
-          <summary className="focus-ring cursor-pointer rounded font-bold">Esqueci minha senha</summary>
+        <details>
+          <summary className="cursor-pointer rounded font-semibold text-edu-ink">Esqueci minha senha</summary>
           <div className="mt-4"><RecoveryForm /></div>
         </details>
       }

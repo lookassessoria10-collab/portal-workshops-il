@@ -16,7 +16,7 @@ export type DashboardInput = {
   now?: Date;
 };
 
-export type DashboardItem = CatalogItem & { accessible: boolean; status: "new" | "inProgress" | "completed"; favorite: boolean };
+export type DashboardItem = CatalogItem & { accessible: boolean; status: "new" | "inProgress" | "completed"; favorite: boolean; visitedSteps: number };
 
 const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -39,7 +39,8 @@ export function buildDashboard(input: DashboardInput) {
         ? "completed"
         : "new";
     const accessible = evaluateExperienceAccess(item, { status: input.studentStatus }, input.grants, now).allowed;
-    return { ...item, accessible, status, favorite: favoriteIds.has(item.id) };
+    const visitedSteps = entries.find((entry) => entry.status === "inProgress")?.visitedBlockKeys.length ?? 0;
+    return { ...item, accessible, status, favorite: favoriteIds.has(item.id), visitedSteps };
   });
 
   const isRecent = (item: DashboardItem) =>

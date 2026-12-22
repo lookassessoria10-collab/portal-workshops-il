@@ -6,8 +6,9 @@
 // (observar → decidir → receber explicação comentada). Nas experiências reais, as respostas
 // são corrigidas no servidor e o gabarito não é enviado ao navegador antes da resposta.
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye, MousePointerClick, RotateCcw, Sparkles, XCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Lightbulb, RotateCcw } from "lucide-react";
+import { CompareFrame } from "@/components/education/compare-frame";
 import { cn } from "@/lib/utils";
 
 type Option = { id: "a" | "b" | "c"; label: string; feedback: string; correct: boolean };
@@ -63,64 +64,37 @@ function SamplePattern({ kind }: { kind: "a" | "b" }) {
     return list;
   }, [kind]);
   return (
-    <svg viewBox="0 0 400 240" className="h-full w-full" aria-hidden>
-      <rect width="400" height="240" fill={kind === "a" ? "#f2ece3" : "#fbfaf8"} />
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden>
+      <rect width="400" height="240" fill={kind === "a" ? "#f1e6d4" : "#f5f4f2"} />
       {dots.map(([x, y], index) => (
-        <circle key={index} cx={x} cy={y} r={6} fill={kind === "a" ? "#8a633d" : "#2b2b2b"} opacity={0.85} />
+        <circle key={index} cx={x} cy={y} r={6} fill={kind === "a" ? "#a8772c" : "#151515"} />
       ))}
     </svg>
   );
 }
 
-function Comparator() {
-  const [position, setPosition] = useState(50);
-  const inputId = useId();
-  return (
-    <div>
-      <div className="relative aspect-[5/3] w-full overflow-hidden rounded-[1.25rem] ring-1 ring-il-line">
-        <div className="absolute inset-0">
-          <SamplePattern kind="b" />
-        </div>
-        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-          <SamplePattern kind="a" />
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-il-black" style={{ left: `${position}%` }}>
-          <span className="absolute left-1/2 top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-il-black text-white shadow-lg">
-            <MousePointerClick className="h-4 w-4" aria-hidden />
-          </span>
-        </div>
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold">A</span>
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold">B</span>
-      </div>
-      <label htmlFor={inputId} className="mt-4 block text-sm font-semibold">
-        Arraste para comparar as amostras demonstrativas
-      </label>
-      <input
-        id={inputId}
-        type="range"
-        min={0}
-        max={100}
-        value={position}
-        onChange={(event) => setPosition(Number(event.target.value))}
-        aria-valuetext={`${position}% da amostra A visível`}
-        className="focus-ring mt-2 w-full accent-il-goldDark"
-      />
-    </div>
-  );
-}
+const steps = ["Observe", "Decida", "Entenda"] as const;
 
-const steps = [
-  { title: "Observe", icon: Eye },
-  { title: "Decida", icon: MousePointerClick },
-  { title: "Entenda", icon: Sparkles }
-] as const;
+const lessons = [
+  ["Observação guiada", "Imagens, comparadores, camadas e pontos clicáveis para explorar no seu ritmo."],
+  ["Decisão com explicação", "Cada escolha recebe um comentário próprio. Em casos simulados, escolhas diferentes levam a caminhos diferentes."],
+  ["Progresso guardado", "Com uma conta, você retoma de onde parou e acompanha sua evolução, de forma privada."]
+];
 
 export function DemoExperience({ signupOpen = false }: { signupOpen?: boolean }) {
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<Option["id"] | null>(null);
   const [revealed, setRevealed] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const mounted = useRef(false);
   const selected = options.find((option) => option.id === choice) ?? null;
   const progress = ((step + (step === 2 && revealed >= 2 ? 1 : 0)) / steps.length) * 100;
+
+  // Ao trocar de etapa, leva o foco (teclado e leitor de tela) para o título, sem rolar a página.
+  useEffect(() => {
+    if (mounted.current) heading.current?.focus({ preventScroll: true });
+    mounted.current = true;
+  }, [step]);
 
   function restart() {
     setStep(0);
@@ -128,148 +102,109 @@ export function DemoExperience({ signupOpen = false }: { signupOpen?: boolean })
     setRevealed(0);
   }
 
+  const title = "text-2xl font-bold leading-tight outline-none sm:text-3xl";
   return (
-    <div className="lg-panel-strong rounded-[2rem] p-5 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="rounded-full bg-il-cream px-3 py-1 text-xs font-bold uppercase tracking-wide text-il-warm">
-          Demonstração · marcadores neutros
-        </p>
-        <ol className="flex items-center gap-2 text-xs font-semibold" aria-label="Etapas da demonstração">
-          {steps.map((item, index) => (
-            <li key={item.title} className="flex items-center gap-2" aria-current={index === step ? "step" : undefined}>
-              <span
-                className={cn(
-                  "grid h-7 w-7 place-items-center rounded-full ring-1 transition-colors duration-200 motion-reduce:transition-none",
-                  index < step ? "bg-il-gold ring-il-gold" : index === step ? "bg-il-black text-white ring-il-black" : "bg-white ring-il-line"
-                )}
-              >
-                <item.icon className="h-3.5 w-3.5" aria-hidden />
+    <div className="overflow-hidden rounded-3xl border-2 border-edu-ink bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-edu-line px-5 py-4 sm:px-8">
+        <ol className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] font-semibold sm:gap-6" aria-label="Etapas da demonstração">
+          {steps.map((name, index) => (
+            <li key={name} aria-current={index === step ? "step" : undefined} className={cn("flex items-center gap-2", index === step ? "text-edu-ink" : "text-edu-stone")}>
+              <span aria-hidden className={cn("grid h-6 w-6 place-items-center rounded-full text-white transition-colors duration-200", index < step ? "bg-edu-ink" : index === step ? "bg-edu-red" : "bg-edu-line")}>
+                {index < step && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
               </span>
-              <span className={cn("hidden sm:inline", index === step ? "text-il-black" : "text-neutral-500")}>{item.title}</span>
+              {name}
             </li>
           ))}
         </ol>
+        <p className="text-sm text-edu-stone">Demonstração com marcadores neutros</p>
       </div>
-      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-il-line/60" role="progressbar" aria-label="Progresso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-        <div className="h-full rounded-full bg-il-goldDark transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+      <div className="h-1.5 bg-edu-fog" role="progressbar" aria-label="Progresso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+        <div className="h-full origin-left bg-edu-red transition-transform duration-500" style={{ transform: `scaleX(${progress / 100})` }} />
       </div>
 
-      <div className="mt-6" aria-live="polite">
-        {step === 0 && (
-          <section>
-            <h3 className="text-xl font-black">Duas amostras, um olhar atento</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
-              Compare a amostra A com a amostra B. Repare no espaçamento entre os pontos vizinhos.
-            </p>
-            <div className="mt-5">
-              <Comparator />
-            </div>
-            <div className="mt-6 flex justify-end">
-              <button type="button" onClick={() => setStep(1)} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-black px-5 text-sm font-semibold text-white hover:bg-il-graphite">
-                Já observei <ArrowRight className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-          </section>
-        )}
+      <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="border-b border-edu-line p-5 sm:p-8 lg:border-b-0 lg:border-r">
+          <CompareFrame
+            className="aspect-[5/3]"
+            before={<SamplePattern kind="a" />}
+            after={<SamplePattern kind="b" />}
+            beforeLabel="A"
+            afterLabel="B"
+            label="Arraste para comparar as amostras demonstrativas"
+          />
+        </div>
 
-        {step === 1 && (
-          <section>
-            <h3 className="text-xl font-black">Qual amostra apresenta distribuição mais uniforme?</h3>
-            <fieldset className="mt-5 grid gap-3 sm:grid-cols-3">
-              <legend className="sr-only">Escolha uma alternativa</legend>
-              {options.map((option) => {
-                const isSelected = choice === option.id;
-                return (
-                  <label
-                    key={option.id}
-                    className={cn(
-                      "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-il-gold flex min-h-14 cursor-pointer items-center gap-3 rounded-[1rem] border px-4 py-3 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none",
-                      isSelected
-                        ? option.correct
-                          ? "border-il-goldDark bg-il-cream"
-                          : "border-il-black bg-white"
-                        : "border-il-line bg-white/80 hover:border-neutral-400"
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="demo-choice"
-                      value={option.id}
-                      checked={isSelected}
-                      onChange={() => setChoice(option.id)}
-                      className="h-4 w-4 accent-il-goldDark"
-                    />
-                    {option.label}
-                  </label>
-                );
-              })}
-            </fieldset>
-            {selected && (
-              <div className={cn("mt-5 flex gap-3 rounded-[1rem] p-4 text-sm leading-6", selected.correct ? "bg-il-cream" : "bg-white ring-1 ring-il-line")}>
-                {selected.correct ? (
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-il-goldDark" aria-hidden />
-                ) : (
-                  <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-il-black" aria-hidden />
-                )}
-                <p>
-                  <strong>{selected.correct ? "Resposta comentada. " : "Explicação. "}</strong>
-                  {selected.feedback}
-                </p>
+        <div key={step} className="edu-step-in flex flex-col p-5 sm:p-8 lg:min-h-[30rem]">
+          {step === 0 && (
+            <>
+              <h3 ref={heading} tabIndex={-1} className={title}>Duas amostras, um olhar atento</h3>
+              <p className="mt-4 text-lg text-edu-stone">Compare a amostra A com a amostra B. Repare na distância entre os pontos vizinhos: ela se repete ou varia?</p>
+              <div className="mt-auto pt-8">
+                <button type="button" onClick={() => setStep(1)} className="focus-ring edu-btn w-full sm:w-auto">Já observei <ArrowRight className="h-5 w-5" aria-hidden /></button>
               </div>
-            )}
-            <div className="mt-6 flex flex-wrap justify-between gap-3">
-              <button type="button" onClick={() => setStep(0)} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold hover:bg-white/70">
-                <ArrowLeft className="h-4 w-4" aria-hidden /> Rever as amostras
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                disabled={!selected?.correct}
-                className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-black px-5 text-sm font-semibold text-white hover:bg-il-graphite disabled:opacity-50"
-              >
-                Continuar <ArrowRight className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-          </section>
-        )}
+            </>
+          )}
 
-        {step === 2 && (
-          <section>
-            <h3 className="text-xl font-black">O que você acabou de experimentar</h3>
-            <ol className="mt-5 grid gap-3">
-              {[
-                ["Observação guiada", "Imagens, comparadores, camadas e pontos clicáveis para explorar no seu ritmo."],
-                ["Decisão com explicação", "Cada escolha recebe um comentário próprio. Em casos simulados, escolhas diferentes levam a caminhos diferentes."],
-                ["Progresso guardado", "Com uma conta, você retoma de onde parou e acompanha sua evolução, de forma privada."]
-              ].map(([title, text], index) =>
-                index <= revealed ? (
-                  <li key={title} className="rounded-[1rem] bg-white/85 p-4 ring-1 ring-il-line">
-                    <p className="font-black">{title}</p>
-                    <p className="mt-1 text-sm leading-6 text-neutral-600">{text}</p>
+          {step === 1 && (
+            <>
+              <h3 ref={heading} tabIndex={-1} className={title}>Qual amostra apresenta distribuição mais uniforme?</h3>
+              <fieldset className="mt-5 grid gap-2.5">
+                <legend className="sr-only">Escolha uma alternativa</legend>
+                {options.map((option) => {
+                  const isSelected = choice === option.id;
+                  return (
+                    <label
+                      key={option.id}
+                      className={cn(
+                        "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 font-semibold transition-colors duration-200 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-edu-ink",
+                        !isSelected ? "border-edu-line hover:border-edu-ink" : option.correct ? "border-edu-ok bg-edu-okSoft" : "border-edu-warn bg-edu-warnSoft"
+                      )}
+                    >
+                      <input type="radio" name="demo-choice" value={option.id} checked={isSelected} onChange={() => setChoice(option.id)} className="h-5 w-5 accent-edu-ink outline-none" />
+                      {option.label}
+                    </label>
+                  );
+                })}
+              </fieldset>
+              <div role="status">
+                {selected && (
+                  <div key={selected.id} className="edu-pop mt-5 flex gap-3">
+                    {selected.correct ? <Check className="mt-0.5 h-6 w-6 shrink-0 text-edu-ok" strokeWidth={3} aria-hidden /> : <Lightbulb className="mt-0.5 h-6 w-6 shrink-0 text-edu-warn" aria-hidden />}
+                    <p>{selected.feedback}</p>
+                  </div>
+                )}
+              </div>
+              <div className="mt-auto flex flex-wrap justify-between gap-3 pt-8">
+                <button type="button" onClick={() => setStep(0)} className="focus-ring edu-btn edu-btn-quiet"><ArrowLeft className="h-5 w-5" aria-hidden /> Voltar</button>
+                <button type="button" onClick={() => setStep(2)} disabled={!selected?.correct} className="focus-ring edu-btn">Continuar <ArrowRight className="h-5 w-5" aria-hidden /></button>
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <h3 ref={heading} tabIndex={-1} className={title}>O que você acabou de experimentar</h3>
+              <ol className="mt-5 grid gap-5" aria-live="polite">
+                {lessons.slice(0, revealed + 1).map(([name, text]) => (
+                  <li key={name} className="edu-pop">
+                    <p className="text-lg font-bold">{name}</p>
+                    <p className="text-edu-stone">{text}</p>
                   </li>
-                ) : null
-              )}
-            </ol>
-            <div className="mt-6 flex flex-wrap justify-between gap-3">
-              <button type="button" onClick={restart} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold hover:bg-white/70">
-                <RotateCcw className="h-4 w-4" aria-hidden /> Recomeçar
-              </button>
-              {revealed < 2 ? (
-                <button type="button" onClick={() => setRevealed((value) => value + 1)} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-black px-5 text-sm font-semibold text-white hover:bg-il-graphite">
-                  Revelar próximo ponto <ArrowRight className="h-4 w-4" aria-hidden />
-                </button>
-              ) : (
-                signupOpen && (
-                  <Link href="/educacao/cadastro" className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-gold px-5 text-sm font-bold text-il-black hover:bg-[#d4b27c]">
-                    Criar minha conta gratuita <ArrowRight className="h-4 w-4" aria-hidden />
-                  </Link>
-                )
-              )}
-            </div>
-          </section>
-        )}
+                ))}
+              </ol>
+              <div className="mt-auto flex flex-wrap justify-between gap-3 pt-8">
+                <button type="button" onClick={restart} className="focus-ring edu-btn edu-btn-quiet"><RotateCcw className="h-5 w-5" aria-hidden /> Recomeçar</button>
+                {revealed < 2 ? (
+                  <button type="button" onClick={() => setRevealed((value) => value + 1)} className="focus-ring edu-btn">Revelar próximo ponto <ArrowRight className="h-5 w-5" aria-hidden /></button>
+                ) : (
+                  signupOpen && <Link href="/educacao/cadastro" className="focus-ring edu-btn edu-btn-red">Criar minha conta gratuita</Link>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </div>
-      <p className="mt-6 text-xs leading-5 text-neutral-500">
+      <p className="border-t border-edu-line px-5 py-4 text-sm text-edu-stone sm:px-8">
         Padrões gráficos sintéticos criados só para esta demonstração. Não representam produtos, materiais, tecidos ou resultados.
       </p>
     </div>

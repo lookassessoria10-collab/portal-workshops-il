@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Compass, FlaskConical, GitBranch, Layers, Lock, MailCheck, ShieldCheck, Ticket, Timer, UserRound } from "lucide-react";
-import { PublicShell } from "@/components/public/public-shell";
+import { ArrowDown } from "lucide-react";
+import { Cover } from "@/components/education/cover";
 import { DemoExperience } from "@/components/education/demo-experience";
+import { LensField } from "@/components/education/lens-field";
+import { PublicEducationShell } from "@/components/education/public-education-shell";
 import { isEducationSignupOpen } from "@/lib/education/signup";
+import { cn } from "@/lib/utils";
 
 export const metadata = {
   title: "IL Educação",
@@ -10,145 +13,120 @@ export const metadata = {
     "Central de experiências educacionais da IL Distribuidora: simulações fictícias, exploração visual e desafios curtos para profissionais da estética."
 };
 
+// Mosaico dos formatos: o tamanho de cada peça acompanha o quanto o desenho precisa de espaço.
 const formats = [
-  { icon: GitBranch, title: "Casos simulados", text: "Situações e pacientes fictícios, com informações reveladas aos poucos e caminhos que mudam conforme suas escolhas." },
-  { icon: Layers, title: "Anatomia explorável", text: "Imagens em camadas, regiões clicáveis e exercícios de reconhecimento, com material licenciado e revisado." },
-  { icon: FlaskConical, title: "Laboratório de materiais", text: "Comparações e demonstrações controladas sobre características físicas, sempre com fonte verificável." },
-  { icon: Timer, title: "Linha do tempo simulada", text: "Momentos diferentes de uma situação fictícia para interpretar dados e discutir desfechos educacionais." },
-  { icon: Compass, title: "Desafios visuais", text: "Atividades curtas de identificação e associação para revisar conceitos, sem ranking público." },
-  { icon: BookOpenCheck, title: "Workshops comentados", text: "Trechos selecionados dos workshops da IL combinados com atividades interativas." }
+  { kind: "simulatedCase", title: "Casos simulados", text: "Pacientes e situações fictícias. As informações aparecem aos poucos e cada escolha muda o caminho.", span: "sm:col-span-2 lg:col-span-7", ratio: "aspect-[16/9]" },
+  { kind: "anatomy", title: "Anatomia explorável", text: "Imagens em camadas, regiões clicáveis e reconhecimento sem rótulos, com material licenciado e revisado.", span: "lg:col-span-5", ratio: "aspect-[4/3] lg:aspect-auto lg:flex-1" },
+  { kind: "productLab", title: "Laboratório de materiais", text: "Comparações de características físicas em bancada, sempre com fonte verificável.", span: "lg:col-span-4", ratio: "aspect-[4/3]" },
+  { kind: "timeline", title: "Linha do tempo", text: "Momentos de uma situação fictícia para interpretar dados e discutir desfechos.", span: "lg:col-span-4", ratio: "aspect-[4/3]" },
+  { kind: "visualChallenge", title: "Desafios visuais", text: "Atividades curtas de identificação e associação. Sem ranking público.", span: "lg:col-span-4", ratio: "aspect-[4/3]" },
+  { kind: "commentedWorkshop", title: "Workshops comentados", text: "Trechos dos workshops da IL combinados com atividades para fixar o que foi visto.", span: "sm:col-span-2 lg:col-span-12", ratio: "aspect-[16/9] sm:aspect-[3/1] lg:aspect-[5/1]" }
+];
+
+const promises = [
+  { title: "Continua o workshop", text: "Reveja o que viu no encontro presencial e chegue ao próximo com mais repertório." },
+  { title: "Passa por revisão", text: "Cada experiência é revisada tecnicamente antes de ser publicada." },
+  { title: "Fica só com você", text: "Seu progresso é privado: sem ranking público e sem dados de pacientes." }
 ];
 
 export default function EducationLandingPage() {
   const signupOpen = isEducationSignupOpen();
+  const access = [
+    { title: "Conta gratuita", text: signupOpen ? "Cadastre-se com e-mail e senha para acessar os conteúdos gratuitos publicados." : "Em breve, você poderá se cadastrar com e-mail e senha para acessar os conteúdos gratuitos publicados." },
+    { title: "Convite de workshop", text: "Participantes podem receber da equipe da IL um convite individual, com acesso temporário a conteúdos selecionados." },
+    { title: "Identidade confirmada", text: "Confirmamos o seu e-mail e o convite recebido. Nenhuma conta é vinculada automaticamente por nome ou telefone." }
+  ];
   return (
-    <PublicShell showExitIntent={false}>
-      <main>
-        <section className="container-page grid gap-10 pb-12 pt-10 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:pt-16">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-il-goldDark">IL Educação</p>
-            <h1 className="mt-3 text-4xl font-black leading-[1.05] sm:text-5xl lg:text-6xl">
-              Aprender explorando,
-              <span className="block text-il-goldDark">entre um workshop e outro.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-il-graphite">
-              Uma central de experiências educacionais da IL Distribuidora para profissionais da estética: você observa, decide
-              e recebe explicações comentadas em situações fictícias, imagens interativas e desafios curtos.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#demonstracao"
-                className="focus-ring inline-flex min-h-12 items-center gap-2 rounded-full bg-il-black px-6 text-sm font-bold text-white hover:bg-il-graphite"
-              >
-                Experimentar agora <ArrowRight className="h-4 w-4" aria-hidden />
-              </a>
-              {signupOpen ? (
-                <Link
-                  href="/educacao/cadastro"
-                  className="focus-ring inline-flex min-h-12 items-center rounded-full bg-il-gold px-6 text-sm font-bold text-il-black hover:bg-[#d4b27c]"
-                >
-                  Criar conta gratuita
-                </Link>
-              ) : (
-                <span className="inline-flex min-h-12 items-center rounded-full bg-white/70 px-6 text-sm font-bold text-il-graphite ring-1 ring-il-line">
-                  Cadastro em breve
-                </span>
-              )}
-              <Link href="/educacao/entrar" className="focus-ring inline-flex min-h-12 items-center rounded-full px-5 text-sm font-bold hover:bg-white/70">
-                Já tenho conta
-              </Link>
-            </div>
+    <PublicEducationShell trackAudience>
+      <div className="[container-type:inline-size]">
+      <section className="grid lg:min-h-[min(44rem,calc(100dvh-4.5rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+        <div className="flex flex-col justify-center px-5 py-12 sm:py-16 lg:py-12 lg:pl-[max(2.5rem,calc((100cqw-82rem)/2+2.5rem))] lg:pr-14">
+          <h1 className="text-[clamp(2.75rem,6.2vw,5.25rem)] font-extrabold leading-[0.98] !tracking-[-0.04em]">Treine o olhar antes de decidir.</h1>
+          <p className="mt-6 max-w-lg text-lg text-edu-stone">
+            Experiências interativas para profissionais da estética: você observa, decide e recebe a explicação de cada escolha, em situações fictícias e desafios curtos.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {signupOpen && <Link href="/educacao/cadastro" className="focus-ring edu-btn edu-btn-red">Criar conta gratuita</Link>}
+            <a href="#demonstracao" className={cn("focus-ring edu-btn", signupOpen ? "edu-btn-line" : "edu-btn-red")}>Fazer a demonstração <ArrowDown className="h-5 w-5" aria-hidden /></a>
           </div>
-          <div className="lg-panel lg-sheen rounded-[2rem] p-6 sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-il-goldDark">Para quem</p>
-            <p className="mt-3 text-xl font-black leading-snug">
-              Profissionais e estudantes da área da estética que participam — ou querem participar — dos workshops da IL.
-            </p>
-            <ul className="mt-6 grid gap-4 text-sm leading-6 text-il-graphite">
-              <li className="flex gap-3">
-                <span className="lg-icon h-10 w-10 shrink-0"><Compass className="h-5 w-5" aria-hidden /></span>
-                <span><strong>Complementa os workshops.</strong> Revise o que viu no encontro presencial e chegue ao próximo com mais repertório.</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="lg-icon h-10 w-10 shrink-0"><ShieldCheck className="h-5 w-5" aria-hidden /></span>
-                <span><strong>Conteúdo revisado.</strong> Cada experiência passa por revisão técnica antes de ser publicada.</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="lg-icon h-10 w-10 shrink-0"><Lock className="h-5 w-5" aria-hidden /></span>
-                <span><strong>Seu progresso é privado.</strong> Sem ranking público e sem dados de pacientes.</span>
-              </li>
-            </ul>
-          </div>
-        </section>
+          {!signupOpen && <p className="mt-5 text-[0.9375rem] text-edu-stone"><strong className="text-edu-ink">Cadastro em breve.</strong> A demonstração já está aberta, sem conta.</p>}
+        </div>
+        <LensField className="h-[30rem] sm:h-[34rem] lg:h-auto">
+          <a href="#demonstracao" className="focus-ring edu-btn edu-btn-red">Seguir para a demonstração</a>
+        </LensField>
+      </section>
+      </div>
 
-        <section id="demonstracao" className="container-page scroll-mt-28 py-10">
-          <div className="mb-6 max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-il-goldDark">Experimente sem cadastro</p>
-            <h2 className="mt-1 text-3xl font-black">Uma experiência de dois minutos</h2>
-            <p className="mt-2 text-neutral-600">{signupOpen ? "Veja como funciona a dinâmica antes de criar sua conta." : "Veja como funciona a dinâmica enquanto preparamos a abertura do cadastro."}</p>
-          </div>
-          <DemoExperience signupOpen={signupOpen} />
-        </section>
+      <section id="demonstracao" className="scroll-mt-[4.5rem] border-t border-edu-line py-16 lg:py-24">
+        <div className="edu-gutter">
+          <h2 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-5xl">Uma aula de dois minutos, do começo ao fim</h2>
+          <p className="mt-4 max-w-2xl text-lg text-edu-stone">
+            {signupOpen ? "É assim que se estuda aqui. Faça antes de criar sua conta." : "É assim que se estuda aqui. Faça enquanto preparamos a abertura do cadastro."}
+          </p>
+          <div className="mt-10"><DemoExperience signupOpen={signupOpen} /></div>
+        </div>
+      </section>
 
-        <section className="container-page py-12">
-          <div className="mb-8 max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-il-goldDark">Formatos</p>
-            <h2 className="mt-1 text-3xl font-black">O que você vai encontrar</h2>
-            <p className="mt-2 text-neutral-600">
-              As primeiras experiências estão em produção e revisão técnica e serão liberadas aos poucos, começando por um piloto com
-              profissionais convidados.
-            </p>
-          </div>
-          <ul className="grid gap-x-10 gap-y-8 border-t border-il-line pt-8 sm:grid-cols-2 lg:grid-cols-3">
+      <section id="formatos" className="scroll-mt-[4.5rem] bg-edu-fog py-16 lg:py-24">
+        <div className="edu-gutter">
+          <h2 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-5xl">Seis jeitos de estudar</h2>
+          <p className="mt-4 max-w-2xl text-lg text-edu-stone">
+            As primeiras experiências estão em produção e revisão técnica. Serão liberadas aos poucos, começando por um piloto com profissionais convidados.
+          </p>
+          <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-12">
             {formats.map((item) => (
-              <li key={item.title} className="flex gap-4">
-                <item.icon className="mt-1 h-6 w-6 shrink-0 text-il-goldDark" aria-hidden />
-                <div>
-                  <h3 className="font-black">{item.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-neutral-600">{item.text}</p>
-                </div>
+              <li key={item.kind} className={cn("edu-card edu-reveal flex flex-col", item.span)}>
+                <Cover kind={item.kind} seed="formatos-il" wide className={cn("rounded-2xl", item.ratio)} />
+                <h3 className="mt-4 text-2xl font-bold">{item.title}</h3>
+                <p className="mt-1 max-w-lg text-edu-stone">{item.text}</p>
               </li>
             ))}
           </ul>
-        </section>
+        </div>
+      </section>
 
-        <section className="container-page py-6">
-          <div className="rounded-[2rem] bg-il-black p-6 text-white sm:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-il-gold">Como funciona o acesso</p>
-            <h2 className="mt-1 text-3xl font-black">Três caminhos, uma conta</h2>
-            <ol className="mt-8 grid gap-6 md:grid-cols-3">
-              {[
-                { icon: UserRound, title: "Conta gratuita", text: signupOpen ? "Cadastre-se com e-mail e senha e acesse a demonstração e os conteúdos gratuitos publicados." : "Em breve, você poderá se cadastrar com e-mail e senha para acessar os conteúdos gratuitos publicados." },
-                { icon: Ticket, title: "Convite de workshop", text: "Participantes podem receber da equipe da IL um convite individual com acesso temporário a conteúdos selecionados." },
-                { icon: MailCheck, title: "Identidade confirmada", text: "Confirmamos o seu e-mail e o convite recebido. Nenhuma conta é vinculada automaticamente por nome ou telefone." }
-              ].map((item, index) => (
-                <li key={item.title} className="rounded-[1.25rem] bg-white/[0.06] p-5 ring-1 ring-white/10">
-                  <div className="flex items-center gap-3">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-il-gold text-sm font-black text-il-black">{index + 1}</span>
-                    <item.icon className="h-5 w-5 text-il-gold" aria-hidden />
-                  </div>
-                  <h3 className="mt-4 text-lg font-black">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-neutral-300">{item.text}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-8 max-w-3xl text-sm leading-6 text-neutral-300">
-              Gratuito: a demonstração desta página e as experiências marcadas como gratuitas. Conteúdos exclusivos podem ser
-              liberados por convite ou, no futuro, por assinatura — não há cobrança nesta fase.
+      <section className="py-16 lg:py-24">
+        <ul className="edu-gutter grid gap-10 md:grid-cols-3 md:gap-12">
+          {promises.map((item) => (
+            <li key={item.title}>
+              <h2 className="text-3xl font-extrabold leading-tight">{item.title}</h2>
+              <p className="mt-3 text-lg text-edu-stone">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="acesso" className="edu-dark scroll-mt-[4.5rem] bg-edu-red py-16 text-white lg:py-24">
+        <div className="edu-gutter grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+          <div>
+            <h2 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl">Uma conta, sem cobrança nesta fase</h2>
+            <p className="mt-5 max-w-md text-lg">
+              A demonstração e as experiências marcadas como gratuitas são abertas. Conteúdos exclusivos podem ser liberados por convite ou, no futuro, por assinatura.
             </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {signupOpen && <Link href="/educacao/cadastro" className="focus-ring edu-btn hover:!bg-edu-ink">Criar conta gratuita</Link>}
+              <Link href="/educacao/entrar" className="focus-ring edu-btn edu-btn-line hover:!bg-edu-ink">Já tenho conta</Link>
+            </div>
           </div>
-        </section>
+          <dl className="divide-y divide-white/40 border-y border-white/40">
+            {access.map((item) => (
+              <div key={item.title} className="grid gap-1 py-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+                <dt className="text-xl font-bold">{item.title}</dt>
+                <dd className="text-[1.0625rem]">{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-        <section className="container-page py-10">
-          <div className="lg-panel rounded-[1.5rem] p-6 text-sm leading-6 text-il-graphite">
-            <strong className="text-il-black">Importante.</strong> A IL Educação é um ambiente exclusivamente educacional. Simulações usam
-            situações e pacientes fictícios e não substituem formação prática supervisionada, avaliação profissional, diagnóstico ou
-            prescrição. Não envie dados ou imagens de pacientes reais. Leia os{" "}
-            <Link href="/educacao/termos" className="focus-ring rounded font-semibold underline underline-offset-4">termos de uso</Link> e o{" "}
-            <Link href="/educacao/privacidade" className="focus-ring rounded font-semibold underline underline-offset-4">aviso de privacidade</Link>.
-          </div>
-        </section>
-      </main>
-    </PublicShell>
+      <section className="edu-gutter py-12">
+        <p className="max-w-4xl text-[0.9375rem] text-edu-stone">
+          <strong className="text-edu-ink">Importante.</strong> A IL Educação é um ambiente exclusivamente educacional. Simulações usam situações e pacientes fictícios e não substituem
+          formação prática supervisionada, avaliação profissional, diagnóstico ou prescrição. Não envie dados ou imagens de pacientes reais. Leia os{" "}
+          <Link href="/educacao/termos" className="focus-ring rounded font-semibold text-edu-ink underline underline-offset-4">termos de uso</Link> e o{" "}
+          <Link href="/educacao/privacidade" className="focus-ring rounded font-semibold text-edu-ink underline underline-offset-4">aviso de privacidade</Link>.
+        </p>
+      </section>
+    </PublicEducationShell>
   );
 }

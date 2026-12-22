@@ -2,10 +2,12 @@
 
 // Renderizadores dos blocos. Recebem apenas props públicas (validadas no servidor).
 // Texto é sempre renderizado como texto (sem HTML). Interações funcionam com teclado.
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, MapPin, Pause, Play, ShieldAlert } from "lucide-react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, ExternalLink, Pause, Play, Plus, ShieldAlert } from "lucide-react";
 import type { PublicEvaluation } from "@/app/actions/education-player";
+import { CompareFrame } from "@/components/education/compare-frame";
 import { cn } from "@/lib/utils";
+import "../edu-theme.css";
 
 type Img = { mediaId?: string; src?: string; alt: string; isSimulation?: boolean };
 type Opt = { id: string; label: string };
@@ -15,11 +17,15 @@ function imageUrl(image: Img, media: MediaUrls) {
   return image.mediaId ? media[image.mediaId] : image.src;
 }
 
+const titleClass = "text-2xl font-extrabold leading-[1.15] sm:text-3xl";
+const promptClass = "text-xl font-bold leading-snug sm:text-2xl";
+const fill = (percent: number) => ({ "--fill": `${percent}%` }) as React.CSSProperties;
+
 function Paragraphs({ text, className }: { text: string; className?: string }) {
   return (
     <>
       {text.split(/\n{2,}/).map((paragraph, index) => (
-        <p key={index} className={cn("leading-7", className)}>
+        <p key={index} className={cn("leading-[1.65]", className)}>
           {paragraph}
         </p>
       ))}
@@ -29,8 +35,8 @@ function Paragraphs({ text, className }: { text: string; className?: string }) {
 
 export function SimulationTag() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-il-cream px-2.5 py-1 text-xs font-bold text-il-warm">
-      <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> Simulação educacional fictícia
+    <span className="inline-flex items-center gap-1 w-fit rounded-lg bg-edu-warnSoft px-2.5 py-1 text-sm font-semibold text-edu-warn">
+      <ShieldAlert className="h-4 w-4" aria-hidden /> Simulação educacional fictícia
     </span>
   );
 }
@@ -38,12 +44,12 @@ export function SimulationTag() {
 export function Picture({ image, media, className }: { image: Img; media: MediaUrls; className?: string }) {
   const url = imageUrl(image, media);
   return (
-    <figure className={cn("relative overflow-hidden rounded-[1.25rem] bg-il-mist ring-1 ring-il-line", className)}>
+    <figure className={cn("relative overflow-hidden rounded-2xl bg-edu-fog", className)}>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt={image.alt} className="h-full w-full object-contain" loading="lazy" draggable={false} />
       ) : (
-        <div className="grid aspect-video place-items-center p-6 text-center text-sm text-neutral-500">Imagem indisponível: {image.alt}</div>
+        <div className="grid aspect-video place-items-center p-6 text-center text-sm text-edu-stone">Imagem indisponível: {image.alt}</div>
       )}
       {image.isSimulation && <span className="absolute left-3 top-3"><SimulationTag /></span>}
     </figure>
@@ -53,10 +59,10 @@ export function Picture({ image, media, className }: { image: Img; media: MediaU
 // ------------------------------------------------------------------ expositivos
 export function RichTextView({ props }: { props: { title?: string; body: string; tone: string } }) {
   return (
-    <div className={cn("grid gap-3", props.tone !== "default" && "rounded-[1.25rem] p-5", props.tone === "note" && "bg-white ring-1 ring-il-line", props.tone === "simulation" && "bg-il-cream")}>
+    <div className={cn("grid gap-5", props.tone === "note" && "rounded-2xl bg-edu-fog p-5 sm:p-8")}>
       {props.tone === "simulation" && <SimulationTag />}
-      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
-      <Paragraphs text={props.body} className="text-il-graphite" />
+      {props.title && <h2 className="text-3xl font-extrabold leading-[1.08] sm:text-4xl">{props.title}</h2>}
+      <Paragraphs text={props.body} className="text-lg sm:text-xl" />
     </div>
   );
 }
@@ -66,8 +72,8 @@ export function ImageView({ props, media }: { props: { image: Img; caption?: str
     <div className="grid gap-2">
       <Picture image={props.image} media={media} />
       {(props.caption || props.credit) && (
-        <p className="text-sm text-neutral-600">
-          {props.caption} {props.credit && <span className="text-neutral-500">· {props.credit}</span>}
+        <p className="text-edu-stone">
+          {props.caption} {props.credit && <span className="text-edu-stone">· {props.credit}</span>}
         </p>
       )}
     </div>
@@ -77,20 +83,24 @@ export function ImageView({ props, media }: { props: { image: Img; caption?: str
 export function ProgressiveRevealView({ props }: { props: { title?: string; intro?: string; steps: Array<{ id: string; label: string; content: string }> } }) {
   const [shown, setShown] = useState(1);
   return (
-    <div className="grid gap-4">
-      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
-      {props.intro && <Paragraphs text={props.intro} className="text-il-graphite" />}
-      <ol className="grid gap-3" aria-live="polite">
+    <div className="grid gap-6">
+      {props.title && <h2 className={titleClass}>{props.title}</h2>}
+      {props.intro && <Paragraphs text={props.intro} className="text-lg text-edu-stone" />}
+      <ol className="grid" aria-live="polite">
         {props.steps.slice(0, shown).map((step, index) => (
-          <li key={step.id} className="rounded-[1rem] bg-white/90 p-4 ring-1 ring-il-line">
-            <p className="text-xs font-bold uppercase tracking-wide text-il-goldDark">{index + 1}. {step.label}</p>
-            <div className="mt-2 grid gap-2 text-sm"><Paragraphs text={step.content} /></div>
+          <li key={step.id} className={cn("relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-4 pb-8", index > 0 && "edu-step-in")}>
+            {(index < shown - 1 || shown < props.steps.length) && <span aria-hidden className="absolute bottom-0 left-[1.0625rem] top-9 w-0.5 bg-edu-line" />}
+            <span aria-hidden className={cn("grid h-9 w-9 place-items-center rounded-full font-bold text-white", index === shown - 1 ? "bg-edu-red" : "bg-edu-ink")}>{index + 1}</span>
+            <div>
+              <p className="pt-1 text-xl font-bold">{step.label}</p>
+              <div className="mt-2 grid gap-3"><Paragraphs text={step.content} className="text-lg" /></div>
+            </div>
           </li>
         ))}
       </ol>
       {shown < props.steps.length && (
-        <button type="button" onClick={() => setShown((value) => value + 1)} className="focus-ring inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold ring-1 ring-il-line hover:bg-il-cream">
-          Revelar: {props.steps[shown].label} <ChevronRight className="h-4 w-4" aria-hidden />
+        <button type="button" onClick={() => setShown((value) => value + 1)} className="focus-ring edu-btn edu-btn-line -mt-6 w-fit">
+          <Plus className="h-5 w-5" aria-hidden /> Revelar: {props.steps[shown].label}
         </button>
       )}
     </div>
@@ -98,50 +108,49 @@ export function ProgressiveRevealView({ props }: { props: { title?: string; intr
 }
 
 export function ComparisonSliderView({ props, media }: { props: { title?: string; before: Img; after: Img; beforeLabel: string; afterLabel: string; caption?: string }; media: MediaUrls }) {
-  const [position, setPosition] = useState(50);
-  const inputId = useId();
   const before = imageUrl(props.before, media);
   const after = imageUrl(props.after, media);
   return (
-    <div className="grid gap-3">
-      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.25rem] bg-il-mist ring-1 ring-il-line">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {after && <img src={after} alt={props.after.alt} className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
-        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {before && <img src={before} alt={props.before.alt} className="h-full w-full object-cover" draggable={false} />}
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-il-black" style={{ left: `${position}%` }} />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold">{props.beforeLabel}</span>
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold">{props.afterLabel}</span>
-        {(props.before.isSimulation || props.after.isSimulation) && <span className="absolute bottom-3 left-3"><SimulationTag /></span>}
-      </div>
-      <label htmlFor={inputId} className="text-sm font-semibold">Arraste para comparar {props.beforeLabel} e {props.afterLabel}</label>
-      <input id={inputId} type="range" min={0} max={100} value={position} onChange={(event) => setPosition(Number(event.target.value))} aria-valuetext={`${position}% de ${props.beforeLabel}`} className="focus-ring w-full accent-il-goldDark" />
-      {props.caption && <p className="text-sm text-neutral-600">{props.caption}</p>}
+    <div className="grid gap-4">
+      {props.title && <h2 className={titleClass}>{props.title}</h2>}
+      {props.caption && <p className="text-lg text-edu-stone">{props.caption}</p>}
+      <CompareFrame
+        className="aspect-[16/10] max-w-[max(18rem,calc((100dvh-22rem)*1.6))]"
+        /* eslint-disable-next-line @next/next/no-img-element */
+        before={before && <img src={before} alt={props.before.alt} className="h-full w-full object-cover" draggable={false} />}
+        /* eslint-disable-next-line @next/next/no-img-element */
+        after={after && <img src={after} alt={props.after.alt} className="h-full w-full object-cover" draggable={false} />}
+        beforeLabel={props.beforeLabel}
+        afterLabel={props.afterLabel}
+        label={`Arraste para comparar ${props.beforeLabel} e ${props.afterLabel}`}
+        tag={(props.before.isSimulation || props.after.isSimulation) && <SimulationTag />}
+      />
     </div>
   );
 }
 
 export function HotspotImageView({ props, media }: { props: { title?: string; image: Img; hotspots: Array<{ id: string; x: number; y: number; label: string; description: string }> }; media: MediaUrls }) {
   const [active, setActive] = useState<string | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
   const current = props.hotspots.find((item) => item.id === active) ?? null;
+  function select(id: string) {
+    setActive(id === active ? null : id);
+    setSeen((value) => (value.includes(id) ? value : [...value, id]));
+  }
   return (
-    <div className="grid gap-4">
-      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
+    <div className="edu-split">
       <div className="relative">
         <Picture image={props.image} media={media} />
         {props.hotspots.map((spot, index) => (
           <button
             key={spot.id}
             type="button"
-            onClick={() => setActive(spot.id === active ? null : spot.id)}
+            onClick={() => select(spot.id)}
             aria-pressed={spot.id === active}
             aria-label={`Ponto ${index + 1}: ${spot.label}`}
             className={cn(
-              "focus-ring absolute grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-xs font-black shadow-lg ring-2 ring-white transition-transform duration-200 hover:scale-110 motion-reduce:transition-none",
-              spot.id === active ? "bg-il-black text-white" : "bg-il-gold text-il-black"
+              "focus-ring absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white font-bold text-white shadow-lg transition-colors duration-200",
+              spot.id === active ? "bg-edu-red" : "bg-edu-ink hover:bg-edu-red"
             )}
             style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }}
           >
@@ -149,15 +158,19 @@ export function HotspotImageView({ props, media }: { props: { title?: string; im
           </button>
         ))}
       </div>
-      <div aria-live="polite" className="min-h-20 rounded-[1rem] bg-white/90 p-4 ring-1 ring-il-line">
-        {current ? (
-          <>
-            <p className="flex items-center gap-2 font-black"><MapPin className="h-4 w-4 text-il-goldDark" aria-hidden />{current.label}</p>
-            <div className="mt-2 grid gap-2 text-sm"><Paragraphs text={current.description} /></div>
-          </>
-        ) : (
-          <p className="text-sm text-neutral-600">Selecione um ponto numerado para ver a explicação.</p>
-        )}
+      <div className="edu-split-side grid content-start gap-5">
+        {props.title && <h2 className={titleClass}>{props.title}</h2>}
+        <div aria-live="polite" className="min-h-28">
+          {current ? (
+            <div key={current.id} className="edu-step-in">
+              <p className="text-xl font-bold">{current.label}</p>
+              <div className="mt-2 grid gap-3"><Paragraphs text={current.description} className="text-lg" /></div>
+            </div>
+          ) : (
+            <p className="text-lg text-edu-stone">Selecione um ponto numerado para ver a explicação.</p>
+          )}
+        </div>
+        <p className="text-[0.9375rem] font-semibold text-edu-stone">{seen.length} de {props.hotspots.length} explorados</p>
       </div>
     </div>
   );
@@ -165,41 +178,51 @@ export function HotspotImageView({ props, media }: { props: { title?: string; im
 
 export function TimelineView({ props, media }: { props: { title?: string; isSimulation: boolean; events: Array<{ id: string; label: string; title: string; description: string; image?: Img }> }; media: MediaUrls }) {
   const [index, setIndex] = useState(0);
+  const track = useRef<HTMLOListElement>(null);
   const event = props.events[index];
+  // No celular a linha rola de lado: mantém o momento atual visível.
+  useEffect(() => {
+    const list = track.current;
+    const item = list?.children[index] as HTMLElement | undefined;
+    if (list && item) list.scrollLeft = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
+  }, [index]);
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
+    <div className="grid gap-8">
+      <div className="grid gap-3">
         {props.isSimulation && <SimulationTag />}
+        {props.title && <h2 className={titleClass}>{props.title}</h2>}
       </div>
-      <ol className="flex gap-2 overflow-x-auto pb-1" aria-label="Momentos">
+      <ol ref={track} className="relative flex overflow-x-auto pb-2 motion-safe:scroll-smooth" aria-label="Momentos">
         {props.events.map((item, itemIndex) => (
-          <li key={item.id}>
+          <li key={item.id} className="relative min-w-[8.5rem] flex-1">
+            {itemIndex > 0 && <span aria-hidden className={cn("absolute left-0 right-1/2 top-[1.1875rem] h-[3px]", itemIndex <= index ? "bg-edu-ink" : "bg-edu-line")} />}
+            {itemIndex < props.events.length - 1 && <span aria-hidden className={cn("absolute left-1/2 right-0 top-[1.1875rem] h-[3px]", itemIndex < index ? "bg-edu-ink" : "bg-edu-line")} />}
             <button
               type="button"
               onClick={() => setIndex(itemIndex)}
               aria-current={itemIndex === index ? "step" : undefined}
-              className={cn(
-                "focus-ring min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-semibold ring-1 transition-colors duration-200 motion-reduce:transition-none",
-                itemIndex === index ? "bg-il-black text-white ring-il-black" : itemIndex < index ? "bg-il-cream ring-il-gold" : "bg-white ring-il-line"
-              )}
+              className="focus-ring relative flex w-full flex-col items-center gap-2 rounded-xl px-2 pb-2 pt-1.5 text-center text-[0.9375rem] font-semibold leading-tight"
             >
-              {item.label}
+              <span aria-hidden className={cn("grid h-7 w-7 place-items-center rounded-full border-[3px] transition-colors duration-200", itemIndex === index ? "border-edu-red bg-edu-red" : itemIndex < index ? "border-edu-ink bg-edu-ink text-white" : "border-edu-line bg-white")}>
+                {itemIndex < index && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
+              </span>
+              <span className={itemIndex === index ? "text-edu-ink" : "text-edu-stone"}>{item.label}</span>
             </button>
           </li>
         ))}
       </ol>
-      <div className="grid gap-4 rounded-[1.25rem] bg-white/90 p-5 ring-1 ring-il-line md:grid-cols-[1fr_1fr]" aria-live="polite">
-        <div className="grid content-start gap-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-il-goldDark">{event.label}</p>
-          <h3 className="text-xl font-black">{event.title}</h3>
-          <div className="grid gap-2 text-sm"><Paragraphs text={event.description} /></div>
+      <div aria-live="polite">
+        <div key={event.id} className={cn("edu-step-in", event.image && "edu-split")}>
+          {event.image && <Picture image={event.image} media={media} />}
+          <div className="rounded-2xl bg-edu-fog p-6 sm:p-8">
+            <h3 className="text-2xl font-bold">{event.title}</h3>
+            <div className="mt-3 grid gap-3"><Paragraphs text={event.description} className="text-lg" /></div>
+          </div>
         </div>
-        {event.image && <Picture image={event.image} media={media} />}
       </div>
-      <div className="flex justify-between">
-        <button type="button" disabled={index === 0} onClick={() => setIndex((value) => value - 1)} className="focus-ring min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-40">← Anterior</button>
-        <button type="button" disabled={index === props.events.length - 1} onClick={() => setIndex((value) => value + 1)} className="focus-ring min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-40">Próximo momento →</button>
+      <div className="flex justify-between gap-3">
+        <button type="button" disabled={index === 0} onClick={() => setIndex((value) => value - 1)} className="focus-ring edu-btn edu-btn-quiet disabled:invisible"><ArrowLeft className="h-5 w-5" aria-hidden /> Anterior</button>
+        <button type="button" disabled={index === props.events.length - 1} onClick={() => setIndex((value) => value + 1)} className="focus-ring edu-btn edu-btn-line disabled:invisible">Próximo momento <ArrowRight className="h-5 w-5" aria-hidden /></button>
       </div>
     </div>
   );
@@ -208,12 +231,12 @@ export function TimelineView({ props, media }: { props: { title?: string; isSimu
 export function ReferencesView({ props }: { props: { items: Array<{ id: string; citation: string; url?: string; doi?: string }> } }) {
   return (
     <div className="grid gap-3">
-      <h2 className="text-2xl font-black">Referências</h2>
-      <ol className="grid list-decimal gap-2 pl-5 text-sm leading-6">
+      <h2 className={titleClass}>Referências</h2>
+      <ol className="grid list-decimal gap-3 pl-6 text-[1.0625rem]">
         {props.items.map((item) => (
           <li key={item.id}>
             {item.citation}
-            {item.doi && <span className="text-neutral-600"> · DOI {item.doi}</span>}
+            {item.doi && <span className="text-edu-stone"> · DOI {item.doi}</span>}
             {item.url && (
               <a href={item.url} target="_blank" rel="noopener noreferrer" className="focus-ring ml-1 inline-flex items-center gap-1 rounded font-semibold underline underline-offset-4">
                 acessar <ExternalLink className="h-3 w-3" aria-hidden />
@@ -228,14 +251,17 @@ export function ReferencesView({ props }: { props: { items: Array<{ id: string; 
 
 export function SummaryView({ props }: { props: { title?: string; points: string[]; closing?: string } }) {
   return (
-    <div className="grid gap-4 rounded-[1.5rem] bg-il-black p-6 text-white">
-      <h2 className="text-2xl font-black">{props.title ?? "O que você aprendeu"}</h2>
-      <ul className="grid gap-2">
+    <div className="edu-dark grid gap-8 rounded-3xl bg-edu-ink p-6 text-white sm:p-10">
+      <h2 className="text-3xl font-extrabold leading-[1.08] sm:text-4xl">{props.title ?? "O que você aprendeu"}</h2>
+      <ul className="grid gap-5">
         {props.points.map((point, index) => (
-          <li key={index} className="flex gap-3 text-sm leading-6"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-il-gold" aria-hidden />{point}</li>
+          <li key={index} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-4 text-lg sm:text-xl">
+            <span aria-hidden className="mt-0.5 grid h-7 w-7 place-items-center rounded-full bg-edu-red"><Check className="h-4 w-4" strokeWidth={3.5} /></span>
+            {point}
+          </li>
         ))}
       </ul>
-      {props.closing && <p className="text-sm text-white/75">{props.closing}</p>}
+      {props.closing && <p className="text-white/75">{props.closing}</p>}
     </div>
   );
 }
@@ -247,11 +273,13 @@ type InteractiveProps<P> = {
   evaluation: PublicEvaluation | null;
   disabled: boolean;
   onSubmit: (response: unknown) => void;
+  // Comentário da resposta, exibido junto da pergunta (não no fim da página).
+  feedback?: React.ReactNode;
 };
 
 function SubmitButton({ disabled, label = "Responder" }: { disabled: boolean; label?: string }) {
   return (
-    <button type="submit" disabled={disabled} className="focus-ring inline-flex min-h-11 w-fit items-center rounded-full bg-il-black px-5 text-sm font-semibold text-white hover:bg-il-graphite disabled:opacity-50">
+    <button type="submit" disabled={disabled} className="focus-ring edu-btn edu-btn-red w-full sm:w-fit">
       {label}
     </button>
   );
@@ -259,18 +287,19 @@ function SubmitButton({ disabled, label = "Responder" }: { disabled: boolean; la
 
 function ChoiceList({ name, options, multiple, selected, onChange, locked, correct }: { name: string; options: Opt[]; multiple: boolean; selected: string[]; onChange: (value: string[]) => void; locked: boolean; correct: string[] | null }) {
   return (
-    <fieldset className="grid gap-2">
+    <fieldset className="grid gap-3">
       <legend className="sr-only">Alternativas</legend>
       {options.map((option) => {
         const checked = selected.includes(option.id);
         const isRight = correct?.includes(option.id);
+        const isMiss = Boolean(correct) && checked && !isRight;
         return (
           <label
             key={option.id}
             className={cn(
-              "flex min-h-12 cursor-pointer items-center gap-3 rounded-[1rem] border px-4 py-3 text-sm font-semibold transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-il-gold motion-reduce:transition-none",
-              correct && isRight ? "border-il-goldDark bg-il-cream" : checked ? "border-il-black bg-white" : "border-il-line bg-white/80 hover:border-neutral-400",
-              locked && "cursor-default"
+              "flex min-h-[3.75rem] items-center gap-4 rounded-2xl border-2 px-4 py-3.5 text-[1.0625rem] font-semibold leading-snug transition-colors duration-200 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-edu-ink",
+              isRight ? "border-edu-ok bg-edu-okSoft" : isMiss ? "border-edu-warn bg-edu-warnSoft" : checked ? "border-edu-ink bg-edu-fog" : "border-edu-line bg-white",
+              locked ? "cursor-default" : "cursor-pointer hover:border-edu-ink"
             )}
           >
             <input
@@ -280,10 +309,11 @@ function ChoiceList({ name, options, multiple, selected, onChange, locked, corre
               checked={checked}
               disabled={locked}
               onChange={() => onChange(multiple ? (checked ? selected.filter((value) => value !== option.id) : [...selected, option.id]) : [option.id])}
-              className="h-4 w-4 accent-il-goldDark"
+              className="h-5 w-5 shrink-0 accent-edu-ink outline-none"
             />
-            <span className="flex-1">{option.label}</span>
-            {correct && isRight && <span className="text-xs font-bold text-il-warm">Correta</span>}
+            <span className="min-w-0 flex-1">{option.label}</span>
+            {isRight && <span className="inline-flex items-center gap-1 text-[0.9375rem] font-bold text-edu-ok"><Check className="h-5 w-5" strokeWidth={3} aria-hidden /><span>Correta</span></span>}
+            {isMiss && <span className="text-[0.9375rem] font-bold text-edu-warn">Sua resposta</span>}
           </label>
         );
       })}
@@ -291,121 +321,139 @@ function ChoiceList({ name, options, multiple, selected, onChange, locked, corre
   );
 }
 
-export function MultipleChoiceView({ props, media, evaluation, disabled, onSubmit }: InteractiveProps<{ prompt: string; image?: Img; options: Opt[] }>) {
+export function MultipleChoiceView({ props, media, evaluation, disabled, onSubmit, feedback }: InteractiveProps<{ prompt: string; image?: Img; options: Opt[] }>) {
   const [selected, setSelected] = useState<string[]>([]);
   const name = useId();
   const locked = Boolean(evaluation && !evaluation.canRetry);
   const correct = typeof evaluation?.reveal.correctOptionId === "string" ? [evaluation.reveal.correctOptionId] : null;
   return (
-    <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (selected[0]) onSubmit({ optionId: selected[0] }); }}>
-      <h2 className="text-xl font-black leading-snug">{props.prompt}</h2>
+    <form className={props.image ? "edu-split" : undefined} onSubmit={(event) => { event.preventDefault(); if (selected[0]) onSubmit({ optionId: selected[0] }); }}>
       {props.image && <Picture image={props.image} media={media} />}
+      <div className="edu-split-side grid gap-6">
+      <h2 className={promptClass}>{props.prompt}</h2>
       <ChoiceList name={name} options={props.options} multiple={false} selected={selected} onChange={setSelected} locked={locked} correct={correct} />
       {!locked && <SubmitButton disabled={disabled || !selected.length} label={evaluation?.canRetry ? "Tentar novamente" : "Responder"} />}
+      {feedback}
+      </div>
     </form>
   );
 }
 
-export function MultipleResponseView({ props, media, evaluation, disabled, onSubmit }: InteractiveProps<{ prompt: string; image?: Img; options: Opt[] }>) {
+export function MultipleResponseView({ props, media, evaluation, disabled, onSubmit, feedback }: InteractiveProps<{ prompt: string; image?: Img; options: Opt[] }>) {
   const [selected, setSelected] = useState<string[]>([]);
   const name = useId();
   const locked = Boolean(evaluation && !evaluation.canRetry);
   const correct = Array.isArray(evaluation?.reveal.correctOptionIds) ? (evaluation.reveal.correctOptionIds as string[]) : null;
   return (
-    <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (selected.length) onSubmit({ optionIds: selected }); }}>
-      <h2 className="text-xl font-black leading-snug">{props.prompt}</h2>
-      <p className="text-sm text-neutral-600">Marque todas as alternativas que se aplicam.</p>
+    <form className={props.image ? "edu-split" : undefined} onSubmit={(event) => { event.preventDefault(); if (selected.length) onSubmit({ optionIds: selected }); }}>
       {props.image && <Picture image={props.image} media={media} />}
+      <div className="edu-split-side grid gap-6">
+      <h2 className={promptClass}>{props.prompt}</h2>
+      <p className="-mt-3 text-edu-stone">Marque todas as alternativas que se aplicam.</p>
       <ChoiceList name={name} options={props.options} multiple selected={selected} onChange={setSelected} locked={locked} correct={correct} />
       {!locked && <SubmitButton disabled={disabled || !selected.length} label={evaluation?.canRetry ? "Tentar novamente" : "Responder"} />}
+      {feedback}
+      </div>
     </form>
   );
 }
 
-export function OrderingView({ props, evaluation, disabled, onSubmit }: InteractiveProps<{ prompt: string; items: Opt[] }>) {
+export function OrderingView({ props, evaluation, disabled, onSubmit, feedback }: InteractiveProps<{ prompt: string; items: Opt[] }>) {
   const [order, setOrder] = useState(props.items.map((item) => item.id));
   const locked = Boolean(evaluation && !evaluation.canRetry);
   const correctOrder = Array.isArray(evaluation?.reveal.correctOrder) ? (evaluation.reveal.correctOrder as string[]) : null;
   const label = (value: string) => props.items.find((item) => item.id === value)?.label ?? value;
+  // Os botões da ponta usam aria-disabled (e não disabled) para o teclado não perder o foco.
   const move = (index: number, delta: number) =>
     setOrder((current) => {
+      if (!current[index + delta]) return current;
       const next = [...current];
       [next[index], next[index + delta]] = [next[index + delta], next[index]];
       return next;
     });
+  const arrow = "focus-ring grid h-11 w-11 place-items-center rounded-xl hover:bg-edu-fog aria-disabled:cursor-default aria-disabled:opacity-25 aria-disabled:hover:bg-transparent";
   return (
-    <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); onSubmit({ order }); }}>
-      <h2 className="text-xl font-black leading-snug">{props.prompt}</h2>
-      <ol className="grid gap-2" aria-live="polite">
-        {order.map((value, index) => (
-          <li key={value} className={cn("flex items-center gap-3 rounded-[1rem] border bg-white px-4 py-2 text-sm font-semibold", correctOrder && correctOrder[index] === value ? "border-il-goldDark" : "border-il-line")}>
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-il-mist text-xs font-black">{index + 1}</span>
-            <span className="flex-1">{label(value)}</span>
-            {!locked && (
-              <span className="flex gap-1">
-                <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Subir ${label(value)}`} className="focus-ring grid h-9 w-9 place-items-center rounded-full hover:bg-il-mist disabled:opacity-30"><ArrowUp className="h-4 w-4" aria-hidden /></button>
-                <button type="button" onClick={() => move(index, 1)} disabled={index === order.length - 1} aria-label={`Descer ${label(value)}`} className="focus-ring grid h-9 w-9 place-items-center rounded-full hover:bg-il-mist disabled:opacity-30"><ArrowDown className="h-4 w-4" aria-hidden /></button>
-              </span>
-            )}
-          </li>
-        ))}
+    <form className="grid gap-6" onSubmit={(event) => { event.preventDefault(); onSubmit({ order }); }}>
+      <h2 className={promptClass}>{props.prompt}</h2>
+      <ol className="grid gap-3" aria-live="polite">
+        {order.map((value, index) => {
+          const right = correctOrder && correctOrder[index] === value;
+          return (
+            <li key={value} className={cn("flex min-h-[3.75rem] items-center gap-4 rounded-2xl border-2 bg-white py-2 pl-4 pr-2 text-[1.0625rem] font-semibold leading-snug", !correctOrder ? "border-edu-line" : right ? "border-edu-ok bg-edu-okSoft" : "border-edu-warn bg-edu-warnSoft")}>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-edu-ink text-[0.9375rem] font-bold text-white">{index + 1}</span>
+              <span className="min-w-0 flex-1">{label(value)}</span>
+              {!locked && (
+                <span className="flex shrink-0">
+                  <button type="button" onClick={() => move(index, -1)} aria-disabled={index === 0} aria-label={`Subir ${label(value)}`} className={arrow}><ArrowUp className="h-5 w-5" aria-hidden /></button>
+                  <button type="button" onClick={() => move(index, 1)} aria-disabled={index === order.length - 1} aria-label={`Descer ${label(value)}`} className={arrow}><ArrowDown className="h-5 w-5" aria-hidden /></button>
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ol>
-      {correctOrder && (
-        <p className="text-sm text-neutral-600">Sequência esperada: {correctOrder.map(label).join(" → ")}</p>
+      {correctOrder && correctOrder.some((value, index) => order[index] !== value) && (
+        <div className="rounded-2xl bg-edu-fog p-5">
+          <p className="font-bold">Sequência esperada</p>
+          <ol className="mt-2 grid list-decimal gap-1 pl-5">{correctOrder.map((value) => <li key={value}>{label(value)}</li>)}</ol>
+        </div>
       )}
       {!locked && <SubmitButton disabled={disabled} label={evaluation?.canRetry ? "Tentar novamente" : "Confirmar ordem"} />}
+      {feedback}
     </form>
   );
 }
 
-export function MatchingView({ props, evaluation, disabled, onSubmit }: InteractiveProps<{ prompt: string; left: Opt[]; right: Opt[] }>) {
+export function MatchingView({ props, evaluation, disabled, onSubmit, feedback }: InteractiveProps<{ prompt: string; left: Opt[]; right: Opt[] }>) {
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const locked = Boolean(evaluation && !evaluation.canRetry);
   const expected = evaluation?.reveal.pairs as Record<string, string> | undefined;
   const complete = props.left.every((item) => pairs[item.id]);
   return (
-    <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (complete) onSubmit({ pairs }); }}>
-      <h2 className="text-xl font-black leading-snug">{props.prompt}</h2>
+    <form className="grid gap-6" onSubmit={(event) => { event.preventDefault(); if (complete) onSubmit({ pairs }); }}>
+      <h2 className={promptClass}>{props.prompt}</h2>
       <div className="grid gap-2">
         {props.left.map((item) => {
           const selectId = `${item.id}-par`;
           const right = expected && expected[item.id] === pairs[item.id];
           return (
-            <div key={item.id} className={cn("grid min-w-0 gap-2 rounded-[1rem] border bg-white p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center", expected ? (right ? "border-il-goldDark" : "border-il-black") : "border-il-line")}>
-              <label htmlFor={selectId} className="text-sm font-semibold">{item.label}</label>
+            <div key={item.id} className={cn("grid min-w-0 gap-3 rounded-2xl border-2 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-center", expected ? (right ? "border-edu-ok bg-edu-okSoft" : "border-edu-warn bg-edu-warnSoft") : pairs[item.id] ? "border-edu-ink" : "border-edu-line")}>
+              <label htmlFor={selectId} className="text-[1.0625rem] font-semibold leading-snug">{item.label}</label>
               <select
                 id={selectId}
                 value={pairs[item.id] ?? ""}
                 disabled={locked}
                 onChange={(event) => setPairs((current) => ({ ...current, [item.id]: event.target.value }))}
-                className="focus-ring min-h-11 w-full min-w-0 max-w-full truncate rounded-md border border-il-line bg-white px-3 text-sm"
+                className="focus-ring min-h-12 w-full min-w-0 max-w-full truncate rounded-xl border-2 border-edu-line bg-white px-3 text-base hover:border-edu-ink disabled:border-transparent disabled:text-edu-ink disabled:opacity-100"
               >
                 <option value="">Escolha…</option>
                 {props.right.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
               {expected && !right && (
-                <p className="text-xs text-neutral-600 sm:col-span-2">Par esperado: {props.right.find((option) => option.id === expected[item.id])?.label}</p>
+                <p className="text-[0.9375rem] sm:col-span-2">Par esperado: {props.right.find((option) => option.id === expected[item.id])?.label}</p>
               )}
             </div>
           );
         })}
       </div>
       {!locked && <SubmitButton disabled={disabled || !complete} label={evaluation?.canRetry ? "Tentar novamente" : "Conferir associações"} />}
+      {feedback}
     </form>
   );
 }
 
-export function BranchingDecisionView({ props, evaluation, disabled, onSubmit }: InteractiveProps<{ prompt: string; context?: string; options: Opt[] }>) {
+export function BranchingDecisionView({ props, evaluation, disabled, onSubmit, feedback }: InteractiveProps<{ prompt: string; context?: string; options: Opt[] }>) {
   const [selected, setSelected] = useState<string[]>([]);
   const name = useId();
   const locked = Boolean(evaluation);
   return (
-    <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (selected[0]) onSubmit({ optionId: selected[0] }); }}>
-      {props.context && <div className="grid gap-2 rounded-[1rem] bg-il-cream p-4 text-sm"><Paragraphs text={props.context} /></div>}
-      <h2 className="text-xl font-black leading-snug">{props.prompt}</h2>
-      <p className="text-sm text-neutral-600">Cada escolha leva a um caminho e recebe um comentário. A decisão não pode ser alterada depois de confirmada.</p>
+    <form className="grid gap-6" onSubmit={(event) => { event.preventDefault(); if (selected[0]) onSubmit({ optionId: selected[0] }); }}>
+      {props.context && <div className="grid gap-3"><Paragraphs text={props.context} className="text-lg text-edu-stone" /></div>}
+      <h2 className={titleClass}>{props.prompt}</h2>
+      <p className="-mt-2 text-edu-stone">Cada escolha leva a um caminho e recebe um comentário. A decisão não pode ser alterada depois de confirmada.</p>
       <ChoiceList name={name} options={props.options} multiple={false} selected={selected} onChange={setSelected} locked={locked} correct={null} />
       {!locked && <SubmitButton disabled={disabled || !selected.length} label="Confirmar decisão" />}
+      {feedback}
     </form>
   );
 }
@@ -420,9 +468,8 @@ export function LayeredImageView({ props, media }: { props: { title?: string; ba
   const base = imageUrl(props.base, media);
   return (
     <div className="grid gap-4">
-      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
-      <div className="grid gap-4 md:grid-cols-[1fr_16rem]">
-        <div className="relative overflow-hidden rounded-[1.25rem] bg-il-mist ring-1 ring-il-line">
+      <div className="edu-split">
+        <div className="relative overflow-hidden rounded-2xl bg-edu-fog">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {base && <img src={base} alt={props.base.alt} className="block w-full" draggable={false} />}
           {props.layers.map((layer) => {
@@ -442,24 +489,27 @@ export function LayeredImageView({ props, media }: { props: { title?: string; ba
           })}
           {(props.base.isSimulation || props.layers.some((layer) => layer.image.isSimulation)) && <span className="absolute left-3 top-3"><SimulationTag /></span>}
         </div>
-        <div className="grid content-start gap-3">
-          <fieldset className="grid gap-2">
-            <legend className="text-sm font-black">Camadas</legend>
+        <div className="edu-split-side grid content-start gap-5">
+          {props.title && <h2 className={titleClass}>{props.title}</h2>}
+          <fieldset className="grid gap-2.5">
+            <legend className="sr-only">Camadas</legend>
             {props.layers.map((layer) => (
-              <label key={layer.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white px-3 text-sm font-semibold ring-1 ring-il-line has-[:checked]:ring-il-goldDark">
-                <input type="checkbox" checked={visible[layer.id]} onChange={(event) => { setVisible({ ...visible, [layer.id]: event.target.checked }); setFocus(layer.id); }} className="h-4 w-4 accent-il-goldDark" />
+              <label key={layer.id} className="flex min-h-[3.25rem] cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-edu-line bg-white px-4 text-[1.0625rem] font-semibold transition-colors duration-200 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-edu-ink hover:border-edu-ink has-[:checked]:border-edu-ink">
                 {layer.label}
+                <input type="checkbox" checked={visible[layer.id]} onChange={(event) => { setVisible({ ...visible, [layer.id]: event.target.checked }); setFocus(layer.id); }} className="edu-switch" />
               </label>
             ))}
           </fieldset>
-          <label htmlFor={opacityId} className="text-sm font-semibold">Transparência das camadas: {opacity}%</label>
-          <input id={opacityId} type="range" min={10} max={100} value={opacity} onChange={(event) => setOpacity(Number(event.target.value))} className="focus-ring accent-il-goldDark" />
-          <div aria-live="polite" className="rounded-xl bg-white/90 p-3 text-sm ring-1 ring-il-line">
-            {described?.description ? <><strong>{described.label}. </strong>{described.description}</> : <span className="text-neutral-600">Ative uma camada para ver a explicação.</span>}
+          <div>
+            <label htmlFor={opacityId} className="flex justify-between text-[0.9375rem] font-semibold"><span>Intensidade das camadas</span><span className="tabular-nums">{opacity}%</span></label>
+            <input id={opacityId} type="range" min={10} max={100} value={opacity} onChange={(event) => setOpacity(Number(event.target.value))} style={fill(((opacity - 10) / 90) * 100)} className="edu-range" />
+          </div>
+          <div aria-live="polite" className="rounded-2xl bg-edu-fog p-4 text-[1.0625rem]">
+            {described?.description ? <><strong>{described.label}. </strong>{described.description}</> : <span className="text-edu-stone">Ative uma camada para ver a explicação.</span>}
           </div>
         </div>
       </div>
-      {props.caption && <p className="text-sm text-neutral-600">{props.caption}</p>}
+      {props.caption && <p className="text-edu-stone">{props.caption}</p>}
     </div>
   );
 }
@@ -513,33 +563,31 @@ export function AnimationView({ props, media }: { props: { title?: string; frame
   const current = props.frames[frame];
   return (
     <div className="grid gap-3">
-      {props.title && <h2 className="text-2xl font-black">{props.title}</h2>}
+      {props.title && <h2 className={titleClass}>{props.title}</h2>}
       <Picture image={current.image} media={media} />
-      <p aria-live="polite" className="min-h-6 text-sm font-semibold">{current.caption}</p>
+      <p aria-live="polite" className="min-h-7 text-lg font-semibold">{current.caption}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={togglePlayback} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-il-black px-5 text-sm font-semibold text-white">
+        <button type="button" onClick={togglePlayback} className="focus-ring edu-btn">
           {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}{" "}
           {playing ? "Pausar" : frame >= lastFrame ? (reducedMotion ? "Voltar ao início" : "Repetir") : reducedMotion ? "Próximo quadro" : "Reproduzir"}
         </button>
         <label htmlFor={sliderId} className="sr-only">Quadro da animação</label>
-        <input id={sliderId} type="range" min={0} max={props.frames.length - 1} value={frame} onChange={(event) => { setPlaying(false); setFrame(Number(event.target.value)); }} aria-valuetext={`Quadro ${frame + 1} de ${props.frames.length}`} className="focus-ring flex-1 accent-il-goldDark" />
-        <span className="text-xs font-semibold tabular-nums text-neutral-600">{frame + 1}/{props.frames.length}</span>
+        <input id={sliderId} type="range" min={0} max={props.frames.length - 1} value={frame} onChange={(event) => { setPlaying(false); setFrame(Number(event.target.value)); }} aria-valuetext={`Quadro ${frame + 1} de ${props.frames.length}`} style={fill(lastFrame ? (frame / lastFrame) * 100 : 100)} className="edu-range min-w-32 flex-1" />
+        <span className="font-semibold tabular-nums text-edu-stone">{frame + 1}/{props.frames.length}</span>
       </div>
-      {props.caption && <p className="text-sm text-neutral-600">{props.caption}</p>}
+      {props.caption && <p className="text-edu-stone">{props.caption}</p>}
     </div>
   );
 }
 
-export function VisualIdentificationView({ props, media, evaluation, disabled, onSubmit }: InteractiveProps<{ prompt: string; image: Img; allowRetry: boolean }>) {
+export function VisualIdentificationView({ props, media, evaluation, disabled, onSubmit, feedback }: InteractiveProps<{ prompt: string; image: Img; allowRetry: boolean }>) {
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
   const locked = Boolean(evaluation && !evaluation.canRetry);
   const targets = Array.isArray(evaluation?.reveal.targets) ? (evaluation.reveal.targets as Array<{ id: string; x: number; y: number; radius: number }>) : [];
   const url = imageUrl(props.image, media);
   const clamp = (value: number) => Math.min(1, Math.max(0, Math.round(value * 1000) / 1000));
   return (
-    <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (point) onSubmit(point); }}>
-      <h2 className="text-xl font-black leading-snug">{props.prompt}</h2>
-      <p className="text-sm text-neutral-600">Clique na imagem para marcar. Pelo teclado: foque a imagem e use as setas para mover a marcação.</p>
+    <form className="edu-split" onSubmit={(event) => { event.preventDefault(); if (point) onSubmit(point); }}>
       <div
         role="application"
         tabIndex={locked ? -1 : 0}
@@ -560,18 +608,23 @@ export function VisualIdentificationView({ props, media, evaluation, disabled, o
             setPoint({ x: clamp(current.x + move[0]), y: clamp(current.y + move[1]) });
           }
         }}
-        className={cn("focus-ring relative overflow-hidden rounded-[1.25rem] bg-il-mist ring-1 ring-il-line", !locked && "cursor-crosshair")}
+        className={cn("focus-ring relative overflow-hidden rounded-2xl bg-edu-fog", !locked && "cursor-crosshair")}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {url ? <img src={url} alt="" className="block w-full" draggable={false} /> : <div className="grid aspect-video place-items-center text-sm">Imagem indisponível</div>}
         {targets.map((item) => (
-          <span key={item.id} aria-hidden className="absolute rounded-full border-2 border-dashed border-il-goldDark bg-il-gold/20" style={{ left: `${(item.x - item.radius) * 100}%`, top: `${(item.y - item.radius) * 100}%`, width: `${item.radius * 200}%`, height: `${item.radius * 200}%` }} />
+          <span key={item.id} aria-hidden className="absolute rounded-full border-[3px] border-dashed border-edu-ok bg-edu-ok/10" style={{ left: `${(item.x - item.radius) * 100}%`, top: `${(item.y - item.radius) * 100}%`, width: `${item.radius * 200}%`, height: `${item.radius * 200}%` }} />
         ))}
-        {point && <span aria-hidden className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-il-black shadow-lg" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} />}
+        {point && <span aria-hidden className="absolute h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-edu-red shadow-lg" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} />}
         {props.image.isSimulation && <span className="absolute left-3 top-3"><SimulationTag /></span>}
       </div>
-      {targets.length > 0 && <p className="text-sm text-neutral-600">A área tracejada indica a resposta esperada.</p>}
+      <div className="edu-split-side grid gap-6">
+      <h2 className={promptClass}>{props.prompt}</h2>
+      <p className="-mt-3 text-edu-stone">Toque ou clique na imagem para marcar. Pelo teclado, foque a imagem e use as setas.</p>
+      {targets.length > 0 && <p className="text-edu-stone">A área tracejada indica a resposta esperada.</p>}
       {!locked && <SubmitButton disabled={disabled || !point} label={evaluation?.canRetry ? "Tentar novamente" : "Confirmar marcação"} />}
+      {feedback}
+      </div>
     </form>
   );
 }
