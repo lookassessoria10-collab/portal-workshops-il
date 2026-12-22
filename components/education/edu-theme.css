@@ -1,0 +1,354 @@
+/* Tema da IL Educação. Tudo é restrito a .edu ou a classes edu-*: o portal de workshops e o
+   painel não mudam. */
+.edu {
+  min-height: 100dvh;
+  background: #fff;
+  color: #151515;
+  font-family: var(--font-edu), "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.55;
+}
+
+body:has(.edu) {
+  background: #fff;
+}
+
+.edu :is(h1, h2, h3) {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+/* :where: sem peso, para não anular o corte de texto em uma linha (truncate). */
+:where(.edu p) {
+  text-wrap: pretty;
+}
+
+/* O anel dourado do portal tem pouco contraste sobre branco: aqui o foco é preto (ou branco no escuro). */
+.edu .focus-ring:focus-visible,
+.edu summary:focus-visible {
+  outline: 3px solid #151515;
+  outline-offset: 3px;
+}
+
+.edu .edu-dark .focus-ring:focus-visible {
+  outline-color: #fff;
+}
+
+.edu-gutter {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 82rem;
+  padding-inline: max(1.25rem, env(safe-area-inset-left, 0px)) max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 1024px) {
+  .edu-gutter {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Botões */
+.edu-btn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  background: #151515;
+  color: #fff;
+  transition: background-color 0.18s, color 0.18s, box-shadow 0.18s, opacity 0.18s;
+}
+
+.edu-btn:hover {
+  background: #d3202f;
+}
+
+.edu-btn:disabled {
+  background: #e4e1dc;
+  color: #625e59;
+  cursor: not-allowed;
+}
+
+.edu-btn-red {
+  background: #d3202f;
+}
+
+.edu-btn-red:hover {
+  background: #a81522;
+}
+
+.edu-btn-line {
+  background: transparent;
+  color: #151515;
+  box-shadow: inset 0 0 0 1.5px #151515;
+}
+
+.edu-btn-line:hover {
+  background: #151515;
+  color: #fff;
+}
+
+.edu-btn-quiet {
+  background: transparent;
+  color: #151515;
+  padding-inline: 0.875rem;
+}
+
+.edu-btn-quiet:hover {
+  background: #f1efec;
+}
+
+.edu-dark .edu-btn {
+  background: #fff;
+  color: #151515;
+}
+
+.edu-dark .edu-btn:hover {
+  background: #d3202f;
+  color: #fff;
+}
+
+.edu-dark .edu-btn-line,
+.edu-dark .edu-btn-quiet {
+  background: transparent;
+  color: #fff;
+}
+
+.edu-dark .edu-btn-line {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+}
+
+/* Controle deslizante nativo com a cara da IL Educação. --fill vem do componente. */
+.edu-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.edu-range::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: linear-gradient(to right, #d3202f var(--fill, 50%), #8f8a83 var(--fill, 50%));
+}
+
+.edu-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.5625rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #d3202f;
+  box-shadow: 0 0 0 1.5px #151515;
+}
+
+.edu-range::-moz-range-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: #8f8a83;
+}
+
+.edu-range::-moz-range-progress {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: #d3202f;
+}
+
+.edu-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #d3202f;
+  box-shadow: 0 0 0 1.5px #151515;
+}
+
+.edu-range:focus-visible {
+  outline: 3px solid #151515;
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* Comparador: o controle nativo cobre a imagem inteira, então dá para arrastar em qualquer
+   ponto e também usar as setas. A alça visível acompanha exatamente o botão nativo (3rem). */
+.edu-compare-input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.edu-compare-input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.edu-compare-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 3rem;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.edu-compare-input::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+
+.edu-compare-input::-moz-range-thumb {
+  width: 3rem;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.edu-compare:has(.edu-compare-input:focus-visible) {
+  outline: 3px solid #151515;
+  outline-offset: 3px;
+}
+
+/* Blocos de estudo: a divisão em colunas depende da largura do bloco, não da tela,
+   porque o mesmo bloco aparece no player e na prévia estreita do painel. */
+.edu-block {
+  container-type: inline-size;
+}
+
+.edu-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@container (min-width: 46rem) {
+  .edu-split {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .edu-split > .edu-split-side {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+/* Modo estudo: com o player aberto, a navegação some e sobra só o conteúdo. */
+.edu-shell:has([data-edu-focus]) .edu-chrome {
+  display: none;
+}
+
+.edu-shell:has([data-edu-focus]) :is(.edu-main, .edu-main > main) {
+  margin: 0;
+  max-width: none;
+  padding: 0;
+}
+
+/* Movimento: só existe para quem não pediu menos movimento. O estado parado é o final. */
+@media (prefers-reduced-motion: no-preference) {
+  .edu-step-in {
+    animation: edu-step-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .edu-pop {
+    animation: edu-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+
+  .edu-cover svg {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .edu-card:hover .edu-cover svg {
+    transform: scale(1.05);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .edu-reveal {
+      animation: edu-reveal auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes edu-step-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes edu-pop {
+  from { opacity: 0; transform: scale(0.94); }
+}
+
+@keyframes edu-reveal {
+  from { opacity: 0.2; transform: translateY(36px); }
+}
+
+/* Foco do exercício da lupa: a própria lupa ganha o anel vermelho. */
+.edu-lens:focus-visible .edu-lens-ring {
+  stroke: #d3202f;
+}
+
+/* Chave liga/desliga: continua sendo um checkbox nativo. */
+.edu-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.625rem;
+  margin: 0;
+  border-radius: 999px;
+  background: #8f8a83;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.18s;
+}
+
+.edu-switch::before {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s;
+}
+
+.edu-switch:checked {
+  background: #d3202f;
+}
+
+.edu-switch:checked::before {
+  transform: translateX(1.125rem);
+}
+
+@media (forced-colors: active) {
+  .edu-switch,
+  .edu-range {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+}

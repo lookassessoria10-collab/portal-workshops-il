@@ -18,7 +18,7 @@ export default async function EducationInvitationPage({ searchParams }: { search
       aside={<p>Recebeu este link de outra pessoa? Convites são pessoais. Fale com a equipe da IL para receber o seu.</p>}
     >
       {params.token && !token ? (
-        <p role="alert" className="text-sm font-semibold">Este link de convite está incompleto. Confira a mensagem recebida.</p>
+        <p role="alert" className="rounded-xl bg-edu-warnSoft p-4 font-semibold">Este link de convite está incompleto. Confira a mensagem recebida.</p>
       ) : (
         <InvitationRedeemForm signupOpen={isEducationSignupOpen()} token={token} hasPending={hasPending} />
       )}

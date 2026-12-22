@@ -1,4 +1,5 @@
-import { DataWarning, ExperienceList } from "@/components/education/experience-list";
+import Link from "next/link";
+import { DataWarning, EmptyState, ExperienceGrid, PageTitle } from "@/components/education/experience-list";
 import { loadStudentDashboard } from "@/lib/education/student-page";
 
 export const metadata = { title: "Meus estudos · IL Educação" };
@@ -10,16 +11,24 @@ export default async function EducationMyStudiesPage() {
   return (
     <>
       <DataWarning show={failed} />
-      <h1 className="text-3xl font-black">Meus estudos</h1>
-      <p className="mt-2 text-neutral-600">Seu histórico de aprendizagem. Ninguém além de você vê esta página.</p>
-      <section className="mt-8">
-        <h2 className="mb-3 text-lg font-black">Em andamento</h2>
-        <ExperienceList items={inProgress} empty="Você ainda não começou nenhuma experiência." />
+      <PageTitle title="Meus estudos">Seu histórico de aprendizagem. Só você vê esta página.</PageTitle>
+      <section>
+        <h2 className="mb-5 text-2xl font-extrabold sm:text-3xl">Em andamento</h2>
+        <ExperienceGrid
+          items={inProgress}
+          empty={
+            <EmptyState kind="timeline" title="Nenhum estudo em andamento">
+              <Link href="/educacao/experiencias" className="focus-ring rounded font-semibold text-edu-ink underline underline-offset-4">Escolher uma experiência</Link>
+            </EmptyState>
+          }
+        />
       </section>
-      <section className="mt-10">
-        <h2 className="mb-3 text-lg font-black">Concluídas</h2>
-        <ExperienceList items={completed} empty="Suas experiências concluídas aparecerão aqui." />
-      </section>
+      {completed.length > 0 && (
+        <section className="mt-14">
+          <h2 className="mb-5 text-2xl font-extrabold sm:text-3xl">Concluídas</h2>
+          <ExperienceGrid items={completed} empty={null} />
+        </section>
+      )}
     </>
   );
 }

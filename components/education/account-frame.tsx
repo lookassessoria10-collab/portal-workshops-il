@@ -1,48 +1,28 @@
-import Link from "next/link";
-import { PublicShell } from "@/components/public/public-shell";
+import { Cover } from "@/components/education/cover";
+import { PublicEducationShell } from "@/components/education/public-education-shell";
 
 // Moldura das páginas de conta da IL Educação (fora da audiência do portal e sem despedida).
-export function AccountFrame({
-  eyebrow = "IL Educação",
-  title,
-  intro,
-  children,
-  aside
-}: {
-  eyebrow?: string;
-  title: string;
-  intro?: React.ReactNode;
-  children: React.ReactNode;
-  aside?: React.ReactNode;
-}) {
+export function AccountFrame({ title, intro, children, aside }: { title: string; intro?: React.ReactNode; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <PublicShell trackAudience={false} showExitIntent={false}>
-      <main className="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,32rem)_1fr] lg:py-16">
-        <section className="lg-panel-strong rounded-[2rem] p-6 sm:p-8">
-          <Link href="/educacao" className="focus-ring rounded text-xs font-bold uppercase tracking-[0.2em] text-il-goldDark">
-            {eyebrow}
-          </Link>
-          <h1 className="mt-2 text-3xl font-black leading-tight">{title}</h1>
-          {intro && <div className="mt-3 text-sm leading-6 text-neutral-600">{intro}</div>}
-          <div className="mt-6">{children}</div>
+    <PublicEducationShell showSignIn={false}>
+      <div className="grid lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section className="mx-auto w-full max-w-[36rem] px-5 py-12 sm:px-8 lg:py-20">
+          <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl">{title}</h1>
+          {intro && <div className="mt-4 text-lg text-edu-stone">{intro}</div>}
+          <div className="mt-8">{children}</div>
+          {aside && <aside className="mt-10 border-t border-edu-line pt-6 text-edu-stone">{aside}</aside>}
         </section>
-        {aside && <aside className="self-start text-sm leading-6 text-il-graphite lg:pt-8">{aside}</aside>}
-      </main>
-    </PublicShell>
+        <Cover kind="visualChallenge" seed="conta-il-5" className="hidden lg:sticky lg:top-[4.5rem] lg:block lg:h-[calc(100dvh-4.5rem)]" />
+      </div>
+    </PublicEducationShell>
   );
 }
 
 export function LegalText({ content, pending }: { content: string; pending: boolean }) {
   return (
-    <div className="grid gap-4">
-      {pending && (
-        <p className="rounded-2xl bg-il-cream p-3 text-sm font-semibold">
-          Versão preliminar, pendente de aprovação jurídica.
-        </p>
-      )}
-      {content.split(/\n{2,}/).map((paragraph, index) => (
-        <p key={index} className="text-sm leading-7 text-il-graphite">{paragraph}</p>
-      ))}
+    <div className="grid gap-5">
+      {pending && <p className="rounded-xl bg-edu-warnSoft p-4 font-semibold">Versão preliminar, pendente de aprovação jurídica.</p>}
+      {content.split(/\n{2,}/).map((paragraph, index) => <p key={index} className="text-[1.0625rem]">{paragraph}</p>)}
     </div>
   );
 }

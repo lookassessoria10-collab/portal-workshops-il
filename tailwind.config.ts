@@ -17,6 +17,23 @@ const config: Config = {
           paper: "#fbfaf8",
           line: "#dedbd5",
           mist: "#f3f3ee"
+        },
+        // IL Educação: branco, preto e vermelho institucional, com dourado de apoio.
+        edu: {
+          ink: "#151515",
+          coal: "#1d1d1f",
+          red: "#d3202f",
+          redDark: "#a81522",
+          blush: "#fbe4e1",
+          gold: "#d9b06f",
+          sand: "#f1e6d4",
+          fog: "#f5f4f2",
+          line: "#e4e1dc",
+          stone: "#625e59",
+          ok: "#136b43",
+          okSoft: "#e2f3ea",
+          warn: "#8a4b00",
+          warnSoft: "#fdf0dc"
         }
       },
       fontFamily: {

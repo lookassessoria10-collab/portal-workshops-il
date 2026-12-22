@@ -14,17 +14,37 @@ import {
   updateStudyPreferencesAction,
   type EducationFormState
 } from "@/app/actions/education-auth";
-import { Button } from "@/components/ui/button";
-import { Field, Input, Select } from "@/components/ui/field";
 import { professionOptions } from "@/lib/education/schemas";
 import { cn } from "@/lib/utils";
 
-function Submit({ children, variant = "primary" }: { children: React.ReactNode; variant?: "primary" | "gold" | "secondary" }) {
+// Campos com alvo de toque e letra maiores que os do portal (16px evita zoom no iPhone).
+const control = "focus-ring min-h-[3.25rem] w-full rounded-xl border-2 border-edu-line bg-white px-4 text-base transition-colors duration-150 hover:border-edu-ink";
+
+function Field({ label, error, help, children }: { label: string; error?: string; help?: string; children: React.ReactNode }) {
+  return (
+    <label className="grid gap-2 font-semibold">
+      <span>{label}</span>
+      {children}
+      {help && <span className="text-sm font-normal text-edu-stone">{help}</span>}
+      {error && <span className="text-sm font-semibold text-edu-redDark">{error}</span>}
+    </label>
+  );
+}
+
+function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={control} />;
+}
+
+function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...props} className={control} />;
+}
+
+function Submit({ children, variant = "primary" }: { children: React.ReactNode; variant?: "primary" | "secondary" }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant={variant} aria-disabled={pending} disabled={pending} className="w-full sm:w-auto">
+    <button type="submit" aria-disabled={pending} disabled={pending} className={cn("focus-ring edu-btn w-full sm:w-fit", variant === "primary" ? "edu-btn-red" : "edu-btn-line")}>
       {pending ? "Enviando…" : children}
-    </Button>
+    </button>
   );
 }
 
@@ -33,7 +53,7 @@ export function FormMessage({ state }: { state: EducationFormState | null }) {
   return (
     <p
       role={state.ok ? "status" : "alert"}
-      className={cn("rounded-2xl p-3 text-sm font-semibold", state.ok ? "bg-il-cream text-il-black" : "bg-white text-il-black ring-1 ring-il-black/20")}
+      className={cn("rounded-xl p-4 font-semibold", state.ok ? "bg-edu-okSoft" : "bg-edu-warnSoft")}
     >
       {state.message}
     </p>
@@ -55,10 +75,10 @@ export function SignUpForm() {
       <Field label="Confirme a senha" error={state?.fieldErrors?.passwordConfirmation}>
         <Input name="passwordConfirmation" type="password" required autoComplete="new-password" />
       </Field>
-      <p className="text-xs leading-5 text-neutral-600">
+      <p className="text-sm text-edu-stone">
         Depois de confirmar o e-mail, você completa um perfil curto e aceita os termos de uso.
       </p>
-      <Submit variant="gold">Criar conta</Submit>
+      <Submit>Criar conta</Submit>
     </form>
   );
 }
@@ -166,24 +186,24 @@ export function OnboardingForm({
       </div>
       {categories.length > 0 && (
         <fieldset className="grid gap-2">
-          <legend className="text-sm font-semibold">Assuntos de interesse (opcional)</legend>
+          <legend className="mb-2 font-semibold">Assuntos de interesse (opcional)</legend>
           <div className="flex flex-wrap gap-2">
             {categories.map((category) => (
-              <label key={category.id} className="focus-within:outline focus-within:outline-2 focus-within:outline-il-gold inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-white/80 px-4 text-sm ring-1 ring-il-line has-[:checked]:bg-il-cream has-[:checked]:ring-il-goldDark">
-                <input type="checkbox" name="interestCategoryIds" value={category.id} defaultChecked={defaults?.interestCategoryIds?.includes(category.id)} className="accent-il-goldDark" />
+              <label key={category.id} className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border-2 border-edu-line bg-white px-4 font-semibold transition-colors duration-150 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-edu-ink hover:border-edu-ink has-[:checked]:border-edu-red has-[:checked]:bg-edu-blush">
+                <input type="checkbox" name="interestCategoryIds" value={category.id} defaultChecked={defaults?.interestCategoryIds?.includes(category.id)} className="h-5 w-5 accent-edu-red outline-none" />
                 {category.name}
               </label>
             ))}
           </div>
         </fieldset>
       )}
-      <label className="flex gap-3 text-sm leading-6">
-        <input type="checkbox" name="marketingOptIn" defaultChecked={defaults?.marketingOptIn} className="mt-1 h-4 w-4 accent-il-goldDark" />
+      <label className="flex gap-3">
+        <input type="checkbox" name="marketingOptIn" defaultChecked={defaults?.marketingOptIn} className="mt-0.5 h-5 w-5 shrink-0 accent-edu-red" />
         <span>Quero receber avisos sobre novas experiências da IL Educação (opcional).</span>
       </label>
       {terms.map((item) => <input key={item.id} type="hidden" name="termsVersionIds" value={item.id} />)}
-      <label className="flex gap-3 rounded-2xl bg-white/80 p-4 text-sm leading-6 ring-1 ring-il-line">
-        <input type="checkbox" name="acceptTerms" required className="mt-1 h-4 w-4 accent-il-goldDark" />
+      <label className="flex gap-3 rounded-xl bg-edu-fog p-4">
+        <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-5 w-5 shrink-0 accent-edu-red" />
         <span>
           Li e aceito os{" "}
           <Link href="/educacao/termos" target="_blank" className="font-semibold underline underline-offset-4">termos de uso</Link> e o{" "}
@@ -196,7 +216,7 @@ export function OnboardingForm({
       {terms.length === 0 && (
         <p role="alert" className="text-sm font-semibold">Os termos não puderam ser carregados. Tente novamente mais tarde.</p>
       )}
-      <Submit variant="gold">Salvar e continuar</Submit>
+      <Submit>Salvar e continuar</Submit>
     </form>
   );
 }
@@ -206,14 +226,14 @@ export function InvitationRedeemForm({ token, hasPending, signupOpen = false }: 
   if (state) {
     return (
       <div className="grid gap-4">
-        <p role={state.status === "ok" ? "status" : "alert"} className="rounded-2xl bg-white/85 p-4 text-sm font-semibold ring-1 ring-il-line">
+        <p role={state.status === "ok" ? "status" : "alert"} className="rounded-xl bg-edu-fog p-4 font-semibold">
           {state.message}
         </p>
         {state.status === "ok" && <Link href="/educacao/inicio" className="focus-ring font-semibold underline underline-offset-4">Ver meus conteúdos</Link>}
         {state.status === "unauthenticated" && (
           <div className="flex flex-wrap gap-3">
-            <Link href="/educacao/entrar" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-black px-5 text-sm font-semibold text-white">Entrar</Link>
-            {signupOpen && <Link href="/educacao/cadastro" className="focus-ring inline-flex min-h-11 items-center rounded-full bg-il-gold px-5 text-sm font-bold text-il-black">Criar conta</Link>}
+            <Link href="/educacao/entrar" className="focus-ring edu-btn">Entrar</Link>
+            {signupOpen && <Link href="/educacao/cadastro" className="focus-ring edu-btn edu-btn-red">Criar conta</Link>}
           </div>
         )}
         {state.status === "profileRequired" && <Link href="/educacao/boas-vindas" className="focus-ring font-semibold underline underline-offset-4">Completar perfil</Link>}
@@ -221,11 +241,11 @@ export function InvitationRedeemForm({ token, hasPending, signupOpen = false }: 
     );
   }
   if (!token && !hasPending) {
-    return <p className="text-sm text-neutral-600">Abra o link do convite que você recebeu da equipe da IL.</p>;
+    return <p className="text-edu-stone">Abra o link do convite que você recebeu da equipe da IL.</p>;
   }
   return (
     <form action={action}>
-      <Submit variant="gold">Usar convite</Submit>
+      <Submit>Usar convite</Submit>
     </form>
   );
 }
@@ -236,11 +256,11 @@ export function PreferencesForm({ categories, selected }: { categories: Array<{ 
     <form action={action} className="grid gap-4">
       <FormMessage state={state} />
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-semibold">Assuntos de interesse</legend>
+        <legend className="mb-2 font-semibold">Assuntos de interesse</legend>
         <div className="flex flex-wrap gap-2">
           {categories.map((category) => (
-            <label key={category.id} className="focus-within:outline focus-within:outline-2 focus-within:outline-il-gold inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-white/80 px-4 text-sm ring-1 ring-il-line has-[:checked]:bg-il-cream has-[:checked]:ring-il-goldDark">
-              <input type="checkbox" name="interestCategoryIds" value={category.id} defaultChecked={selected.includes(category.id)} className="accent-il-goldDark" />
+            <label key={category.id} className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border-2 border-edu-line bg-white px-4 font-semibold transition-colors duration-150 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-edu-ink hover:border-edu-ink has-[:checked]:border-edu-red has-[:checked]:bg-edu-blush">
+              <input type="checkbox" name="interestCategoryIds" value={category.id} defaultChecked={selected.includes(category.id)} className="h-5 w-5 accent-edu-red outline-none" />
               {category.name}
             </label>
           ))}
@@ -254,12 +274,12 @@ export function PreferencesForm({ categories, selected }: { categories: Array<{ 
 export function DeletionRequestForm({ alreadyRequested }: { alreadyRequested: boolean }) {
   const [state, action] = useActionState(async () => requestEducationAccountDeletionAction(), null);
   if (alreadyRequested && !state) {
-    return <p className="text-sm text-neutral-600">Seu pedido de exclusão já foi registrado e está em andamento.</p>;
+    return <p className="text-edu-stone">Seu pedido de exclusão já foi registrado e está em andamento.</p>;
   }
   if (state) return <FormMessage state={state} />;
   return (
     <form action={action} className="grid gap-3">
-      <p className="text-sm leading-6 text-neutral-600">
+      <p className="text-edu-stone">
         Você pode pedir a exclusão da sua conta educacional e dos dados de estudo. A equipe da IL conclui o pedido conforme a política de
         retenção.
       </p>

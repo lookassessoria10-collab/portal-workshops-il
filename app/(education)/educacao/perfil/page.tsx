@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DeletionRequestForm, PreferencesForm } from "@/components/education/auth-forms";
+import { PageTitle } from "@/components/education/experience-list";
 import { requireEducationStudent } from "@/lib/education/auth";
 import { getEducationCategories } from "@/lib/education/queries";
 
@@ -9,40 +10,40 @@ export default async function EducationProfilePage() {
   const context = await requireEducationStudent({ next: "/educacao/perfil" });
   const categories = await getEducationCategories();
   const profile = context.profile;
+  const section = "grid gap-5 border-t border-edu-line py-10 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-12";
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
-      <section className="lg-panel-strong rounded-[2rem] p-6 sm:p-8">
-        <h1 className="text-3xl font-black">Perfil</h1>
-        <dl className="mt-6 grid gap-3 text-sm">
-          {[
-            ["Nome", profile.fullName],
-            ["Profissão", profile.profession],
-            ["Localidade", [profile.city, profile.state].filter(Boolean).join(" / ") || "—"],
-            ["E-mail", context.email ?? "—"]
-          ].map(([label, value]) => (
-            <div key={label} className="grid grid-cols-[7rem_1fr] gap-3">
-              <dt className="font-semibold text-neutral-600">{label}</dt>
-              <dd className="font-semibold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <Link href="/educacao/boas-vindas?editar=1" className="focus-ring mt-6 inline-flex rounded text-sm font-semibold underline underline-offset-4">Editar dados</Link>
-      </section>
-      <section className="grid gap-8">
-        <div className="lg-panel rounded-[2rem] p-6 sm:p-8">
-          <h2 className="text-xl font-black">Preferências de estudo</h2>
-          <p className="mt-1 text-sm text-neutral-600">Usadas para sugerir experiências no início.</p>
-          <div className="mt-5">
-            <PreferencesForm categories={categories.data} selected={profile.preferences?.interestCategoryIds ?? []} />
-          </div>
-        </div>
-        <div className="lg-panel rounded-[2rem] p-6 sm:p-8">
-          <h2 className="text-xl font-black">Privacidade</h2>
-          <div className="mt-4">
-            <DeletionRequestForm alreadyRequested={Boolean(profile.deletionRequestedAt)} />
-          </div>
+    <>
+      <PageTitle title="Perfil" />
+      <section className={section}>
+        <h2 className="text-2xl font-bold">Seus dados</h2>
+        <div>
+          <dl className="grid gap-4 text-[1.0625rem]">
+            {[
+              ["Nome", profile.fullName],
+              ["Profissão", profile.profession],
+              ["Localidade", [profile.city, profile.state].filter(Boolean).join(" / ") || "Não informada"],
+              ["E-mail", context.email ?? "Não informado"]
+            ].map(([label, value]) => (
+              <div key={label} className="grid gap-x-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <dt className="text-edu-stone">{label}</dt>
+                <dd className="break-words font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link href="/educacao/boas-vindas?editar=1" className="focus-ring edu-btn edu-btn-line mt-6">Editar dados</Link>
         </div>
       </section>
-    </div>
+      <section className={section}>
+        <div>
+          <h2 className="text-2xl font-bold">O que você quer estudar</h2>
+          <p className="mt-1 text-edu-stone">Usamos para sugerir experiências no início.</p>
+        </div>
+        <PreferencesForm categories={categories.data} selected={profile.preferences?.interestCategoryIds ?? []} />
+      </section>
+      <section className={section}>
+        <h2 className="text-2xl font-bold">Privacidade</h2>
+        <DeletionRequestForm alreadyRequested={Boolean(profile.deletionRequestedAt)} />
+      </section>
+    </>
   );
 }
