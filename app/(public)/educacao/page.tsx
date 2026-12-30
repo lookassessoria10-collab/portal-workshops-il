@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { DemoExperience } from "@/components/education/demo-experience";
 import { FormatMosaic } from "@/components/education/format-mosaic";
-import { LensField } from "@/components/education/lens-field";
+import { PortraitLens } from "@/components/education/lens-field";
 import { PublicEducationShell } from "@/components/education/public-education-shell";
 import { isEducationSignupOpen } from "@/lib/education/signup";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,10 @@ const promises = [
   { title: "Fica só com você", text: "Seu progresso é privado: sem ranking público e sem dados de pacientes." }
 ];
 
+function Kicker({ children }: { children: React.ReactNode }) {
+  return <p className="flex items-center gap-4 text-[0.9375rem] font-bold"><span className="h-0.5 w-8 bg-[#c9a46a]" aria-hidden />{children}</p>;
+}
+
 export default function EducationLandingPage() {
   const signupOpen = isEducationSignupOpen();
   const access = [
@@ -28,28 +32,32 @@ export default function EducationLandingPage() {
   ];
   return (
     <PublicEducationShell trackAudience>
-      <div className="[container-type:inline-size]">
-      <section className="grid lg:min-h-[min(44rem,calc(100dvh-4.5rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
-        <div className="flex flex-col justify-center px-5 py-12 sm:py-16 lg:py-12 lg:pl-[max(2.5rem,calc((100cqw-82rem)/2+2.5rem))] lg:pr-14">
-          <h1 className="text-[clamp(2.75rem,6.2vw,5.25rem)] font-extrabold leading-[0.98] !tracking-[-0.04em]">Treine o olhar antes de decidir.</h1>
+      <div className="mx-auto max-w-[100rem] [container-type:inline-size]">
+      <section className="edu-noir grid lg:grid-cols-[45fr_55fr]">
+        <div className="flex flex-col justify-center px-5 pb-8 pt-10 sm:pt-14 lg:py-4 lg:pl-[max(2.5rem,calc((100cqw-82rem)/2+2.5rem))] lg:pr-14">
+          <Kicker>Observação</Kicker>
+          <h1 className="mt-5 text-[clamp(2.75rem,5.7vw,5.25rem)] font-extrabold leading-[0.98] !tracking-[-0.04em]">Treine o olhar antes de decidir.</h1>
           <p className="mt-6 max-w-lg text-lg text-edu-stone">
-            Experiências interativas para profissionais da estética: você observa, decide e recebe a explicação de cada escolha, em situações fictícias e desafios curtos.
+            Explore o retrato com a lupa. Há três símbolos escondidos na imagem. Quando encontrar um, toque ou clique para marcar.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            {signupOpen && <Link href="/educacao/cadastro" className="focus-ring edu-btn edu-btn-red">Criar conta gratuita</Link>}
-            <a href="#demonstracao" className={cn("focus-ring edu-btn", signupOpen ? "edu-btn-line" : "edu-btn-red")}>Fazer a demonstração <ArrowDown className="h-5 w-5" aria-hidden /></a>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            {signupOpen && <Link href="/educacao/cadastro" className="focus-ring edu-btn">Criar conta gratuita</Link>}
+            <a href="#demonstracao" className={cn("focus-ring edu-btn", signupOpen && "edu-btn-line")}>Fazer a demonstração <ArrowDown className="h-5 w-5 text-[#c9a46a]" aria-hidden /></a>
           </div>
           {!signupOpen && <p className="mt-5 text-[0.9375rem] text-edu-stone"><strong className="text-edu-ink">Cadastro em breve.</strong> A demonstração já está aberta, sem conta.</p>}
         </div>
-        <LensField className="h-[30rem] sm:h-[34rem] lg:h-auto">
-          <a href="#demonstracao" className="focus-ring edu-btn edu-btn-red">Seguir para a demonstração</a>
-        </LensField>
+        <div className="mx-auto w-full max-w-[48rem] px-5 pb-12 lg:max-w-none lg:self-center lg:p-0">
+          <PortraitLens>
+            <a href="#demonstracao" className="focus-ring edu-btn">Seguir para a demonstração <ArrowDown className="h-5 w-5 text-[#c9a46a]" aria-hidden /></a>
+          </PortraitLens>
+        </div>
       </section>
       </div>
 
-      <section id="demonstracao" className="scroll-mt-[4.5rem] border-t border-edu-line py-16 lg:py-24">
+      <section id="demonstracao" className="edu-noir scroll-mt-[4.5rem] border-t border-edu-line bg-[#fbfaf8] pt-16 lg:pt-24">
         <div className="edu-gutter">
-          <h2 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-5xl">Uma aula de dois minutos, do começo ao fim</h2>
+          <Kicker>Aula demonstrativa</Kicker>
+          <h2 className="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-5xl">Uma aula de dois minutos, do começo ao fim</h2>
           <p className="mt-4 max-w-2xl text-lg text-edu-stone">
             {signupOpen ? "É assim que se estuda aqui. Faça antes de criar sua conta." : "É assim que se estuda aqui. Faça enquanto preparamos a abertura do cadastro."}
           </p>

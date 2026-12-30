@@ -100,18 +100,23 @@ describe("painel do aluno (regras simples)", () => {
 describe("demonstração pública", () => {
   it("percorre observar → decidir → entender com feedback por alternativa", () => {
     render(<DemoExperience signupOpen />);
-    const slider = screen.getByLabelText(/Arraste para comparar/);
+    const slider = screen.getByLabelText(/Arraste a divisória/);
     fireEvent.change(slider, { target: { value: "20" } });
     expect(slider).toHaveValue("20");
+    // Na primeira etapa nada antecipa a resposta.
+    for (const image of screen.getAllByAltText(/Amostra/)) expect(image.getAttribute("alt")).not.toMatch(/regular|uniforme|irregular|fileira/i);
     fireEvent.click(screen.getByRole("button", { name: /Já observei/ }));
 
     const next = screen.getByRole("button", { name: /Continuar/ });
     expect(next).toBeDisabled();
     fireEvent.click(screen.getByLabelText("Amostra B"));
-    expect(screen.getByText(/Não desta vez/)).toBeInTheDocument();
+    expect(screen.getByText(/Observe os grupos de gotas em B/)).toBeInTheDocument();
+    expect(next).toBeDisabled();
+    fireEvent.click(screen.getByLabelText("Não é possível afirmar"));
+    expect(screen.getByText(/seguir uma fileira de gotas/)).toBeInTheDocument();
     expect(next).toBeDisabled();
     fireEvent.click(screen.getByLabelText("Amostra A"));
-    expect(screen.getByText(/grade regular/)).toBeInTheDocument();
+    expect(screen.getByText(/Resposta correta\. Na amostra A/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
 
     fireEvent.click(screen.getByRole("button", { name: /Revelar próximo ponto/ }));
@@ -120,10 +125,35 @@ describe("demonstração pública", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   });
 
-  it("identifica o conteúdo como demonstrativo e neutro", () => {
+  it("recomeça do início, com o comparador no meio e o foco no lugar certo", () => {
     render(<DemoExperience />);
-    expect(screen.getByText(/marcadores neutros/)).toBeInTheDocument();
-    expect(screen.getByText(/Não representam produtos, materiais, tecidos ou resultados/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Arraste a divisória/), { target: { value: "20" } });
+    fireEvent.click(screen.getByText("Já observei"));
+    fireEvent.click(screen.getByLabelText("Amostra A"));
+    fireEvent.click(screen.getByText("Continuar"));
+    fireEvent.click(screen.getByText("Revelar próximo ponto"));
+    fireEvent.click(screen.getByText("Revelar próximo ponto"));
+    const again = screen.getByText("Recomeçar");
+    expect(again).toHaveFocus();
+    fireEvent.click(again);
+    expect(screen.getByText(/um olhar atento/)).toHaveFocus();
+    expect(screen.getByLabelText(/Arraste a divisória/)).toHaveValue("50");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  });
+
+  it("com o cadastro fechado, termina sem oferecer a criação de conta", () => {
+    render(<DemoExperience />);
+    fireEvent.click(screen.getByRole("button", { name: /Já observei/ }));
+    fireEvent.click(screen.getByLabelText("Amostra A"));
+    fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Revelar próximo ponto/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Revelar próximo ponto/ }));
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("avisa que as imagens são ilustrativas e geradas por IA", () => {
+    render(<DemoExperience />);
+    expect(screen.getByText(/geradas por IA.*não representam diagnósticos, produtos ou resultados clínicos/)).toBeInTheDocument();
   });
 });
 
