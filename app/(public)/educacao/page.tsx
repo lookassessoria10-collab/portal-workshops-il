@@ -15,7 +15,7 @@ export const metadata = {
 
 const promises = [
   { title: "Continua o workshop", text: "Reveja o que viu no encontro presencial e chegue ao próximo com mais repertório." },
-  { title: "Passa por revisão", text: "Cada experiência é revisada tecnicamente antes de ser publicada." },
+  { title: "Feito para a prática", text: "Situações fictícias e desafios curtos, pensados para a rotina de quem trabalha com estética." },
   { title: "Fica só com você", text: "Seu progresso é privado: sem ranking público e sem dados de pacientes." }
 ];
 
@@ -64,7 +64,7 @@ export default function EducationLandingPage() {
             <p className="hidden items-center gap-6 pb-1 text-lg font-bold lg:flex"><span className="h-0.5 w-14 bg-[#c9a46a]" aria-hidden />IL Educação</p>
           </div>
           <p className="mt-4 max-w-2xl text-lg text-edu-stone">
-            As primeiras experiências estão em produção e revisão técnica. Serão liberadas aos poucos, começando por um piloto com profissionais convidados.
+            As primeiras experiências estão em produção. Serão liberadas aos poucos, começando por um piloto com profissionais convidados.
           </p>
           <FormatMosaic />
         </div>
