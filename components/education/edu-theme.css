@@ -283,6 +283,17 @@ body:has(.edu) {
     transform: scale(1.05);
   }
 
+  /* Fotos dos formatos: ampliação discreta, só com mouse. */
+  .edu-photo img {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    .edu-card:hover .edu-photo img {
+      transform: scale(1.03);
+    }
+  }
+
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .edu-reveal {
       animation: edu-reveal auto linear backwards;

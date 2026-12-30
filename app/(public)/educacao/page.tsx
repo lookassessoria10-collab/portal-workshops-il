@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
-import { Cover } from "@/components/education/cover";
 import { DemoExperience } from "@/components/education/demo-experience";
+import { FormatMosaic } from "@/components/education/format-mosaic";
 import { LensField } from "@/components/education/lens-field";
 import { PublicEducationShell } from "@/components/education/public-education-shell";
 import { isEducationSignupOpen } from "@/lib/education/signup";
@@ -12,16 +12,6 @@ export const metadata = {
   description:
     "Central de experiências educacionais da IL Distribuidora: simulações fictícias, exploração visual e desafios curtos para profissionais da estética."
 };
-
-// Mosaico dos formatos: o tamanho de cada peça acompanha o quanto o desenho precisa de espaço.
-const formats = [
-  { kind: "simulatedCase", title: "Casos simulados", text: "Pacientes e situações fictícias. As informações aparecem aos poucos e cada escolha muda o caminho.", span: "sm:col-span-2 lg:col-span-7", ratio: "aspect-[16/9]" },
-  { kind: "anatomy", title: "Anatomia explorável", text: "Imagens em camadas, regiões clicáveis e reconhecimento sem rótulos, com material licenciado e revisado.", span: "lg:col-span-5", ratio: "aspect-[4/3] lg:aspect-auto lg:flex-1" },
-  { kind: "productLab", title: "Laboratório de materiais", text: "Comparações de características físicas em bancada, sempre com fonte verificável.", span: "lg:col-span-4", ratio: "aspect-[4/3]" },
-  { kind: "timeline", title: "Linha do tempo", text: "Momentos de uma situação fictícia para interpretar dados e discutir desfechos.", span: "lg:col-span-4", ratio: "aspect-[4/3]" },
-  { kind: "visualChallenge", title: "Desafios visuais", text: "Atividades curtas de identificação e associação. Sem ranking público.", span: "lg:col-span-4", ratio: "aspect-[4/3]" },
-  { kind: "commentedWorkshop", title: "Workshops comentados", text: "Trechos dos workshops da IL combinados com atividades para fixar o que foi visto.", span: "sm:col-span-2 lg:col-span-12", ratio: "aspect-[16/9] sm:aspect-[3/1] lg:aspect-[5/1]" }
-];
 
 const promises = [
   { title: "Continua o workshop", text: "Reveja o que viu no encontro presencial e chegue ao próximo com mais repertório." },
@@ -67,21 +57,16 @@ export default function EducationLandingPage() {
         </div>
       </section>
 
-      <section id="formatos" className="scroll-mt-[4.5rem] bg-edu-fog py-16 lg:py-24">
+      <section id="formatos" className="scroll-mt-[4.5rem] bg-[#fbfaf8] py-16 lg:py-24">
         <div className="edu-gutter">
-          <h2 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-5xl">Seis jeitos de estudar</h2>
+          <div className="flex items-end justify-between gap-8">
+            <h2 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-5xl">Seis jeitos de estudar</h2>
+            <p className="hidden items-center gap-6 pb-1 text-lg font-bold lg:flex"><span className="h-0.5 w-14 bg-[#c9a46a]" aria-hidden />IL Educação</p>
+          </div>
           <p className="mt-4 max-w-2xl text-lg text-edu-stone">
             As primeiras experiências estão em produção e revisão técnica. Serão liberadas aos poucos, começando por um piloto com profissionais convidados.
           </p>
-          <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-12">
-            {formats.map((item) => (
-              <li key={item.kind} className={cn("edu-card edu-reveal flex flex-col", item.span)}>
-                <Cover kind={item.kind} seed="formatos-il" wide className={cn("rounded-2xl", item.ratio)} />
-                <h3 className="mt-4 text-2xl font-bold">{item.title}</h3>
-                <p className="mt-1 max-w-lg text-edu-stone">{item.text}</p>
-              </li>
-            ))}
-          </ul>
+          <FormatMosaic />
         </div>
       </section>
 
